@@ -4,23 +4,16 @@
 
 <h1 align="center">Ectoshell</h1>
 
-<p align="center"><b>The terminal where Claude Code shows its work.</b></p>
+<p align="center"><b>A terminal big enough for Claude Code.</b></p>
 
 <p align="center">
   <img src="assets/readme/hero.gif" alt="Claude Code running in Ectoshell: a prompt typed into the writing box, Claude's request to edit a file answered from a card in the box, and the edit shown in the Changes panel">
 </p>
 
-Type `claude` the way you always do. When Claude wants to run a command or edit a file, the question arrives as a
-card in the box you write in, with the exact lines it would change on top. The page it is testing opens in a browser
-beside the terminal, and you watch it press the buttons. The screenshot it took, the chart it drew, the files it
-edited and the subagents it sent off each land in a panel next to the conversation, where you can read them, check
-them and keep going.
-
-Ectoshell is a terminal for Linux, built with Qt on [libghostty](https://ghostty.org), Ghostty's terminal engine. It
-has no AI of its own and calls no cloud service. Everything it shows comes from Claude Code itself: its documented
-hooks and status line, an MCP server inside the app, what Claude Code draws in the terminal, and the session records
-Claude Code keeps on your machine. While the Usage panel is open, it runs `claude -p /usage` now and then to read
-your plan's limits. Your own Claude Code settings are left exactly as they are.
+Claude Code does far more than print text now, and Ectoshell gives that work room. What Claude makes opens beside the
+conversation as it makes it, and every question it asks comes to you in the box you type in, so you can check and
+steer each step without scrolling back to find it. Ectoshell runs the Claude Code you already have, on Linux, and adds
+no AI of its own.
 
 **Get it:** download the [latest release](https://github.com/ectonomic/ectoshell/releases/latest), unpack it and run
 `./install.sh`. Ectoshell is then in your application menu. See [Install](#install) and
@@ -149,6 +142,10 @@ with your words, in the session it is already working in.
 - **Light and dark.** The window follows the desktop's color scheme.
 
 ## How it works with Claude Code
+
+Ectoshell is built with Qt on [libghostty](https://ghostty.org), Ghostty's terminal engine. It has no AI of its own and
+calls no cloud service. Everything it shows comes from Claude Code itself, by the routes below. While the Usage panel
+is open, it runs `claude -p /usage` now and then to read your plan's limits.
 
 Ectoshell changes nothing in your own Claude Code settings, and Claude Code outside Ectoshell is untouched.
 
