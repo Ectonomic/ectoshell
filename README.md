@@ -4,15 +4,16 @@
 
 <h1 align="center">Ectoshell</h1>
 
-<p align="center"><b>Give Claude Code a workspace of its own.</b></p>
+<p align="center"><b>Your Claude Code session, all in one place.</b></p>
 
 <p align="center">
   <img src="assets/readme/hero.gif" alt="Claude Code running in Ectoshell: a prompt typed into the writing box, Claude's request to edit a file answered from a card in the box, and the edit shown in the Changes panel">
 </p>
 
-Ectoshell gives each Claude Code session a window of its own. Everything the session does happens there, beside the
-conversation: nothing Claude opens lands on another desktop, and nothing it asks waits somewhere you can't see. Claude
-does the work. You watch, answer and step in when you want to.
+Ectoshell is a rich terminal that keeps everything your Claude Code session works on in the same window. The pages
+Claude opens, the pictures and video it shows you, its charts, its edits and its subagents all stay beside the
+conversation, along with your machine's CPU, GPU and memory and your plan's limits. Never go searching outside your
+terminal again for media from the project your session is working on.
 
 It runs the Claude Code you already have, on Linux, and adds no AI of its own.
 
