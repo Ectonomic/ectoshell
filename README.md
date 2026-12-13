@@ -4,16 +4,17 @@
 
 <h1 align="center">Ectoshell</h1>
 
-<p align="center"><b>A terminal big enough for Claude Code.</b></p>
+<p align="center"><b>Give Claude Code a workspace of its own.</b></p>
 
 <p align="center">
   <img src="assets/readme/hero.gif" alt="Claude Code running in Ectoshell: a prompt typed into the writing box, Claude's request to edit a file answered from a card in the box, and the edit shown in the Changes panel">
 </p>
 
-Claude Code does far more than print text now, and Ectoshell gives that work room. What Claude makes opens beside the
-conversation as it makes it, and every question it asks comes to you in the box you type in, so you can check and
-steer each step without scrolling back to find it. Ectoshell runs the Claude Code you already have, on Linux, and adds
-no AI of its own.
+Ectoshell gives each Claude Code session a window of its own. Everything the session does happens there, beside the
+conversation: nothing Claude opens lands on another desktop, and nothing it asks waits somewhere you can't see. Claude
+does the work. You watch, answer and step in when you want to.
+
+It runs the Claude Code you already have, on Linux, and adds no AI of its own.
 
 **Get it:** download the [latest release](https://github.com/ectonomic/ectoshell/releases/latest), unpack it and run
 `./install.sh`. Ectoshell is then in your application menu. See [Install](#install) and
