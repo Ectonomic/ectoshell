@@ -7,27 +7,29 @@
 <p align="center"><b>Your Claude Code session, all in one place.</b></p>
 
 <p align="center">
-  <img src="assets/readme/hero.gif" alt="Claude Code running in Ectoshell: a prompt typed into the writing box, Claude's request to edit a file answered from a card in the box, and the edit shown in the Changes panel">
+  <img src="assets/readme/hero.gif" alt="Claude Code running in Ectoshell: a prompt typed into the writing box, Claude's request to edit a file answered from a card in the writing box, and the edit shown in the Changes panel">
 </p>
 
-Ectoshell is a rich terminal that keeps everything your Claude Code session works on in the same window. The pages
-Claude opens, the pictures and video it shows you, its charts, its edits and its subagents all stay beside the
-conversation, along with your machine's CPU, GPU and memory and your plan's limits. Never go searching outside your
-terminal again for media from the project your session is working on.
+Ectoshell is a terminal built to enrich your Claude Code CLI sessions and keep your project decision making in one
+place. Everything a Claude Code session opens, shows, changes and asks stays in one window beside the conversation,
+so you approve, redirect and review the work without leaving the terminal. Your computer's CPU, GPU and memory
+readings and your Claude plan's limits are in the same window. Never go searching outside your terminal again for
+media from the project your session is working on.
 
-It runs the Claude Code you already have, on Linux, and adds no AI of its own.
+Ectoshell runs the Claude Code already installed on your computer, on Linux. Ectoshell contains no AI model and
+connects to no cloud service.
 
-**Get it:** download the [latest release](https://github.com/ectonomic/ectoshell/releases/latest), unpack it and run
-`./install.sh`. Ectoshell is then in your application menu. See [Install](#install) and
+**Get Ectoshell:** download the [latest release](https://github.com/ectonomic/ectoshell/releases/latest), unpack the
+download and run `./install.sh`. Ectoshell then appears in your application menu. See [Install](#install) and
 [Requirements](#requirements).
 
-> **Status:** early, and used every day on KDE Plasma 6 on Wayland. Other desktops are not tested yet.
+> **Status:** an early release, used every day on KDE Plasma 6 on Wayland. Other desktops are not tested yet.
 > See [Known limits](#known-limits).
 
 ## Contents
 
-- [What it does](#what-it-does)
-- [How it works with Claude Code](#how-it-works-with-claude-code)
+- [What Ectoshell does](#what-ectoshell-does)
+- [How Ectoshell works with Claude Code](#how-ectoshell-works-with-claude-code)
 - [Keys](#keys)
 - [Settings](#settings)
 - [Requirements](#requirements)
@@ -38,187 +40,213 @@ It runs the Claude Code you already have, on Linux, and adds no AI of its own.
 - [Known limits](#known-limits)
 - [License](#license)
 
-## What it does
+## What Ectoshell does
 
 ### Claude's questions become cards
 
-When Claude Code asks to run a command, edit a file or follow a plan, Ectoshell draws the question as a card in the
-writing box, in place of Claude Code's text menu. The command or the change sits on top, an edit shows the exact lines
-before the file is touched, and there is room underneath to tell Claude what to do instead.
+When Claude Code asks permission to run a command, edit a file or follow a plan, Ectoshell shows the question as a
+card in the writing box, the text box under the terminal where you type to Claude. The card replaces Claude Code's
+text menu. The top of the card shows the command or the file edit, with the exact lines the edit would change, before
+the file is touched. Under the question, the card leaves room to type what Claude should do instead.
 
-You can answer from wherever you are. A shell that is waiting says so on its row in the Shells list and on its hover
-card, and when the window is behind another, the desktop shows a notice with Allow and Deny. Whichever answer arrives first is the one that counts.
-Two guards keep every answer deliberate: a command too long to read whole on a row or a card offers Review in place of
-Allow, and Enter answers nothing for a second after you were typing, so a question that appears mid-sentence is never
-approved by accident.
+A question can be answered from three more places. The Shells list, down the left side of the window, marks every
+shell that has a question waiting. The shell's row in the Shells list carries Allow and Deny buttons, and so does the
+hover card, the card that opens when the pointer rests on the row. When the Ectoshell window is behind another window, a desktop
+notification carries the same two buttons. The first answer given is the answer Claude Code receives.
+
+Two safeguards keep every answer deliberate. A command too long to show in full on a Shells list row or a hover card
+gets a "Review in the shell" button in place of Allow and Deny, and the shell's writing box then shows the full
+command. A desktop notification for a command that long carries no answer buttons. The Enter key answers no question
+for one second after your last keystroke, so a question that appears while you are typing is never approved by
+accident.
 
 ### A browser Claude can drive
 
 <p align="center">
-  <img src="assets/readme/browser.gif" alt="Claude opening a page in the Browser panel, pressing its Order button and filling in the order form, with its pointer shown on the page">
+  <img src="assets/readme/browser.gif" alt="Claude opening a web page in the Browser panel, pressing the Order button on the page and filling in the order form, with Claude's pointer shown on the page">
 </p>
 
-Ask Claude to check a page and it opens in the Browser panel: a real browser (Qt WebEngine) in the session's own
-column, not a window on some other desktop. With the [Playwright MCP server](https://github.com/microsoft/playwright-mcp)
-installed, Claude reads the page, presses its buttons and fills in its forms, and a pointer on the page shows where
-each press lands. The page is yours too: type an address, follow links, find, zoom, print, download or open the web
+Ask Claude to check a web page and the page opens in the Browser panel, beside the terminal in the same Ectoshell
+window, not in a browser window on another desktop. The Browser panel is a real browser, built on Qt WebEngine. With
+the [Playwright MCP server](https://github.com/microsoft/playwright-mcp) installed, Claude reads the page, presses
+buttons and fills in forms, and a pointer drawn on the page shows where each of Claude's presses lands. You can use
+the same page yourself: type an address, follow links, search the page, zoom, print, download files or open the web
 inspector.
 
 ### Pictures and video in the terminal
 
 <p align="center">
-  <img src="assets/readme/media.gif" alt="Claude showing a picture and a video: thumbnails appear in the terminal under the tool call, and the Media panel opens beside it">
+  <img src="assets/readme/media.gif" alt="Claude showing a picture and a video: thumbnails appear in the terminal under the tool call, and the Media panel opens beside the terminal">
 </p>
 
-When Claude shows you a screenshot or a video, a thumbnail appears in the terminal under the line that showed it, the
-way the Claude app shows one in a chat. Press it and the Media panel opens: zoom, fit, drag, rotate, compare two side
-by side, step a video one frame at a time, or watch it full screen. A film strip keeps everything the session has
-shown.
+When Claude shows you a screenshot or a video, a thumbnail appears in the terminal under the tool call that showed the
+file, the way the Claude app shows a picture in a chat. Click the thumbnail and the Media panel opens beside the
+terminal. In the Media panel you can zoom, fit the picture to the panel, drag, rotate, compare two pictures side by
+side, step through a video one frame at a time, or watch the video full screen. A film strip in the Media panel keeps
+every picture and video the session has shown.
 
 ### Charts from numbers
 
 <p align="center">
-  <img src="assets/readme/chart.gif" alt="Claude drawing a line chart of sales in the Chart panel, with the rows as an editable table under it">
+  <img src="assets/readme/chart.gif" alt="Claude drawing a line chart of sales in the Chart panel, with the chart's rows in an editable table under the chart">
 </p>
 
-Hand Claude a spreadsheet and ask what it says. The answer comes back as a chart in the Chart panel, drawn from a
-[Vega-Lite](https://vega.github.io/vega-lite/) description, with its rows in a table underneath. Change any cell and
-the chart redraws; save it as a picture once it is right.
+Hand Claude a spreadsheet and ask what the numbers say. Claude's answer comes back as a chart in the Chart panel,
+drawn from a [Vega-Lite](https://vega.github.io/vega-lite/) description, with the chart's data in a table underneath.
+Change any cell in the table and the chart redraws. Save the finished chart as a picture.
 
 ### Subagents in the open
 
 <p align="center">
-  <img src="assets/readme/agents.gif" alt="Two subagents listed under their session, and one subagent's work shown in the main column">
+  <img src="assets/readme/agents.gif" alt="Two subagents listed under the session that started the subagents, and the work of one subagent shown in place of the terminal">
 </p>
 
-When Claude sends subagents off to work, each one is listed under its session with the job it was given. Choose one
-and the main column follows it: what it was asked, every tool it ran and what it reported back, while the session
-carries on.
+When Claude starts subagents, the Shells list shows each subagent under the session that started the subagent,
+labeled with the assigned job. Click a subagent to read that subagent's instructions, every tool call and the final
+report in place of the terminal, while the parent session keeps working.
 
-### Every change, as it happens
+### Every file Claude edits
 
-The Changes panel keeps every file Claude edits, with the lines before and after, for this turn or the whole session.
-A dot on its tab says something new arrived, without pulling you away from the panel you are reading.
+The Changes panel keeps every file Claude edits, with the lines before and after each edit, for the current turn or
+for the whole session. A dot on the Changes tab signals a new edit without pulling you away from the panel you are
+reading.
 
-### Commands as blocks, and what is running
+### Commands as blocks, and every running process
 
 <p align="center">
-  <img src="assets/readme/shell.gif" alt="A plain shell in Ectoshell: commands as blocks, a failed one tinted red with its exit code, and a web server listed in the Processes panel">
+  <img src="assets/readme/shell.gif" alt="A plain shell in Ectoshell: commands as blocks, a failed command tinted red and labeled with the exit code, and a web server listed in the Processes panel">
 </p>
 
-In a plain shell, each command and its output is a block. A failed one is tinted red with its exit code, and any block
-can copy its output or run again. Blocks work in bash, zsh and fish 4 or later.
+In a plain shell, Ectoshell groups each command and the command's output into one block. The block of a failed
+command is tinted red and labeled with the exit code. Every block has buttons to copy the output and to run the
+command again. Blocks work in bash, zsh and fish 4 or later.
 
-The Processes panel lists every command the session started, Claude's and yours: running or finished, how long each
-took, how it ended, and a failed one's last lines. Stopping one takes a single press, with the whole command in front
-of you.
+The Processes panel lists every command the session started, whether Claude or you started the command. Each entry
+shows whether the command is running or finished, the run time, the exit status, and the last lines of output from a
+failed command. Each running command has a Stop button beside the full command line, so one click stops the right
+command.
 
 ### A writing box that behaves like a text field
 
-Claude Code's own prompt is a line in a terminal: the mouse does nothing in it, one Ctrl+C clears it, and a stray
-arrow key swaps your words for an older prompt. Ectoshell puts a real text field in its place. Click to place the
-cursor, drag to select, paste words or pictures, and a draft waits with its shell until you send it. Claude Code's
-slash commands and file suggestions open as the box's own menu.
+Claude Code's own prompt is a line in a terminal: the mouse does nothing in the prompt, one Ctrl+C clears the prompt,
+and a stray arrow key swaps your words for an older prompt. Ectoshell replaces that line with a real text field, the
+writing box. Click to place the cursor, drag to select, and paste text or pictures. An unsent draft stays with the
+shell the draft was written in. Claude Code's slash commands and file suggestions open as a menu on the writing box.
 
-In a plain shell the same box is the command line. It carries your prompt, suggests from your own history in gray
-(Tab takes it), searches history with Ctrl+R, and keeps Tab completion working.
+In a plain shell, the writing box is the command line. The writing box shows your shell prompt, suggests commands
+from your own history in gray text (Tab accepts the suggestion), searches history with Ctrl+R and keeps the shell's
+Tab completion working.
 
-### Pointing
+### Pointing things out to Claude
 
-The pointer button in the Browser, Media and Chart panels lets you press on the thing you mean and write a note.
-Claude receives the element on the page, the spot in the picture, the moment in the video or the bar in the chart,
-with your words, in the session it is already working in.
+The pointer button in the Browser, Media and Chart panels lets you click the exact thing you mean and write a note.
+Claude receives your note together with the element on the web page, the spot in the picture, the moment in the video
+or the bar in the chart, in the same session Claude is already working in.
 
-### Around the session
+### The rest of the window
 
-- **Shells.** A window holds several shells, listed down the left, each its own session. Ctrl+Shift+T opens one, and
-  Ctrl+PgUp and Ctrl+PgDown, or Shift+Left and Shift+Right, move between them, as in Konsole.
-- **Status at a glance.** Each shell's row says whether Claude is working, waiting on you or done, and the task it is
-  on. Its hover card has the whole task list, the context in use and the commits waiting for push.
-- **The session bar.** Over the terminal: the folder, the git branch, the commits waiting for push, how much of the
-  context is used, and whether Claude Code's Remote Control is connected.
-- **Usage.** A panel with your plan's limits: how much is used, when each resets, and a graph of the week by model.
-- **The machine.** CPU and RAM in use at the bottom of the Shells list, and GPU and VRAM on NVIDIA and AMD cards.
-- **Messages between sessions.** When one session writes to another, the message shows on the receiving shell's row.
-- **Search.** Ctrl+Shift+P finds a shell, a command it ran, or a panel.
-- **Light and dark.** The window follows the desktop's color scheme.
+- **Shells.** One Ectoshell window holds several shells, listed down the left side of the window, and each shell is a
+  separate session. Ctrl+Shift+T opens a new shell. Ctrl+PgUp and Ctrl+PgDown, or Shift+Left and Shift+Right, switch
+  between shells, as in Konsole.
+- **Session status.** Each shell's row in the Shells list says whether Claude is working, waiting for your answer or
+  finished, and names the task Claude is working on. Resting the pointer on a row opens a card with the full task
+  list, the amount of context used and the number of commits not yet pushed.
+- **The session bar.** A bar above the terminal shows the working folder, the git branch, the number of commits not
+  yet pushed, the amount of context used, and whether Claude Code's Remote Control is connected.
+- **Usage.** The Usage panel shows your Claude plan's limits: the share of each limit used, the time each limit
+  resets, and a graph of the week's usage by model.
+- **Hardware.** The bottom of the Shells list shows the CPU and RAM in use, plus the GPU and VRAM in use on NVIDIA and
+  AMD graphics cards.
+- **Messages between sessions.** When one Claude Code session sends a message to another session, the message appears
+  on the row of the shell that received the message.
+- **Search.** Ctrl+Shift+P searches for a shell, a command a shell ran, or a panel.
+- **Light and dark.** The Ectoshell window follows the desktop's color scheme.
 
-## How it works with Claude Code
+## How Ectoshell works with Claude Code
 
-Ectoshell is built with Qt on [libghostty](https://ghostty.org), Ghostty's terminal engine. It has no AI of its own and
-calls no cloud service. Everything it shows comes from Claude Code itself, by the routes below. While the Usage panel
-is open, it runs `claude -p /usage` now and then to read your plan's limits.
+Ectoshell is built with Qt on [libghostty](https://ghostty.org), the terminal engine of the Ghostty terminal.
+Ectoshell contains no AI model and connects to no cloud service. Everything Ectoshell shows comes from Claude Code,
+through the six connections listed below. While the Usage panel is open, Ectoshell also runs `claude -p /usage` on a
+timer, at the interval chosen in Settings, to read your plan's limits.
 
-Ectoshell changes nothing in your own Claude Code settings, and Claude Code outside Ectoshell is untouched.
+Ectoshell changes nothing in your own Claude Code settings, and Claude Code started outside Ectoshell behaves exactly
+as before.
 
-1. **A small `claude` program goes first on the terminal's `PATH`.** When you type `claude`, it finds the real
-   Claude Code further down `PATH` and starts it with `--settings` and `--mcp-config` pointing at two files Ectoshell
-   wrote for that terminal, in a private folder. Every flag you type is passed on.
-2. **Hooks.** The settings file adds HTTP hooks for Claude Code's own events (`UserPromptSubmit`, `PreToolUse`,
+1. **A launcher named `claude`.** The launcher sits ahead of the real Claude Code on the `PATH` of every Ectoshell
+   terminal. When you type `claude`, the launcher finds the real Claude Code later on `PATH` and starts the real
+   Claude Code with `--settings` and `--mcp-config` pointing at two files that Ectoshell wrote for that terminal, in a
+   private folder. The launcher passes on every flag you type.
+2. **Hooks.** The settings file adds HTTP hooks for Claude Code's events (`UserPromptSubmit`, `PreToolUse`,
    `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `Notification`, `Stop`, `StopFailure`, `TaskCreated`,
-   `TaskCompleted`, `SubagentStart`, `SubagentStop`, `Elicitation` and `SessionEnd`). They post to a listener inside
-   Ectoshell on 127.0.0.1, each terminal to its own address, with a token only Ectoshell's own terminals are given.
-   A request that waits on you is answered through the same hook.
-3. **Status line.** A small helper, `ectoshell-statusline`, gives Claude Code its status line and passes the model and
-   the context in use to the window.
-4. **An MCP server inside the app.** Claude gets four tools from it, served on 127.0.0.1:
+   `TaskCompleted`, `SubagentStart`, `SubagentStop`, `Elicitation` and `SessionEnd`). Each hook posts to a listener
+   inside Ectoshell on 127.0.0.1. Every terminal posts to a separate address and carries a token given only to
+   terminals that Ectoshell started. A permission request that waits for your answer receives the answer through the
+   same hook.
+3. **Status line.** A small helper program, `ectoshell-statusline`, supplies Claude Code's status line and passes the
+   model name and the amount of context used to the Ectoshell window.
+4. **An MCP server inside Ectoshell.** The MCP server gives Claude four tools, served on 127.0.0.1:
 
-   | Tool | What it does |
+   | Tool | What the tool does |
    |---|---|
    | `panel_show` | Brings one of the session's panels to the front: processes, changes, browser, media, chart or usage. |
    | `media_show` | Shows a picture or a video file in the terminal and the Media panel. |
-   | `chart_show` | Draws a Vega-Lite chart in the Chart panel, with its rows as a table. |
-   | `browser_open` | Opens a page in the Browser panel. |
+   | `chart_show` | Draws a Vega-Lite chart in the Chart panel, with the chart's rows in a table. |
+   | `browser_open` | Opens a web page in the Browser panel. |
 
-5. **The browser's tools.** When `playwright-mcp` is on `PATH`, the MCP file also lists it as `ectoshell-browser`,
-   connected through a relay to this session's Browser panel and no other page. The relay reaches the panel through
-   the DevTools port of the Browser panel's Chromium, on 127.0.0.1 (see [Known limits](#known-limits)).
-6. **What Claude Code draws.** Its slash command list, its own menus and its Remote Control mark are read from the
-   terminal's screen, and a subagent's work from the transcript Claude Code keeps beside the session.
+5. **Browser tools.** When `playwright-mcp` is on `PATH`, the MCP configuration file also lists the Playwright MCP
+   server under the name `ectoshell-browser`. A relay connects Playwright to the Browser panel of the same session and
+   to no other page. The relay reaches the Browser panel through the DevTools port of the panel's Chromium engine, on
+   127.0.0.1 (see [Known limits](#known-limits)).
+6. **Claude Code's screen and transcripts.** Ectoshell reads Claude Code's slash command list, Claude Code's menus and
+   the Remote Control indicator from the terminal screen, and reads each subagent's work from the transcript file
+   Claude Code keeps for the session.
 
 ## Keys
 
-| Keys | What they do |
+| Keys | What the keys do |
 |---|---|
-| Enter / Shift+Enter | Send / a new line in the writing box |
-| Tab | Take the gray suggestion, or complete in the shell |
+| Enter / Shift+Enter | Send the message / start a new line in the writing box |
+| Tab | Accept the gray history suggestion, or run the shell's Tab completion |
 | Ctrl+R | Search the command history |
-| Ctrl+Up / Ctrl+Down | Walk the command history |
+| Ctrl+Up / Ctrl+Down | Step back and forward through the command history |
 | Ctrl+Shift+P | Search shells, commands and panels |
-| Ctrl+Shift+T | A new shell |
-| Ctrl+PgUp / Ctrl+PgDown | The previous and the next shell |
-| Shift+Left / Shift+Right | The previous and the next shell, from the terminal or an empty writing box |
-| Ctrl+Shift+W | Close the shell showing |
-| F6 / Shift+F6 | The next and the previous region (title bar, Shells list, shell, column); Ctrl+F6 while a program has the terminal |
+| Ctrl+Shift+T | Open a new shell |
+| Ctrl+PgUp / Ctrl+PgDown | Switch to the previous or the next shell |
+| Shift+Left / Shift+Right | Switch to the previous or the next shell, from the terminal or an empty writing box |
+| Ctrl+Shift+W | Close the current shell |
+| F6 / Shift+F6 | Move keyboard focus to the next or the previous part of the window (title bar, Shells list, shell, panels). While a program is running in the terminal, F6 goes to that program and Ctrl+F6 moves the focus |
 | Ctrl+click | Open a link from the terminal in the Browser panel (a plain click opens nothing) |
-| Ctrl+Shift+C / Ctrl+Shift+V | The terminal's copy and paste |
-| Esc | Back to the shell, from a control reached with Tab or F6 |
+| Ctrl+Shift+C / Ctrl+Shift+V | Copy from the terminal / paste into the terminal |
+| Esc | Return keyboard focus to the shell from a control reached with Tab or F6 |
 
-In the Browser panel these work as in a browser: F5 and Ctrl+R, Alt+Left and Alt+Right, Ctrl+F, Ctrl+plus, Ctrl+minus
-and Ctrl+0, Ctrl+P, Ctrl+U, and F12 or Ctrl+Shift+I.
+The Browser panel uses the usual browser keys: F5 and Ctrl+R reload, Alt+Left and Alt+Right go back and forward,
+Ctrl+F searches the page, Ctrl+plus, Ctrl+minus and Ctrl+0 zoom, Ctrl+P prints, Ctrl+U shows the page source, and F12
+or Ctrl+Shift+I opens the web inspector.
 
 ## Settings
 
-The gear at the top of the Shells list opens the settings:
+The gear button at the top of the Shells list opens Settings:
 
-- **PC resources.** Which readings show in the Shells list.
-- **Notices.** Whether the desktop is told when a shell waits on you.
-- **Shortcut protection.** Ctrl+C copies what is selected and never throws a draft away. In the writing box, Ctrl+C
-  and Ctrl+D reach the program only when pressed twice.
-- **Up and Down in the writing box.** Move the cursor, or walk the history as a shell does.
-- **Shell.** Show commands as blocks, and keep your own prompt or use Ectoshell's.
-- **Session limits.** Whether the Usage panel is offered, and how often it reads.
+- **PC resources.** Chooses which hardware readings appear in the Shells list.
+- **Notices.** Turns the desktop notification for a shell that is waiting for your answer on or off.
+- **Shortcut protection.** Ctrl+C copies the selected text and never discards a draft. In the writing box, Ctrl+C
+  and Ctrl+D reach the running program only when pressed twice.
+- **Up and Down in the writing box.** Chooses whether the Up and Down keys move the cursor between lines or step
+  through the history, as in a shell.
+- **Shell.** Turns command blocks on or off, and chooses between your own shell prompt and Ectoshell's prompt.
+- **Session limits.** Turns the Usage panel on or off, and sets how often the Usage panel reads your plan's limits.
 
 ## Requirements
 
-- **Linux**, with **KDE Plasma 6 on Wayland**, the desktop it is made and tested on.
-- **Qt 6** (made and tested with Qt 6.11; older Qt 6 versions are untested): Qt Quick, Qt Network, Qt DBus, Qt
+- **Linux** with **KDE Plasma 6 on Wayland**, the desktop Ectoshell is developed and tested on.
+- **Qt 6** (developed and tested with Qt 6.11; older Qt 6 versions are untested): Qt Quick, Qt Network, Qt DBus, Qt
   Multimedia and Qt WebEngine, Qt SVG for the window's icon, and **KF6 WindowSystem**.
 - **Claude Code** on `PATH`, signed in.
-- `notify-send` (libnotify), for the desktop notices when a shell waits on you.
-- Optional: **`playwright-mcp`** on `PATH` (`npm install -g @playwright/mcp`), so Claude can drive the Browser panel.
+- `notify-send` (libnotify), for the desktop notification when a shell is waiting for your answer.
+- Optional: **`playwright-mcp`** on `PATH` (`npm install -g @playwright/mcp`), so Claude can control the Browser
+  panel.
 
-To build:
+Building Ectoshell from source also needs:
 
 - **Rust** (stable) and Cargo.
 - **Zig 0.17**, to build libghostty-vt, from [ziglang.org/download](https://ziglang.org/download/).
@@ -237,45 +265,46 @@ sudo dnf install qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtmultimedia-devel
 git clone https://github.com/ectonomic/ectoshell.git
 cd ectoshell
 
-# 1. libghostty-vt: fetches the signed source release, checks both signatures, builds it into vendor/prefix.
+# 1. Fetch the signed libghostty-vt source release, check both signatures and build the library into vendor/prefix.
 tools/build-libghostty.sh
 
-# 2. The app, and the status line helper beside it.
+# 2. Build Ectoshell and the status line helper.
 cd app
 cargo build --release -p ectoshell -p ecto-claude
 
-# 3. Run it.
+# 3. Run Ectoshell.
 target/release/ectoshell
 ```
 
-If the build says it cannot find libclang, set `LIBCLANG_PATH` to the folder that holds `libclang.so`
+If the build reports that libclang cannot be found, set `LIBCLANG_PATH` to the folder that holds `libclang.so`
 (`/usr/lib64` on Fedora, `/usr/lib/llvm-*/lib` on Debian and Ubuntu).
 
 ## Install
 
-The [releases](https://github.com/ectonomic/ectoshell/releases) hold a ready-built package for x86_64 Linux. It
-uses the Qt 6 and KDE libraries already on the machine (see [Requirements](#requirements)):
+The [releases page](https://github.com/ectonomic/ectoshell/releases) holds a ready-built package for x86_64 Linux.
+The package uses the Qt 6 and KDE libraries already installed on your computer (see [Requirements](#requirements)):
 
 ```sh
 tar -xzf ectoshell-*-linux-x86_64.tar.gz
 cd ectoshell-*-linux-x86_64
-./install.sh                          # into ~/.local, for you alone, no root needed
+./install.sh                          # installs into ~/.local for your user account; no root needed
 ```
 
-Ectoshell is then in the application menu. `./install.sh --uninstall` from the same folder removes exactly what
-was installed.
+Ectoshell then appears in the application menu. `./install.sh --uninstall`, run from the same folder, removes exactly
+the files that `install.sh` installed.
 
-To build the package yourself, `tools/package.sh` builds Ectoshell for other machines and stages it in `dist/`: the two programs with the build
-machine's paths taken out, the menu entry, the icon, the licenses of everything inside, and `install.sh`. Then it
-checks the result and installs it into an empty home folder, as a stranger would.
+To build the package yourself, run `tools/package.sh`. The script builds Ectoshell for use on other computers and
+stages the package in `dist/`: the two programs with the build computer's paths removed, the menu entry, the icon, the
+license of every bundled part, and `install.sh`. The script then checks the package and installs the package into an
+empty home folder, the way a new user would.
 
 ```sh
-tools/fetch_inspector.sh              # once: the web inspector the package carries (uses dnf, so Fedora for now)
+tools/fetch_inspector.sh              # run once: fetches the web inspector files for the package (uses dnf, so Fedora only for now)
 tools/package.sh
 cd dist/ectoshell-*-linux-*
-./install.sh                          # into ~/.local, for you alone, no root needed
-sudo ./install.sh PREFIX=/usr/local   # for everyone on the machine
-./install.sh --uninstall              # removes exactly what was installed
+./install.sh                          # installs into ~/.local for your user account; no root needed
+sudo ./install.sh PREFIX=/usr/local   # installs for every user of the computer
+./install.sh --uninstall              # removes exactly the installed files
 ```
 
 ## How the code is laid out
@@ -283,73 +312,77 @@ sudo ./install.sh PREFIX=/usr/local   # for everyone on the machine
 ```
 app/
   crates/
-    ecto-term      the terminal: the pseudo-terminal and libghostty, blocks, links, the prompt's place
-    ecto-session   what a session is doing: the program in front, its folder, git, the commands it runs
-    ecto-machine   the machine's readings, and the file chooser's listing
-    ecto-claude    the listener Claude Code's hooks post to, the MCP server, the status line helper
+    ecto-term      the terminal: the pseudo-terminal, libghostty, command blocks, links, the position of the shell prompt
+    ecto-session   the state of a session: the foreground program, the working folder, git status, the commands the session runs
+    ecto-machine   CPU, memory and GPU readings, and the folder listing for the file chooser
+    ecto-claude    the listener that receives Claude Code's hooks, the MCP server, the status line helper
     ecto-cdp       the relay between Playwright and the Browser panel
-    ecto-peers     how the windows of one user find each other and pass messages
-  ectoshell/       the window: QML, with C++ where Qt has no Rust binding (drawing the terminal, video stills)
-  checks/          checks that drive the real window
-tools/             building libghostty, packaging, installing, and recording this README's pictures
-design/mark/       the app's mark
+    ecto-peers     discovery and messaging between the Ectoshell windows of one user
+  ectoshell/       the window: QML, plus C++ where Qt has no Rust binding (terminal drawing, video still pictures)
+  checks/          checks that run the real Ectoshell window
+tools/             scripts that build libghostty, package and install Ectoshell, and record the pictures in this README
+design/mark/       the Ectoshell logo
 ```
 
-The crates under `app/crates/` know nothing about Qt. Each one's `tests/boundary.rs` reads its real dependency tree and
-fails on any window toolkit. The window is Rust and QML through [CXX-Qt](https://github.com/KDAB/cxx-qt).
+The crates under `app/crates/` contain no Qt code. In every crate, `tests/boundary.rs` reads the crate's real
+dependency tree and fails when the tree contains any window toolkit. The window is written in Rust and QML, joined
+through [CXX-Qt](https://github.com/KDAB/cxx-qt).
 
 ## Tests and checks
 
 ```sh
 cd app
-cargo test --workspace          # the crates, with no window
-bash checks/blocks.sh           # one check of the real window
-for c in checks/*.sh; do bash "$c"; done
+cargo test --workspace                 # unit tests for the crates; no window opens
+bash checks/blocks.sh                  # one check that runs the real window
+for c in checks/*.sh; do bash "$c"; done   # every check
 ```
 
-The checks in `app/checks/` run the real app with its window hidden, through a test driver
-(`app/ectoshell/qml/TestDriver.qml`) that sends real key and pointer events and reads back what the window drew.
-They use a home folder, settings, history and caches of their own. (`maximize_real.sh` is the one that shows a
-window, inside a virtual KWin session it starts for itself.) None of them touches your speakers, clipboard,
-history or Claude Code account, and none opens a print dialog. Where Claude Code is needed, a stand-in posts its
-hooks' events, so the checks run without it. Some checks need more: ffmpeg (video), openssl (`column.sh`), Node 22
-(`panel_input.sh`), `playwright-mcp` (`browser_drive.sh`), and `kwin_wayland` with `dbus-run-session`
-(`maximize_real.sh`).
+The checks in `app/checks/` run the real Ectoshell program with the window hidden. A test driver
+(`app/ectoshell/qml/TestDriver.qml`) sends real key and pointer events and reads back what the window drew. The checks
+use a separate home folder with separate settings, history and caches. (`maximize_real.sh` is the only check that
+shows a window, and that window opens inside a virtual KWin session the check starts.) No check touches your speakers,
+clipboard, shell history or Claude Code account, and no check opens a print dialog. Where a check needs Claude Code, a
+stand-in program posts the same hook events, so the checks run without Claude Code. Some checks need extra tools:
+ffmpeg (the video checks), openssl (`column.sh`), Node 22 (`panel_input.sh`), `playwright-mcp` (`browser_drive.sh`),
+and `kwin_wayland` with `dbus-run-session` (`maximize_real.sh`).
 
-The pictures in this README are recorded the same way, with the real Claude Code in a made-up project:
-`tools/readme/all.sh`.
+The pictures in this README are recorded with the same test driver, running the real Claude Code in a made-up
+project: `tools/readme/all.sh`.
 
 ## Known limits
 
-- Made and tested on KDE Plasma 6 on Wayland only. Other desktops may work, untested.
-- Qt WebEngine's own pop-up for drop-down lists does not appear on Wayland in Qt 6.11, so Ectoshell draws its own
-  menu for them.
-- **The Browser panel's DevTools port has no password.** Its Chromium answers DevTools commands on a port on
-  127.0.0.1, which is how Playwright drives the panel. Chromium refuses web pages that try to use it, but any program
-  running on the same machine can connect to it and drive the panel's pages. Do not use the Browser panel for sites
-  you are signed in to on a machine other people use.
-- Playwright's MCP server will not drive a `file://` page unless it is started with `--allow-unrestricted-file-access`.
-  Ectoshell leaves that default alone: serve a local page over http (`python3 -m http.server`) for Claude to use it.
-- Claude Code's `SessionStart` hook only runs command hooks, so a session is first seen at its first prompt.
-- The pointer cannot yet be used in the Changes panel.
-- Which desktop a session's window is on is not shown, as Wayland does not tell a program where its windows are.
+- Ectoshell is developed and tested on KDE Plasma 6 on Wayland only. Other desktops may work but are untested.
+- In Qt 6.11 on Wayland, Qt WebEngine's pop-up for drop-down lists does not appear, so Ectoshell draws a replacement
+  menu for drop-down lists.
+- **The Browser panel's DevTools port has no password.** The Browser panel's Chromium engine accepts DevTools commands
+  on a port on 127.0.0.1, and Playwright controls the Browser panel through that port. Chromium refuses web pages that
+  try to use the port, but any program running on the same computer can connect to the port and control the pages in
+  the Browser panel. On a computer that other people use, do not sign in to websites in the Browser panel.
+- Playwright's MCP server refuses to control a `file://` page unless the server is started with
+  `--allow-unrestricted-file-access`. Ectoshell keeps that default. To let Claude use a local page, serve the page
+  over http (`python3 -m http.server`).
+- Claude Code's `SessionStart` hook runs only command hooks, so Ectoshell first sees a session at the session's first
+  prompt.
+- The pointer button is not yet available in the Changes panel.
+- Ectoshell does not show which virtual desktop a session's window is on, because Wayland does not tell a program
+  where the program's windows are.
 
 ## License
 
-Ectoshell is under the [MIT License](LICENSE).
+Ectoshell is released under the [MIT License](LICENSE).
 
-It includes or uses these parts, each under its own license. The package `tools/package.sh` makes carries every
-license text in its `licenses` folder, with a list of every part in `licenses/THIRD-PARTY.md`.
+Ectoshell includes or uses the parts below, each under a separate license. The package built by `tools/package.sh`
+carries every license text in the `licenses` folder, and `licenses/THIRD-PARTY.md` lists every part.
 
-- [libghostty-vt](https://ghostty.org) (MIT), built from Ghostty's signed source release, with the libraries it links
-  in: Highway (Apache 2.0 or BSD 3-Clause), simdutf and Wuffs (Apache 2.0 or MIT), uucode (MIT and Unicode 3.0) and
+- [libghostty-vt](https://ghostty.org) (MIT), built from Ghostty's signed source release, with the libraries that
+  libghostty-vt links in: Highway (Apache 2.0 or BSD 3-Clause), simdutf and Wuffs (Apache 2.0 or MIT), uucode (MIT and Unicode 3.0) and
   translate_c (MIT)
 - [Geist and Geist Mono](https://vercel.com/font) (SIL Open Font License 1.1, `app/ectoshell/fonts/OFL.txt`)
 - [Vega and Vega-Lite](https://vega.github.io/) (BSD 3-Clause, `app/ectoshell/chart/vendor/`)
 - [Lucide](https://lucide.dev) icons (ISC, `packaging/licenses/LICENSE-lucide`)
-- Chromium's DevTools front end, for the web inspector, in the installed package only (BSD 3-Clause; parts inside
-  it under MIT, Apache 2.0 and MPL 2.0)
-- Rust crates, each under its own license
+- Chromium's DevTools front end, for the web inspector, in the installed package only (BSD 3-Clause; some included
+  parts under MIT, Apache 2.0 and MPL 2.0)
+- Rust crates, each under the license of that crate
 - Qt (LGPL 3) and KDE Frameworks (LGPL), linked from your system, not bundled
 
 Claude and Claude Code are products of Anthropic. Ectoshell is an independent project and is not made by or
