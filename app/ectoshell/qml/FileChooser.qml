@@ -366,7 +366,7 @@ AppWindow {
             var path = join(folder, name)
             if (seen(path).kind === "file" && replaceAsked !== path) {
                 replaceAsked = path
-                warning = name + " is already here. Press Save again to replace it."
+                warning = name + " is already in this folder. Press Save again to replace the file."
                 return
             }
             if (seen(path).kind === "folder") {

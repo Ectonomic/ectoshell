@@ -80,7 +80,7 @@ AppWindow {
             width: parent.width
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
-            text: "Ectoshell brings the inspector's files with it when it is installed. This copy of Ectoshell is running without them, or this computer's Qt is a different version from the one they were made for."
+            text: "An installed Ectoshell includes the web inspector's files. This copy of Ectoshell is running without the web inspector's files, or this computer's Qt is a different version from the Qt version the files were made for."
             color: Theme.fgSubtle
             font { family: Theme.sans; pixelSize: Theme.textUi }
         }

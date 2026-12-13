@@ -3,7 +3,7 @@ Type=Application
 Version=1.0
 Name=Ectoshell
 GenericName=Terminal
-Comment=A terminal for working with Claude Code
+Comment=A terminal built to enrich your Claude Code CLI sessions
 Keywords=terminal;console;shell;command;commandline;claude;
 # The installer writes the full path of the installed program into Exec and TryExec.
 Exec=ectoshell

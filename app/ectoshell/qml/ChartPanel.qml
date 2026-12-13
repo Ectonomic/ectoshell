@@ -150,9 +150,9 @@ Item {
         icon: "chart-column"
         news: !panel.chart ? ""
             : panel.notice !== "" ? panel.notice
-            : panel.savedAs !== "" ? "<font color='" + Theme.fgMuted + "'><b>You</b></font> saved it as " + panel.savedAs.replace(/&/g, "&amp;").replace(/</g, "&lt;")
-            : panel.edits > 0 ? "<font color='" + Theme.fgMuted + "'><b>You</b></font> changed its rows"
-            : "<font color='" + Theme.fgMuted + "'><b>" + (panel.chart.by || "Claude") + "</b></font> opened it " + Words.span(panel.now - panel.chart.atMs) + " ago"
+            : panel.savedAs !== "" ? "<font color='" + Theme.fgMuted + "'><b>You</b></font> saved the chart as " + panel.savedAs.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            : panel.edits > 0 ? "<font color='" + Theme.fgMuted + "'><b>You</b></font> changed the chart's rows"
+            : "<font color='" + Theme.fgMuted + "'><b>" + (panel.chart.by || "Claude") + "</b></font> opened the chart " + Words.span(panel.now - panel.chart.atMs) + " ago"
         note: panel.rows > 0 ? Words.count(panel.rows, "row") : ""
     }
 

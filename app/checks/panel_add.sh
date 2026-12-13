@@ -57,7 +57,7 @@ chart = facts("chart")
 page = facts("chart-page")
 check(chart.get("panel") == "chart" and chart.get("chartLive") is True, f"Chart chosen opens a chart, got {chart.get('panel')} live {chart.get('chartLive')}")
 check(page.get("rows") == 1 and str(page.get("outcome", "")).startswith("ok:1:bar"), f"the chart starts as a table of one row to fill in, and draws, got rows {page.get('rows')} outcome {page.get('outcome')!r}")
-check("<b>You</b></font> opened it" in page.get("news", ""), f"its foot says the person opened it, got {page.get('news')!r}")
+check("<b>You</b></font> opened the chart" in page.get("news", ""), f"its foot says the person opened it, got {page.get('news')!r}")
 
 browser = facts("browser")
 blank = facts("browser-blank")

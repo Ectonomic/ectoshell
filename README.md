@@ -45,7 +45,7 @@ download and run `./install.sh`. Ectoshell then appears in your application menu
 ### Claude's questions become cards
 
 When Claude Code asks permission to run a command, edit a file or follow a plan, Ectoshell shows the question as a
-card in the writing box, the text box under the terminal where you type to Claude. The card replaces Claude Code's
+card in the writing box, the text box where you type to Claude. The card replaces Claude Code's
 text menu. The top of the card shows the command or the file edit, with the exact lines the edit would change, before
 the file is touched. Under the question, the card leaves room to type what Claude should do instead.
 

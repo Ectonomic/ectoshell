@@ -149,7 +149,7 @@ WindowBar {
         id: columnButton
         anchors { right: parent.right; rightMargin: bar.controlsWidth + 4 + 6; verticalCenter: parent.verticalCenter }
         icon: "panel-right"
-        tip: bar.columnOpen ? "Fold the column" : "Show the column"
+        tip: bar.columnOpen ? "Fold the side panels" : "Show the side panels"
         glyph: 14
         stroke: Theme.strokeThin
         color: Theme.titleFgMuted

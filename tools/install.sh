@@ -31,7 +31,7 @@ done
 given=${PREFIX:+PREFIX=$PREFIX }${DESTDIR:+DESTDIR=$DESTDIR }
 if [ -z "${PREFIX:-}" ]; then
   if [ -n "${DESTDIR:-}" ]; then
-    echo "install.sh: DESTDIR needs PREFIX too, to say where the files will live once they are in place (PREFIX=/usr)." >&2; exit 2
+    echo "install.sh: DESTDIR needs PREFIX too, to say where the files will live after the package is installed (PREFIX=/usr)." >&2; exit 2
   fi
   if [ -z "${HOME:-}" ]; then
     echo "install.sh: your home folder is not known. Set PREFIX to the folder to install into." >&2; exit 2
@@ -44,7 +44,7 @@ case $prefix in /*) ;; *) echo "install.sh: PREFIX must be a full path starting 
 # The desktop entry holds the program's full path, and the Desktop Entry specification makes quoting it a chore. Spaces
 # and the characters it reserves are not worth the risk of an entry that quietly fails to start.
 if [[ ! $prefix =~ ^[A-Za-z0-9_./+@:,=~-]+$ ]]; then
-  echo "install.sh: PREFIX \"$prefix\" has a space or a special character in it. Choose a folder without them." >&2; exit 2
+  echo "install.sh: PREFIX \"$prefix\" contains a space or a special character. Choose a folder with neither." >&2; exit 2
 fi
 dest=$destdir$prefix
 manifest_rel=share/ectoshell/install-manifest
@@ -67,12 +67,12 @@ remove_listed() {
 
 if [ "$mode" = uninstall ]; then
   if [ ! -f "$dest/$manifest_rel" ]; then
-    echo "install.sh: no Ectoshell install was found in $where (there is no $dest/$manifest_rel). Was it installed with another PREFIX or DESTDIR?" >&2
+    echo "install.sh: no Ectoshell install was found in $where (there is no $dest/$manifest_rel). Was Ectoshell installed with another PREFIX or DESTDIR?" >&2
     exit 1
   fi
   removed=0
   remove_listed "$dest/$manifest_rel"
-  echo "Removed Ectoshell from $where: $removed files, and the folders it made that are now empty."
+  echo "Removed Ectoshell from $where: $removed files, and the folders the installer made that are now empty."
   exit 0
 fi
 
@@ -139,12 +139,12 @@ files=$(grep -c '^F ' "$list")
 echo "Ectoshell is installed in $where ($files files):"
 echo "  programs      $prefix/bin/ectoshell and $prefix/bin/ectoshell-statusline"
 echo "  menu entry    $prefix/share/applications/$(basename "$entry_file")"
-echo "  icons         $prefix/share/icons/hicolor/ (the mark, scalable, and a small drawing of it for 16 pixel sizes)"
+echo "  icons         $prefix/share/icons/hicolor/ (the Ectoshell icon, scalable, and a small drawing of the icon for 16 pixel sizes)"
 echo "  licenses      $prefix/share/licenses/ectoshell/"
 echo "  file list     $prefix/$manifest_rel"
-echo "To remove it again, run: ${given:+$given}$here/install.sh --uninstall"
+echo "To remove Ectoshell again, run: ${given:+$given}$here/install.sh --uninstall"
 if [ -n "$destdir" ]; then
-  echo "Packagers: refresh the desktop and icon caches in the package's own post-install step; this script does not touch them."
+  echo "Packagers: refresh the desktop and icon caches in the package's own post-install step; this script does not refresh the caches."
 elif [[ ":$PATH:" != *":$prefix/bin:"* ]]; then
-  echo "$prefix/bin is not on your PATH, so a terminal will not find \"ectoshell\" by name. The menu entry still starts it."
+  echo "$prefix/bin is not on your PATH, so a terminal will not find \"ectoshell\" by name. The menu entry still starts Ectoshell."
 fi

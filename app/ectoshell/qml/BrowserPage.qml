@@ -788,7 +788,7 @@ Rectangle {
         case kinds.MediaAudioCapture: return "Use your microphone"
         case kinds.MediaVideoCapture: return "Use your camera"
         case kinds.MediaAudioVideoCapture: return "Use your camera and microphone"
-        case kinds.MouseLock: return "Hide your pointer and take over its movement"
+        case kinds.MouseLock: return "Hide your pointer and take over the pointer's movement"
         case kinds.Geolocation: return "Know where you are"
         case kinds.ClipboardReadWrite: return "Read what you have copied"
         case kinds.LocalFontsAccess: return "See the fonts installed on this computer"
@@ -855,7 +855,7 @@ Rectangle {
     function downloadWhy(download) {
         var reason = download.interruptReason
         if (reason === WebEngineDownloadRequest.FileAccessDenied)
-            return "the folder does not allow it"
+            return "the folder does not allow new files"
         if (reason === WebEngineDownloadRequest.FileNoSpace)
             return "there is no room on the disk"
         if (reason === WebEngineDownloadRequest.FileNameTooLong)
@@ -863,13 +863,13 @@ Rectangle {
         if (reason === WebEngineDownloadRequest.FileTooLarge)
             return "the file is too large for the disk"
         if (reason === WebEngineDownloadRequest.UserCanceled)
-            return "it was cancelled"
+            return "the download was cancelled"
         if (reason >= WebEngineDownloadRequest.NetworkFailed && reason <= WebEngineDownloadRequest.NetworkInvalidRequest)
             return "the connection failed"
         if (reason === WebEngineDownloadRequest.ServerUnauthorized || reason === WebEngineDownloadRequest.ServerForbidden)
-            return "the site did not allow it"
+            return "the site did not allow the download"
         if (reason >= WebEngineDownloadRequest.ServerFailed && reason <= WebEngineDownloadRequest.ServerUnreachable)
-            return "the site could not give it"
+            return "the site could not send the file"
         return String(download.interruptReasonString).toLowerCase()
     }
     function downloadChanged(download) {

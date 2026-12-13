@@ -79,7 +79,7 @@ so = facts("k-save-open")
 check(so.get("mode") == "save" and so.get("title") == "Save as" and so.get("saveName") == "alpha.txt" and so.get("chooseWords") == "Save" and so.get("canChoose") is True and so.get("nameEditing") is True,
       f"a save opens with its name in a field that has the keyboard and a Save button, got {so.get('mode')}, {so.get('saveName')!r}, {so.get('chooseWords')}, {so.get('nameEditing')}")
 sw = facts("k-save-warn")
-check(sw.get("open") is True and sw.get("note") == "alpha.txt is already here. Press Save again to replace it." and sw.get("answered") == [], f"a name that is there asks before it goes on, got {sw.get('note')!r}, {sw.get('answered')}")
+check(sw.get("open") is True and sw.get("note") == "alpha.txt is already in this folder. Press Save again to replace the file." and sw.get("answered") == [], f"a name that is there asks before it goes on, got {sw.get('note')!r}, {sw.get('answered')}")
 check(facts("k-save-typed").get("saveName") == "fresh.txt" and facts("k-save-typed").get("note") == "", "typing another name takes the warning away")
 sd = facts("k-save-done")
 docs = str(work / "home" / "Documents")

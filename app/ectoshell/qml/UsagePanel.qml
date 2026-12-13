@@ -179,7 +179,7 @@ Item {
         var all = chart.period.all
         var elapsed = chart.nowS - chart.start
         if (limit.value >= 100)
-            return { "words": "<b>The limit is reached.</b> It resets in " + Words.left((chart.end - chart.nowS) * 1000) + ".", "hot": true }
+            return { "words": "<b>The limit is reached.</b> The limit resets in " + Words.left((chart.end - chart.nowS) * 1000) + ".", "hot": true }
         if (limit.value <= 0 || elapsed <= 0)
             return { "words": "Nothing used yet in this " + (limit.period === "week" ? "week" : all) + ".", "hot": false }
         var hit = chart.start + elapsed * 100 / limit.value
@@ -198,12 +198,12 @@ Item {
     }
     readonly property string note: {
         if (!chart || !chart.known)
-            return limit && limit.resets === "" ? "" : limit ? "Claude Code did not say when this limit resets in words Ectoshell reads, so its days are not drawn." : ""
+            return limit && limit.resets === "" ? "" : limit ? "Claude Code did not say when this limit resets in words Ectoshell reads, so the days of this limit are not drawn." : ""
         if (!spent)
             return "Reading this machine's Claude Code records."
         if (chart.total <= 0 && limit.value > 0)
             return "This machine's Claude Code records hold no use in this " + chart.period.all.replace("5 hours", "time") + ", so the " + chart.period.each + "s are not drawn."
-        var day = limit.period === "week" ? "A day runs from " + Words.clock(new Date(chart.start * 1000)) + " to " + Words.clock(new Date(chart.start * 1000)) + ", as the plan counts it. " : ""
+        var day = limit.period === "week" ? "A day runs from " + Words.clock(new Date(chart.start * 1000)) + " to " + Words.clock(new Date(chart.start * 1000)) + ", as the plan counts days. " : ""
         return day + "Each " + chart.period.each + "'s share is worked out from this machine's Claude Code records, weighed at API prices; the total is the plan's own figure."
     }
 

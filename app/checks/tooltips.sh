@@ -81,7 +81,7 @@ def ask(words, where, name, keys=None):
     check(abs((x + w / 2) - (cx + cw / 2)) <= 4 or abs(x - 4) < 2 or abs(x + w - (room[0] - 4)) < 2, f"{name}: it is centered on the control unless the window's edge is near, got the middle {x + w / 2} of the control's {cx + cw / 2}")
     # (A control that cannot be used just now keeps the arrow.)
     check(shown.get("cursor") == (13 if o.get("enabled") else 0), f"{name}: the pointer over the control is a hand, or an arrow where it is switched off, got shape {shown.get('cursor')} for a control that is {'on' if o.get('enabled') else 'off'}")
-asks = [("Settings", "main", "settings", ""), ("New shell", "main", "plus", "Ctrl Shift T"), ("Fold the shells", "main", "rail", ""), ("Fold the column", "main", "column", ""),
+asks = [("Settings", "main", "settings", ""), ("New shell", "main", "plus", "Ctrl Shift T"), ("Fold the shells", "main", "rail", ""), ("Fold the side panels", "main", "column", ""),
         ("Minimize", "main", "minimize", ""), ("Maximize", "main", "maximize", ""), ("Close", "main", "close", ""), ("Close panel", "main", "tab", ""), ("Add a panel", "main", "add", ""),
         ("Close", "settings", "settings-close", ""), ("Previous", "main", "media-previous", "Left"), ("Zoom in", "main", "media-zoom", ""), ("Point at something for Claude", "main", "media-point", ""),
         ("Back", "main", "back", "Alt Left"), ("Forward", "main", "forward", "Alt Right"), ("Reload", "main", "reload", "F5"), ("Open in your browser", "main", "browser-open", "")]

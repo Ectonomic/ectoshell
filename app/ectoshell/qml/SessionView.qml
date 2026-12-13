@@ -246,7 +246,7 @@ Item {
             var outcome = chartLoader.item ? chartLoader.item.outcome : ""
             if (outcome.indexOf("ok:") === 0) {
                 var rows = parseInt(outcome.slice(3))
-                claude.finishCall(call.id, "The chart is showing in the Chart panel" + (rows > 0 ? ", with its " + rows + " rows as a table under it." : "."), false)
+                claude.finishCall(call.id, "The chart is showing in the Chart panel" + (rows > 0 ? ", with the chart's " + rows + " rows in a table under the chart." : "."), false)
             } else if (outcome.indexOf("error:") === 0) {
                 claude.finishCall(call.id, "The chart could not be drawn: " + outcome.slice(6), true)
             } else if (Date.now() > call.until) {
@@ -580,11 +580,11 @@ Item {
     // not Claude has given it anything yet.
     readonly property var panelsOffered: {
         var list = [
-            { "key": "browser", "icon": "globe", "name": "Browser", "note": "A live page. Claude drives it, and you can click in." },
-            { "key": "chart", "icon": "chart-column", "name": "Chart", "note": "A chart with its table, from rows you or Claude give it." },
+            { "key": "browser", "icon": "globe", "name": "Browser", "note": "A live web page. Claude controls the page, and you can click in the page too." },
+            { "key": "chart", "icon": "chart-column", "name": "Chart", "note": "A chart and the chart's table, drawn from rows you or Claude supply." },
             { "key": "changes", "icon": "file-diff", "name": "Changes", "note": "Every file this session edits, before and after." },
             { "key": "media", "icon": "image", "name": "Media", "note": "Pictures and video, with zoom and a film strip." },
-            { "key": "processes", "icon": "activity", "name": "Processes", "note": "What this session is running, with its output." }
+            { "key": "processes", "icon": "activity", "name": "Processes", "note": "The commands this session is running, with each command's output." }
         ]
         if (usageOffered)
             list.push({ "key": "usage", "icon": "gauge", "name": "Usage", "note": "How much of your plan is used, by day and by model." })
@@ -780,7 +780,7 @@ Item {
                 if (!has[args.panel])
                     return failed("The " + args.panel + " panel has nothing to show yet.")
                 view.showPanel(args.panel)
-                return done("The " + args.panel + " panel is showing in the column.")
+                return done("The " + args.panel + " panel is showing beside the terminal.")
             }
             if (tool === "media_show") {
                 var kind = launch.fileKind(args.path || "")
@@ -790,7 +790,7 @@ Item {
                     return failed(args.path + " is not a picture or a video the Media panel can show.")
                 view.addMedia(args.path, kind, "Claude", "opened", args.caption || "", Date.now())
                 view.showPanel("media")
-                return done("The " + kind + " is showing in the Media panel" + (kind === "video" ? ", at its start, not playing." : "."))
+                return done("The " + kind + " is showing in the Media panel" + (kind === "video" ? ", paused at the first frame." : "."))
             }
             if (tool === "chart_show") {
                 if (!args.spec || typeof args.spec !== "object" || Array.isArray(args.spec))
@@ -799,7 +799,7 @@ Item {
                 if (page === "")
                     return failed("Ectoshell could not write the chart's page.")
                 if (view.chartCall !== null)
-                    claude.finishCall(view.chartCall.id, "Another chart took this one's place before it finished drawing.", true)
+                    claude.finishCall(view.chartCall.id, "Another chart replaced this chart before this chart finished drawing.", true)
                 view.chart = { title: args.title || "Chart", url: page, atMs: Date.now() }
                 view.showPanel("chart")
                 // The answer waits for the page to say how the drawing went (see the timer above).
@@ -1346,7 +1346,7 @@ Item {
                                 var id = block.modelData.id
                                 menu.openAt(blockMore, 0, blockMore.height + 4, [
                                     { "key": "command", "name": "Copy the command", "off": !block.modelData.commandKnown },
-                                    { "key": "both", "name": "Copy the command and its output", "off": !block.modelData.commandKnown }
+                                    { "key": "both", "name": "Copy the command and the output", "off": !block.modelData.commandKnown }
                                 ], (key) => term.copyText(key === "command" ? term.blockCommand(id) : term.blockCommand(id) + "\n" + term.blockOutput(id)))
                             }
                         }
@@ -1751,7 +1751,7 @@ Item {
                 var typing = writing.live ? writing : term
                 var at = tabs.addButton.mapToItem(typing, tabs.addButton.width - 300, tabs.addButton.height + 4)
                 var top = tabs.addButton.mapToItem(typing, tabs.addButton.width - 300, 0)
-                menu.openAt(typing, at.x, at.y, view.panelsOffered, (key) => view.addPanel(key), { "title": "Add a panel", "note": "It opens in this session's column" }, null,
+                menu.openAt(typing, at.x, at.y, view.panelsOffered, (key) => view.addPanel(key), { "title": "Add a panel", "note": "The panel opens beside this session's terminal" }, null,
                             { "control": { "x": at.x, "y": top.y, "width": tabs.addButton.width, "height": tabs.addButton.height } })
             }
         }

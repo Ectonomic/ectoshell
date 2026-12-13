@@ -74,9 +74,9 @@ Item {
         }
         var text = "Started by " + (run.byClaude ? "Claude" : "you") + " " + Words.span(now - run.startedMs) + " ago"
         if (run.under.length === 1)
-            text += " · " + Words.capital(run.under[0]) + " under it"
+            text += " · " + Words.capital(run.under[0]) + " under this command"
         else if (run.under.length > 1)
-            text += " · " + Words.capital(run.under[0]) + " and " + (run.under.length - 1) + " more under it"
+            text += " · " + Words.capital(run.under[0]) + " and " + (run.under.length - 1) + " more under this command"
         return text
     }
 

@@ -197,7 +197,7 @@ FocusScope {
                     Icon { y: 2; name: "triangle-alert"; size: 14; color: Theme.warning }
                     Text {
                         width: parent.width - 22
-                        text: "Look closely at this site's name before you open it. It is written in a way that can pass for another site's."
+                        text: "Look closely at this site's name before you open the site. The name is written in a way that can pass for another site's name."
                         wrapMode: Text.Wrap
                         color: Theme.fgMuted
                         lineHeight: 1.45
@@ -206,7 +206,7 @@ FocusScope {
                 }
                 Text {
                     width: parent.width
-                    text: "It opens in your own browser, where Claude cannot see what you enter."
+                    text: "The page opens in your own browser, where Claude cannot see what you enter."
                     wrapMode: Text.Wrap
                     color: Theme.fgSubtle
                     font { family: Theme.sans; pixelSize: Theme.textSmall }

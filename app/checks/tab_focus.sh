@@ -104,7 +104,7 @@ bb = facts("box-backtab")
 check(bb["box"]["typing"] is True and bb["keyboardItem"] is None, f"Shift+Tab in the box stays in the box too, got {bb['box']}")
 check(facts("to-column-s").get("region") == "column" and facts("to-column")["at"]["ring"] is True and facts("escaped-s").get("region") == "shell" and facts("escaped")["box"]["typing"] is True, f"F6 leaves the box and Escape from the control it reached goes back to the box, got {facts('to-column-s').get('region')} then {facts('escaped-s').get('region')} typing {facts('escaped')['box']['typing']}")
 # Space and Enter.
-for name, label in (("until-column", "Fold the column"), ("until-tab", "Changes"), ("until-run", "Run")):
+for name, label in (("until-column", "Fold the side panels"), ("until-tab", "Changes"), ("until-run", "Run")):
     check(facts(name).get("found") is True and facts(name)["at"]["label"] == label, f"Tab reaches '{label}', got {facts(name)}")
 check(facts("space-fold").get("columnOpen") is False and facts("enter-unfold").get("columnOpen") is True, f"Space presses an icon button and Enter presses it again, got {facts('space-fold').get('columnOpen')} then {facts('enter-unfold').get('columnOpen')}")
 check(facts("enter-tab").get("panel") == "changes", f"Enter on a tab brings its panel forward, got {facts('enter-tab').get('panel')}")

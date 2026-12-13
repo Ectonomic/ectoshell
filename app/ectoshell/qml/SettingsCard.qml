@@ -194,7 +194,7 @@ FocusScope {
 
             Heading { text: "PC resources" }
             Tick {
-                words: "Show in the rail"
+                words: "Show in the Shells list"
                 on: card.prefs.resources
                 onToggled: card.prefs.resources = !card.prefs.resources
             }
@@ -248,7 +248,7 @@ FocusScope {
             }
             Text {
                 width: parent.width
-                text: "Up and Down move the cursor between a command's lines, and go to the command's start or end from its first or last line; or they walk the shell's command history from there, as a shell does. Ctrl Up and Ctrl Down walk the history in both."
+                text: "Up and Down move the cursor between a command's lines, and go to the command's start or end from the first or last line. With the other choice, Up and Down step through the shell's command history from the first or last line, as a shell does. Ctrl Up and Ctrl Down step through the history with either choice."
                 wrapMode: Text.Wrap
                 color: Theme.fgSubtle
                 lineHeight: 18
@@ -260,13 +260,13 @@ FocusScope {
             Heading { text: "Shell" }
             Tick {
                 words: "Show commands as blocks"
-                note: "A line over each command, a failed one tinted, and buttons to copy its output or run it again. Bash, zsh, and fish from version 4. Applies to shells opened from now on."
+                note: "A line over each command, a tint on a failed command, and buttons to copy the command's output or run the command again. Bash, zsh, and fish from version 4. Applies to shells opened from now on."
                 on: card.prefs.blocks
                 onToggled: card.prefs.blocks = !card.prefs.blocks
             }
             Tick {
                 words: "Keep my own prompt"
-                note: "Otherwise each prompt is the folder and branch, with the command beside them in bold."
+                note: "Otherwise each prompt shows the folder and the branch, followed by the command in bold."
                 on: card.prefs.ownPrompt
                 dim: !card.prefs.blocks
                 onToggled: card.prefs.ownPrompt = !card.prefs.ownPrompt
@@ -275,7 +275,7 @@ FocusScope {
             Heading { text: "Session limits" }
             Tick {
                 words: "Offer the Usage panel"
-                note: "Add it from the plus at the end of the column's tabs. While one is open, each reading starts a short Claude Code run."
+                note: "Add the Usage panel from the plus button at the end of the panel tabs. While a Usage panel is open, each reading starts a short Claude Code run."
                 on: card.prefs.limits
                 onToggled: card.prefs.limits = !card.prefs.limits
             }

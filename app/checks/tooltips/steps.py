@@ -44,7 +44,7 @@ add({"settings": "open"}, 900)
 controls("settings")
 add({"tipAway": "settings"}, 200)
 # What each one is called, found by its words, pressed on with the real pointer.
-asks = [("Settings", "main", "settings"), ("New shell", "main", "plus"), ("Fold the shells", "main", "rail"), ("Fold the column", "main", "column"),
+asks = [("Settings", "main", "settings"), ("New shell", "main", "plus"), ("Fold the shells", "main", "rail"), ("Fold the side panels", "main", "column"),
         ("Minimize", "main", "minimize"), ("Maximize", "main", "maximize"), ("Close", "main", "close"), ("Close panel", "main", "tab"), ("Add a panel", "main", "add"),
         ("Close", "settings", "settings-close"), ("Previous", "main", "media-previous"), ("Zoom in", "main", "media-zoom"), ("Point at something for Claude", "main", "media-point")]
 for words, where, name in asks:
