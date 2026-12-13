@@ -1,0 +1,246 @@
+[
+ {
+  "wait": 2000
+ },
+ {
+  "draft": "python3 -I POST status"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "idle",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "claudeState": "OUT/opened.json"
+ },
+ {
+  "draft": "python3 -I POST work"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "working",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "claudeState": "OUT/working.json"
+ },
+ {
+  "pickAgent": 0
+ },
+ {
+  "wait": 400
+ },
+ {
+  "agents": "OUT/agents.json"
+ },
+ {
+  "grab": "OUT/agent.png"
+ },
+ {
+  "pickAgent": -1
+ },
+ {
+  "wait": 200
+ },
+ {
+  "draft": "python3 -I POST ask"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "claudeState": "OUT/waiting.json"
+ },
+ {
+  "tickOption": 2
+ },
+ {
+  "tickOption": 0
+ },
+ {
+  "grab": "OUT/options.png"
+ },
+ {
+  "allowTicked": true
+ },
+ {
+  "waitFor": "ANSWER",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "dump": "OUT/answer.txt"
+ },
+ {
+  "claudeState": "OUT/answered.json"
+ },
+ {
+  "draft": "python3 -I POST ask"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "answer": [
+   false,
+   false,
+   "use the debug build"
+  ]
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "dump": "OUT/denied.txt"
+ },
+ {
+  "draft": "python3 -I POST done"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "done",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "claudeState": "OUT/done.json"
+ },
+ {
+  "draft": "python3 -I POST question"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "claudeState": "OUT/question.json"
+ },
+ {
+  "pick": "Over the page"
+ },
+ {
+  "next": true
+ },
+ {
+  "wait": 200
+ },
+ {
+  "pick": "Music"
+ },
+ {
+  "pick": "Voice"
+ },
+ {
+  "next": true
+ },
+ {
+  "waitFor": "QUESTIONS",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "dump": "OUT/questions.txt"
+ },
+ {
+  "draft": "python3 -I POST plan"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "claudeState": "OUT/plan.json"
+ },
+ {
+  "answer": [
+   false,
+   false,
+   "cut it to ten seconds first"
+  ]
+ },
+ {
+  "waitFor": "PLAN deny",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "dump": "OUT/plan.txt"
+ },
+ {
+  "draft": "python3 -I POST edit"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitFor": "posted three edits",
+  "timeout": 8000
+ },
+ {
+  "wait": 400
+ },
+ {
+  "changes": "OUT/changes.json"
+ },
+ {
+  "showPanel": "changes"
+ },
+ {
+  "wait": 400
+ },
+ {
+  "grab": "OUT/changes.png"
+ },
+ {
+  "changes": "OUT/changes-seen.json"
+ },
+ {
+  "quit": true
+ }
+]

@@ -1,0 +1,179 @@
+[
+ {
+  "wait": 2500
+ },
+ {
+  "menuRows": [
+   [
+    {
+     "key": "a",
+     "name": "Copy"
+    },
+    {
+     "key": "b",
+     "name": "Paste"
+    }
+   ],
+   {}
+  ],
+  "wait": 400
+ },
+ {
+  "menuFacts": "OUT/short.json",
+  "wait": 200
+ },
+ {
+  "menuRows": [
+   [
+    {
+     "key": "open",
+     "name": "Open in side pane",
+     "keys": "Ctrl press"
+    },
+    {
+     "key": "o",
+     "name": "Open in your browser"
+    },
+    {
+     "key": "c",
+     "name": "Copy link"
+    },
+    {
+     "key": "cp",
+     "name": "Copy",
+     "keys": "Ctrl Shift C"
+    }
+   ],
+   {}
+  ],
+  "wait": 400
+ },
+ {
+  "menuFacts": "OUT/keys.json",
+  "wait": 200
+ },
+ {
+  "menuRows": [
+   [
+    {
+     "key": "a",
+     "name": "A name that is far longer than any menu should be asked to make room for, repeating itself: A name that is far longer than any menu should be asked to make room for, repeating itself: A name that is far longer than any menu should be asked to make room for, repeating itself: A name that is far longer than any menu should be asked to make room for, repeating itself: ",
+     "keys": "Ctrl K"
+    },
+    {
+     "key": "b",
+     "name": "Short"
+    }
+   ],
+   {}
+  ],
+  "wait": 400
+ },
+ {
+  "menuFacts": "OUT/long.json",
+  "wait": 200
+ },
+ {
+  "menuRows": [
+   [
+    {
+     "heading": "A heading with a good many words in it so that it needs a wide menu to show"
+    },
+    {
+     "key": "t",
+     "name": "Ticked",
+     "tick": true,
+     "inset": true
+    },
+    {
+     "rule": "A rule with its own words to say what comes under it"
+    },
+    {
+     "key": "x",
+     "name": "Plain"
+    }
+   ],
+   {}
+  ],
+  "wait": 400
+ },
+ {
+  "menuFacts": "OUT/mixed.json",
+  "wait": 200
+ },
+ {
+  "menuRows": [
+   [
+    {
+     "key": "n",
+     "name": "A panel",
+     "icon": "image",
+     "note": "A line about the panel that wraps within the menu."
+    }
+   ],
+   {}
+  ],
+  "wait": 400
+ },
+ {
+  "menuFacts": "OUT/told.json",
+  "wait": 200
+ },
+ {
+  "menuRows": [
+   [
+    {
+     "key": "a",
+     "name": "Copy"
+    },
+    {
+     "key": "b",
+     "name": "Paste"
+    }
+   ],
+   {
+    "minWidth": 600
+   }
+  ],
+  "wait": 400
+ },
+ {
+  "menuFacts": "OUT/least.json",
+  "wait": 200
+ },
+ {
+  "menuRows": [
+   [
+    {
+     "key": "open",
+     "name": "Open in side pane",
+     "keys": "Ctrl press"
+    },
+    {
+     "key": "o",
+     "name": "Open in your browser"
+    },
+    {
+     "key": "c",
+     "name": "Copy link"
+    },
+    {
+     "key": "cp",
+     "name": "Copy",
+     "keys": "Ctrl Shift C"
+    }
+   ],
+   {
+    "minWidth": 240
+   }
+  ],
+  "wait": 400
+ },
+ {
+  "menuFacts": "OUT/least-keys.json",
+  "wait": 200
+ },
+ {
+  "quit": true
+ }
+]

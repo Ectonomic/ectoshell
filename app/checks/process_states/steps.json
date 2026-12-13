@@ -1,0 +1,13 @@
+[
+ { "wait": 2500 },
+ { "addPanel": "processes", "wait": 600 },
+ { "draft": "sleep 1.6" }, { "send": true }, { "wait": 3200 }, { "blockFacts": "OUT/a.json" },
+ { "draft": "timeout 1.6 sleep 5" }, { "send": true }, { "wait": 3200 }, { "blockFacts": "OUT/b.json" },
+ { "draft": "sleep 30" }, { "send": true }, { "wait": 2200 },
+ { "text": "\u0003", "wait": 1500 }, { "blockFacts": "OUT/c.json" }, { "wait": 1800 },
+ { "draft": "sleep 31" }, { "send": true }, { "wait": 2200 },
+ { "pressButton": "Stop", "wait": 1500 }, { "blockFacts": "OUT/d.json" }, { "wait": 2000 },
+ { "processFacts": "OUT/processes.json" },
+ { "grab": "OUT/processes.png" },
+ { "quit": true }
+]

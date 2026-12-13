@@ -1,0 +1,10 @@
+[
+ { "wait": 2000 },
+ { "draft": "clear; echo SCHEME-WORDS" }, { "send": true }, { "waitFor": "SCHEME-WORDS", "timeout": 15000 }, { "wait": 600 },
+ { "schemeFacts": ["OUT/FIRST.json", "SCHEME-WORDS"] },
+ { "grab": "OUT/FIRST.png" },
+ { "scheme": "SECOND", "wait": 700 },
+ { "schemeFacts": ["OUT/SECOND.json", "SCHEME-WORDS"] },
+ { "grab": "OUT/SECOND.png" },
+ { "quit": true }
+]

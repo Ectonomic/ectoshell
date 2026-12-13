@@ -1,0 +1,10 @@
+# The machine's readings: how busy the processor and the graphics card are, and how full their memories.
+# Nothing here knows about Qt or the window. tests/boundary.rs fails if that stops being true.
+[package]
+name = "ecto-machine"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]

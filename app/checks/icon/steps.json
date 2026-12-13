@@ -1,0 +1,16 @@
+[
+ {
+  "wait": 1500
+ },
+ {
+  "windowIcon": "OUT/icon.png",
+  "size": 128
+ },
+ {
+  "windowIcon": "OUT/icon-16.png",
+  "size": 16
+ },
+ {
+  "quit": true
+ }
+]

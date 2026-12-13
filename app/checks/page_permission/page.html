@@ -1,0 +1,22 @@
+<!doctype html>
+<title>start</title>
+<style>body { margin: 0; } button { display: block; width: 300px; height: 60px; margin-bottom: 10px; }</style>
+<button id="geo">geo</button>
+<button id="cam">cam</button>
+<button id="clip">clip</button>
+<button id="notify">notify</button>
+<button id="fonts">fonts</button>
+<button id="mic">mic</button>
+<script>
+  // Each button asks for something and writes in the title how it went. (It says "pending" first, so a title left from
+  // an earlier press is not mistaken for the answer.)
+  const say = (name, what) => { document.title = name + ":" + what; };
+  const asks = (name, run) => document.getElementById(name).addEventListener("click", () => { say(name, "pending"); run(); });
+  const failed = (name) => (e) => say(name, e.name || e.code);
+  asks("geo", () => navigator.geolocation.getCurrentPosition(() => say("geo", "position"), (e) => say("geo", "code" + e.code), { timeout: 4000 }));
+  asks("cam", () => navigator.mediaDevices.getUserMedia({ video: true }).then(() => say("cam", "stream"), failed("cam")));
+  asks("clip", () => navigator.clipboard.readText().then(() => say("clip", "text"), failed("clip")));
+  asks("notify", () => Notification.requestPermission().then((state) => say("notify", state)));
+  asks("fonts", () => queryLocalFonts().then((list) => say("fonts", list.length > 0 ? "listed" : "none"), failed("fonts")));
+  asks("mic", () => navigator.mediaDevices.getUserMedia({ audio: true }).then(() => say("mic", "stream"), failed("mic")));
+</script>

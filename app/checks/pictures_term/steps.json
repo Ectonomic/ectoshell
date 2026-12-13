@@ -1,0 +1,333 @@
+[
+ {
+  "wait": 2000
+ },
+ {
+  "draft": "python3 -I STAND OUT"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitFor": "STAGE A done",
+  "timeout": 30000
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "pictureFacts": "OUT/a.json"
+ },
+ {
+  "dump": "OUT/a.txt"
+ },
+ {
+  "grab": "OUT/three.png"
+ },
+ {
+  "pictureFacts": "OUT/a-painted.json"
+ },
+ {
+  "gapPress": 0
+ },
+ {
+  "wait": 200
+ },
+ {
+  "selection": "OUT/gap-press.txt"
+ },
+ {
+  "rowTriple": [
+   "gap",
+   -4
+  ]
+ },
+ {
+  "wait": 200
+ },
+ {
+  "selection": "OUT/above.txt"
+ },
+ {
+  "rowTriple": [
+   "gap",
+   2
+  ]
+ },
+ {
+  "wait": 200
+ },
+ {
+  "selection": "OUT/below.txt"
+ },
+ {
+  "rowDrag": [
+   [
+    "gap",
+    -1
+   ],
+   [
+    "gap",
+    2
+   ]
+  ]
+ },
+ {
+  "wait": 200
+ },
+ {
+  "selection": "OUT/across.txt"
+ },
+ {
+  "thumb": 1
+ },
+ {
+  "wait": 500
+ },
+ {
+  "pictureFacts": "OUT/pressed.json"
+ },
+ {
+  "grab": "OUT/pressed.png"
+ },
+ {
+  "resize": [
+   1300,
+   760
+  ]
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "pictureFacts": "OUT/r.json"
+ },
+ {
+  "dump": "OUT/r.txt"
+ },
+ {
+  "resize": [
+   1440,
+   900
+  ]
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "pictureFacts": "OUT/r2.json"
+ },
+ {
+  "dump": "OUT/r2.txt"
+ },
+ {
+  "signal": "OUT/go1"
+ },
+ {
+  "waitFor": "STAGE B done",
+  "timeout": 20000
+ },
+ {
+  "wait": 800
+ },
+ {
+  "pictureFacts": "OUT/b.json"
+ },
+ {
+  "dump": "OUT/b.txt"
+ },
+ {
+  "signal": "OUT/go2"
+ },
+ {
+  "waitFor": "STAGE C done",
+  "timeout": 20000
+ },
+ {
+  "wait": 800
+ },
+ {
+  "pictureFacts": "OUT/c.json"
+ },
+ {
+  "dump": "OUT/c.txt"
+ },
+ {
+  "scroll": -100000
+ },
+ {
+  "wait": 500
+ },
+ {
+  "pictureFacts": "OUT/c-top.json"
+ },
+ {
+  "dump": "OUT/c-top.txt"
+ },
+ {
+  "scroll": 100000
+ },
+ {
+  "wait": 500
+ },
+ {
+  "pictureFacts": "OUT/c-back.json"
+ },
+ {
+  "signal": "OUT/go3"
+ },
+ {
+  "waitFor": "STAGE D done",
+  "timeout": 30000
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "pictureFacts": "OUT/d.json"
+ },
+ {
+  "dump": "OUT/d.txt"
+ },
+ {
+  "grab": "OUT/shown.png"
+ },
+ {
+  "signal": "OUT/go4"
+ },
+ {
+  "waitFor": "STAGE E ",
+  "timeout": 30000
+ },
+ {
+  "wait": 2500
+ },
+ {
+  "pictureFacts": "OUT/e.json"
+ },
+ {
+  "dump": "OUT/e.txt"
+ },
+ {
+  "grab": "OUT/video.png"
+ },
+ {
+  "signal": "OUT/go5"
+ },
+ {
+  "waitFor": "STAGE F ready",
+  "timeout": 30000
+ },
+ {
+  "wait": 500
+ },
+ {
+  "pictureFacts": "OUT/f.json"
+ },
+ {
+  "rowPress": [
+   "gap",
+   -2
+  ]
+ },
+ {
+  "wait": 150
+ },
+ {
+  "gapPress": 0
+ },
+ {
+  "wait": 150
+ },
+ {
+  "rowPress": [
+   "gap",
+   2
+  ]
+ },
+ {
+  "wait": 150
+ },
+ {
+  "text": "q"
+ },
+ {
+  "waitFor": "STAGE F done",
+  "timeout": 20000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "signal": "OUT/go6"
+ },
+ {
+  "waitFor": "STAGE G done",
+  "timeout": 20000
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "pictureFacts": "OUT/g.json"
+ },
+ {
+  "dump": "OUT/g.txt"
+ },
+ {
+  "grab": "OUT/folded.png"
+ },
+ {
+  "signal": "OUT/go7"
+ },
+ {
+  "waitFor": "STAGE H placed",
+  "timeout": 20000
+ },
+ {
+  "wait": 600
+ },
+ {
+  "pictureFacts": "OUT/h-placed.json"
+ },
+ {
+  "dump": "OUT/h-placed.txt"
+ },
+ {
+  "signal": "OUT/go8"
+ },
+ {
+  "waitFor": "STAGE H done",
+  "timeout": 20000
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "pictureFacts": "OUT/h.json"
+ },
+ {
+  "dump": "OUT/h.txt"
+ },
+ {
+  "panelClose": "media"
+ },
+ {
+  "wait": 300
+ },
+ {
+  "pictureFacts": "OUT/closed.json"
+ },
+ {
+  "thumb": -1
+ },
+ {
+  "wait": 400
+ },
+ {
+  "pictureFacts": "OUT/reopened.json"
+ },
+ {
+  "quit": true
+ }
+]

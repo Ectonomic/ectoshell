@@ -1,0 +1,16 @@
+--- a/src/core/render_widget_host_view_qt.cpp
++++ b/src/core/render_widget_host_view_qt.cpp
+@@ -968,6 +968,13 @@
+         return false;
+ 
+     screen_infos_ = std::move(newScreenInfos);
++
++    // Without this the display compositor keeps ticking at the default 60Hz,
++    // since our offscreen output device never reports vsync parameters itself.
++    const qreal refreshRate = window->screen() ? window->screen()->refreshRate() : 0;
++    if (refreshRate > 0)
++        m_uiCompositor->SetDisplayVSyncParameters(base::TimeTicks::Now(),
++                                                  base::Seconds(1.0 / refreshRate));
+     return true;
+ }
+ 

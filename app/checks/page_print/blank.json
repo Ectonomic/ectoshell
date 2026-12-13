@@ -1,0 +1,11 @@
+[
+ { "wait": 3500 },
+ { "addPanel": "browser", "wait": 2500 },
+ PANELMODE
+ { "hostPointer": [0, 150, 200], "wait": 200 }, { "hostPointer": [1, 150, 200, 2], "wait": 60 }, { "hostPointer": [2, 150, 200, 2], "wait": 900 },
+ { "menuFacts": "OUT/blank-menu.json" },
+ { "menuChoose": "", "wait": 300 },
+ { "panelKey": [80, 67108864, "\u0010"], "wait": 3000 },
+ { "pageFacts": "OUT/blank.json" },
+ { "quit": true }
+]

@@ -1,0 +1,10 @@
+[
+ { "wait": 2500 },
+ { "machineFacts": "OUT/before.json" },
+ { "machineCard": { "hover": true }, "wait": 1500 },
+ { "machineFacts": "OUT/shown.json" },
+ { "grab": "OUT/card.png" },
+ { "machineCard": { "hover": false }, "wait": 300 },
+ { "machineFacts": "OUT/gone.json" },
+ { "quit": true }
+]

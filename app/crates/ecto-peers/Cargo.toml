@@ -1,0 +1,13 @@
+# How the windows of one user on one machine find each other and talk: each publishes its state, lists the others,
+# and asks another for something over a private socket. Nothing here knows about Qt, the window, or what a session
+# is. tests/boundary.rs fails if that stops being true.
+[package]
+name = "ecto-peers"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

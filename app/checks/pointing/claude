@@ -1,0 +1,20 @@
+#!/usr/bin/python3 -I
+# Stands in for Claude Code in the pointing check. The kernel names a script after its file, so this program is
+# called "claude", as the real one is. It writes every line it is given into the file named on its command line,
+# and when it ends, by the end of its input or by the hang-up a closing terminal sends, it leaves a file named
+# after that one with ".ended" on the end, so the check can tell it is gone while the app still runs.
+import os, signal, sys
+def hung_up(*_):
+    raise SystemExit(0)
+signal.signal(signal.SIGHUP, hung_up)
+print("stand-in claude is up", flush=True)
+print("stand-in claude writes " + os.path.basename(sys.argv[1]), flush=True)
+try:
+    with open(sys.argv[1], "a") as heard:
+        for line in sys.stdin:
+            heard.write(line)
+            heard.flush()
+except OSError:
+    pass
+finally:
+    open(sys.argv[1] + ".ended", "w").close()

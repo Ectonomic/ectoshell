@@ -1,0 +1,9 @@
+#!/usr/bin/python3 -I
+# Stands in for Claude Code when Ectoshell reads the plan's limits (it is run as Claude Code is: with "-p",
+# "--no-session-persistence" and "/usage"). It prints limits in Claude Code's own words, with the resets the check
+# worked out from the time it runs at: USAGE_WEEK_RESETS such as "Nov 22, 10pm", USAGE_SESSION_RESETS such as "3pm".
+import os
+print("You are currently using your subscription to power your Claude Code usage\n")
+print(f"Current session: 41% used · resets {os.environ['USAGE_SESSION_RESETS']} (America/New_York)")
+print(f"Current week (all models): 31% used · resets {os.environ['USAGE_WEEK_RESETS']} (America/New_York)")
+print(f"Current week (Fable): 47% used · resets {os.environ['USAGE_WEEK_RESETS']} (America/New_York)")

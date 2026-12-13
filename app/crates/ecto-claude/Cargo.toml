@@ -1,0 +1,13 @@
+# Claude Code, heard from outside: a small local listener that Claude Code's own hooks post to, and the state of
+# each session worked out from what they say. Nothing here knows about Qt or the window. tests/boundary.rs fails
+# if that stops being true.
+[package]
+name = "ecto-claude"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

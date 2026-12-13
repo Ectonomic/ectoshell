@@ -1,0 +1,19 @@
+[
+ { "wait": 3500 },
+ { "hostPointer": [0, 150, 80], "wait": 100 }, { "hostPointer": [1, 150, 80], "wait": 60 }, { "hostPointer": [2, 150, 80], "wait": 900 },
+ { "panelProps": ["OUT/alert.json", ["askFacts", "title"]] },
+ { "grab": "OUT/alert.png" },
+ { "panelKey": [16777220, 0, ""], "wait": 700 },
+ { "panelProps": ["OUT/after-alert.json", ["askFacts", "title"]] },
+ { "hostPointer": [0, 150, 180], "wait": 100 }, { "hostPointer": [1, 150, 180], "wait": 60 }, { "hostPointer": [2, 150, 180], "wait": 900 },
+ { "panelProps": ["OUT/confirm.json", ["askFacts", "title"]] },
+ { "panelKey": [16777216, 0, ""], "wait": 700 },
+ { "panelProps": ["OUT/after-confirm.json", ["askFacts", "title"]] },
+ { "hostPointer": [0, 150, 280], "wait": 100 }, { "hostPointer": [1, 150, 280], "wait": 60 }, { "hostPointer": [2, 150, 280], "wait": 900 },
+ { "panelProps": ["OUT/prompt.json", ["askFacts", "title"]] },
+ { "grab": "OUT/prompt.png" },
+ { "panelHostType": "one", "wait": 400 },
+ { "panelKey": [16777220, 0, ""], "wait": 700 },
+ { "panelProps": ["OUT/after-prompt.json", ["askFacts", "title"]] },
+ { "quit": true }
+]

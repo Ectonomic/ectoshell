@@ -1,0 +1,11 @@
+<!doctype html>
+<title>Tab start</title>
+<style>body { margin: 0; } a, button { display: block; width: 300px; height: 80px; margin: 10px; background: #dde; }</style>
+<a href="#one" id="one">One</a>
+<a href="#two" id="two">Two</a>
+<button id="three">Three</button>
+<script>
+  // The title says which of the page's own controls has the keyboard, so Tab can be seen to belong to the page.
+  const names = {};
+  document.addEventListener("focusin", (e) => { document.title = "Tab " + (e.target.id || "page"); });
+</script>

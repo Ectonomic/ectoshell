@@ -1,0 +1,9 @@
+[
+ {"wait": 1500},
+ {"key": 65, "mods": 67108864, "t": "\u0001", "scan": 24},
+ {"key": 1057, "mods": 67108864, "t": "\u0003", "scan": 54},
+ {"key": 65, "mods": 0, "t": "a", "scan": 24},
+ {"wait": 500},
+ {"dump": "OUT/legacy.txt"},
+ {"quit": true}
+]

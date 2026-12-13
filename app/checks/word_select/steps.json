@@ -1,0 +1,18 @@
+[
+ { "wait": 2000 },
+ { "draft": "printf 'W1 %s\\n' 'alpha-beta/gamma.txt user@host:8080 (paren) end'" }, { "send": true },
+ { "waitFor": "W1 alpha-beta", "timeout": 20000 }, { "wait": 800 },
+ { "wordClicks": { "line": "W1 alpha", "at": "gamma", "clicks": 2 }, "wait": 100 },
+ { "selection": "OUT/path.txt", "wait": 800 },
+ { "wordClicks": { "line": "W1 alpha", "at": "8080", "clicks": 2 }, "wait": 100 },
+ { "selection": "OUT/address.txt", "wait": 800 },
+ { "wordClicks": { "line": "W1 alpha", "at": "paren", "into": 2, "clicks": 2 }, "wait": 100 },
+ { "selection": "OUT/paren.txt", "wait": 800 },
+ { "wordClicks": { "line": "W1 alpha", "at": "end", "clicks": 2 }, "wait": 100 },
+ { "selection": "OUT/end.txt", "wait": 800 },
+ { "wordClicks": { "line": "W1 alpha", "at": "gamma", "clicks": 3 }, "wait": 100 },
+ { "selection": "OUT/line.txt", "wait": 800 },
+ { "wordClicks": { "line": "W1 alpha", "at": "gamma", "clicks": 1 }, "wait": 100 },
+ { "selection": "OUT/single.txt" },
+ { "quit": true }
+]

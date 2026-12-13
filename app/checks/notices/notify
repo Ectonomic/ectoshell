@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+# Stands in for notify-send in a check: nothing reaches the desktop. It writes what it was asked to a line of the
+# file NOTICE_LOG names, prints a notice number as notify-send does with --print-id, and then waits for a file
+# named for an answer ("allow", "deny" or "show") to appear in the folder NOTICE_ANSWERS names, prints that answer
+# as notify-send prints the action pressed, and ends. Asked to close a notice (--close <number>), it writes that
+# down, and the waiting run for that number ends with no answer, as notify-send does when its notice is closed.
+import json, os, sys, time
+log, answers = os.environ["NOTICE_LOG"], os.environ["NOTICE_ANSWERS"]
+def note(line):
+    with open(log, "a") as out:
+        out.write(json.dumps(line) + "\n")
+if sys.argv[1:2] == ["--close"]:
+    note({"close": sys.argv[2]})
+    open(os.path.join(answers, "closed-" + sys.argv[2]), "w").close()
+    sys.exit(0)
+number = str(7 + sum(1 for line in open(log) if '"sent"' in line) if os.path.exists(log) else 7)
+flags = [a for a in sys.argv[1:] if a.startswith("--")]
+words = [a for a in sys.argv[1:] if not a.startswith("--")]
+note({"sent": number, "title": words[0] if words else "", "body": words[1] if len(words) > 1 else "",
+      "actions": [a.split("=", 2)[1] for a in flags if a.startswith("--action=")], "stays": "--expire-time=0" in flags})
+print(number, flush=True)
+deadline = time.time() + 60
+while time.time() < deadline:
+    if os.path.exists(os.path.join(answers, "closed-" + number)):
+        sys.exit(0)
+    for answer in ("allow", "deny", "show"):
+        path = os.path.join(answers, answer)
+        if os.path.exists(path):
+            os.remove(path)
+            print(answer, flush=True)
+            sys.exit(0)
+    time.sleep(0.05)

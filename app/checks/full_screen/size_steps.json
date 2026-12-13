@@ -1,0 +1,9 @@
+[
+ { "wait": 3500 },
+ { "columnFacts": "OUT/before.json" },
+ { "hostPointer": [0, 150, 100], "wait": 200 }, { "hostPointer": [1, 150, 100], "wait": 60 }, { "hostPointer": [2, 150, 100] }, { "waitTitle": "full:true", "timeout": 8000, "wait": 500 },
+ { "columnFacts": "OUT/full.json" }, { "fullFacts": "OUT/full-facts.json" },
+ { "panelKey": [16777216, 0, ""] }, { "waitTitle": "full:false", "timeout": 8000, "wait": 500 },
+ { "columnFacts": "OUT/after.json" },
+ { "quit": true }
+]

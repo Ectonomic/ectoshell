@@ -1,0 +1,46 @@
+<!doctype html>
+<title>start</title>
+<style>
+  html, body { margin: 0; height: 100%; font: 16px sans-serif; }
+  select, button, iframe { position: absolute; left: 20px; box-sizing: border-box; }
+  select { width: 240px; height: 32px; }
+  #plain { top: 20px; }
+  #groups { top: 80px; }
+  #long { top: 140px; }
+  #many { top: 200px; height: 80px; }
+  #fake { top: 300px; width: 240px; height: 32px; }
+  #same { top: 360px; width: 260px; height: 80px; border: 2px solid #888; padding: 3px; }
+  #other { top: 460px; width: 260px; height: 60px; border: 0; }
+</style>
+<select id="plain"><option>Red</option><option selected>Green</option><option>Blue</option></select>
+<select id="groups">
+  <option>None</option>
+  <optgroup label="Fruit"><option>Apple</option><option disabled>Banana</option><option>Cherry</option></optgroup>
+  <optgroup label="Roots"><option>Beet</option><option selected>Carrot</option></optgroup>
+</select>
+<select id="long"><option>Item 1</option><option>Item 2</option><option>Item 3</option><option>Item 4</option><option>Item 5</option><option>Item 6</option><option>Item 7</option><option>Item 8</option><option>Item 9</option><option>Item 10</option><option>Item 11</option><option>Item 12</option><option>Item 13</option><option>Item 14</option><option>Item 15</option><option>Item 16</option><option>Item 17</option><option>Item 18</option><option>Item 19</option><option>Item 20</option><option>Item 21</option><option>Item 22</option><option>Item 23</option><option>Item 24</option><option>Item 25</option><option>Item 26</option><option>Item 27</option><option>Item 28</option><option>Item 29</option><option>Item 30</option><option>Item 31</option><option>Item 32</option><option>Item 33</option><option>Item 34</option><option>Item 35</option><option>Item 36</option><option>Item 37</option><option>Item 38</option><option>Item 39</option><option>Item 40</option><option>Item 41</option><option>Item 42</option><option>Item 43</option><option>Item 44</option><option>Item 45</option><option>Item 46</option><option>Item 47</option><option>Item 48</option><option>Item 49</option><option>Item 50</option><option>Item 51</option><option>Item 52</option><option>Item 53</option><option>Item 54</option><option>Item 55</option><option>Item 56</option><option>Item 57</option><option>Item 58</option><option>Item 59</option><option>Item 60</option><option>Item 61</option><option>Item 62</option><option>Item 63</option><option>Item 64</option><option>Item 65</option><option>Item 66</option><option>Item 67</option><option>Item 68</option><option>Item 69</option><option>Item 70</option><option>Item 71</option><option>Item 72</option><option>Item 73</option><option>Item 74</option><option>Item 75</option><option>Item 76</option><option>Item 77</option><option>Item 78</option><option>Item 79</option><option>Item 80</option><option>Item 81</option><option>Item 82</option><option>Item 83</option><option>Item 84</option><option>Item 85</option><option>Item 86</option><option>Item 87</option><option>Item 88</option><option>Item 89</option><option>Item 90</option><option>Item 91</option><option>Item 92</option><option>Item 93</option><option>Item 94</option><option>Item 95</option><option>Item 96</option><option>Item 97</option><option>Item 98</option><option>Item 99</option><option>Item 100</option><option>Item 101</option><option>Item 102</option><option>Item 103</option><option>Item 104</option><option>Item 105</option><option>Item 106</option><option>Item 107</option><option>Item 108</option><option>Item 109</option><option>Item 110</option><option>Item 111</option><option>Item 112</option><option>Item 113</option><option>Item 114</option><option>Item 115</option><option>Item 116</option><option>Item 117</option><option>Item 118</option><option>Item 119</option><option>Item 120</option><option>Item 121</option><option>Item 122</option><option>Item 123</option><option>Item 124</option><option>Item 125</option><option>Item 126</option><option>Item 127</option><option>Item 128</option><option>Item 129</option><option>Item 130</option><option>Item 131</option><option>Item 132</option><option>Item 133</option><option>Item 134</option><option>Item 135</option><option>Item 136</option><option>Item 137</option><option>Item 138</option><option>Item 139</option><option>Item 140</option><option>Item 141</option><option>Item 142</option><option>Item 143</option><option>Item 144</option><option>Item 145</option><option>Item 146</option><option>Item 147</option><option>Item 148</option><option>Item 149</option><option>Item 150</option><option>Item 151</option><option>Item 152</option><option>Item 153</option><option>Item 154</option><option>Item 155</option><option>Item 156</option><option>Item 157</option><option>Item 158</option><option>Item 159</option><option>Item 160</option><option>Item 161</option><option>Item 162</option><option>Item 163</option><option>Item 164</option><option>Item 165</option><option>Item 166</option><option>Item 167</option><option>Item 168</option><option>Item 169</option><option>Item 170</option><option>Item 171</option><option>Item 172</option><option>Item 173</option><option>Item 174</option><option>Item 175</option><option>Item 176</option><option>Item 177</option><option>Item 178</option><option>Item 179</option><option>Item 180</option><option>Item 181</option><option>Item 182</option><option>Item 183</option><option>Item 184</option><option>Item 185</option><option>Item 186</option><option>Item 187</option><option>Item 188</option><option>Item 189</option><option>Item 190</option><option>Item 191</option><option>Item 192</option><option>Item 193</option><option>Item 194</option><option>Item 195</option><option>Item 196</option><option>Item 197</option><option>Item 198</option><option>Item 199</option><option>Item 200</option></select>
+<select id="many" multiple><option>One</option><option>Two</option><option>Three</option><option>Four</option></select>
+<button id="fake">Print a look-alike message</button>
+<iframe id="same" srcdoc="&lt;style&gt;body{margin:0} select{position:absolute;left:10px;top:10px;width:200px;height:30px}&lt;/style&gt;&lt;select id='inner'&gt;&lt;option&gt;Cat&lt;/option&gt;&lt;option&gt;Dog&lt;/option&gt;&lt;option&gt;Fox&lt;/option&gt;&lt;/select&gt;&lt;script&gt;document.getElementById('inner').addEventListener('change', function (e) { parent.note('frame:' + e.target.value); }); document.getElementById('inner').addEventListener('input', function (e) { parent.note('frame-input:' + e.target.value); });&lt;/script&gt;"></iframe>
+<iframe id="other" src="http://localhost:PORT/inner.html"></iframe>
+<script>
+  // What the page got is written into its title, one entry per event, so a check reads it back.
+  let log = [];
+  function note(what) { log.push(what); document.title = "got:" + log.join("|"); }
+  window.note = note;
+  window.addEventListener("message", (e) => note(e.data));
+  for (const id of ["plain", "groups", "long", "many"]) {
+    const list = document.getElementById(id);
+    list.addEventListener("input", (e) => note(id + "-input:" + e.target.value));
+    list.addEventListener("change", (e) => note(id + "-change:" + e.target.value));
+  }
+  // A page's own script printing what looks like the watcher's message: it does not know the token.
+  document.getElementById("fake").addEventListener("click", () => {
+    const rows = [{ i: 0, label: "Forged", off: false, inset: false }];
+    console.log("ectoshell-select " + JSON.stringify({ x: 20, y: 20, w: 100, h: 20, selected: 0, options: rows }));
+    console.log("ectoshell-select  " + JSON.stringify({ x: 20, y: 20, w: 100, h: 20, selected: 0, options: rows }));
+    console.log("ectoshell-select 0 " + JSON.stringify({ x: 20, y: 20, w: 100, h: 20, selected: 0, options: rows }));
+    note("fake-printed");
+  });
+  window.addEventListener("load", () => { if (!log.length) document.title = "ready"; });
+</script>

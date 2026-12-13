@@ -1,0 +1,170 @@
+[
+ {
+  "wait": 2000
+ },
+ {
+  "draft": "python3 -I POST form > OUT/form.txt"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 400
+ },
+ {
+  "formFacts": "OUT/shown.json"
+ },
+ {
+  "grab": "OUT/form.png"
+ },
+ {
+  "formMenu": true,
+  "wait": 300
+ },
+ {
+  "menuFacts": "OUT/field-menu.json"
+ },
+ {
+  "formFacts": "OUT/field-menu-open.json"
+ },
+ {
+  "menuKey": 16777216,
+  "wait": 300
+ },
+ {
+  "menuFacts": "OUT/field-menu-closed.json"
+ },
+ {
+  "formFacts": "OUT/field-menu-let-go.json"
+ },
+ {
+  "formSend": true,
+  "wait": 300
+ },
+ {
+  "formFacts": "OUT/wrong.json"
+ },
+ {
+  "formSet": {
+   "project": "WEB",
+   "width": "12.5",
+   "labels": [
+    "bug",
+    "design"
+   ],
+   "contact": "nobody"
+  }
+ },
+ {
+  "formSend": true,
+  "wait": 300
+ },
+ {
+  "formFacts": "OUT/wrong2.json"
+ },
+ {
+  "grab": "OUT/form-wrong.png"
+ },
+ {
+  "formSet": {
+   "width": "1280",
+   "contact": "",
+   "always": true
+  }
+ },
+ {
+  "formSend": true
+ },
+ {
+  "waitStatus": "working",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "formFacts": "OUT/sent.json"
+ },
+ {
+  "draft": "python3 -I POST address > OUT/address.txt"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 400
+ },
+ {
+  "formFacts": "OUT/address.json"
+ },
+ {
+  "grab": "OUT/address.png"
+ },
+ {
+  "formSend": true
+ },
+ {
+  "waitStatus": "working",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "formFacts": "OUT/opened.json"
+ },
+ {
+  "draft": "python3 -I POST form > OUT/declined.txt"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 400
+ },
+ {
+  "formDecline": true
+ },
+ {
+  "waitStatus": "working",
+  "timeout": 8000
+ },
+ {
+  "draft": "python3 -I POST form > OUT/closed.txt"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 400
+ },
+ {
+  "formCancel": true
+ },
+ {
+  "waitStatus": "working",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "quit": true
+ }
+]

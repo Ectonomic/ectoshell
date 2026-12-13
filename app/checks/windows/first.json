@@ -1,0 +1,25 @@
+[
+ {
+  "wait": 2500
+ },
+ {
+  "draft": "python3 -I POST named 'Studio site'"
+ },
+ {
+  "send": true,
+  "wait": 4500
+ },
+ {
+  "draft": "python3 -I POST message Harbor"
+ },
+ {
+  "send": true,
+  "wait": 6000
+ },
+ {
+  "railFacts": "OUT/first.json"
+ },
+ {
+  "quit": true
+ }
+]

@@ -1,0 +1,6 @@
+[
+ { "wait": 3500 },
+ { "colPointer": [0, 310, 60], "wait": 60 }, { "colPointer": [1, 310, 60], "wait": 60 }, { "colPointer": [2, 310, 60], "wait": 2600 },
+ { "panelProps": ["OUT/caret.json", ["editing", "caretTurns", "caretFlash"]] },
+ { "quit": true }
+]

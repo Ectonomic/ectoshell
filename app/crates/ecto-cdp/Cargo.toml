@@ -1,0 +1,12 @@
+# A pass-through between a DevTools client (Playwright) and the browser panel's Chromium, which answers a few
+# commands Qt's Chromium refuses. Nothing here knows about Qt or the window. tests/boundary.rs fails if that stops
+# being true.
+[package]
+name = "ecto-cdp"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json = "1"

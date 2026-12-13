@@ -1,0 +1,18 @@
+[
+ { "wait": 2000 },
+ { "draft": "python3 -I POST status" }, { "send": true }, { "waitStatus": "idle", "timeout": 8000 }, { "wait": 300 },
+ { "draft": "python3 -I POST ask" }, { "send": true }, { "waitStatus": "waiting", "timeout": 8000 }, { "wait": 800 },
+ { "signal": "OUT/answers/allow" },
+ { "waitFor": "ANSWER", "timeout": 8000 }, { "wait": 500 },
+ { "dump": "OUT/allowed.txt" },
+ { "draft": "clear" }, { "send": true }, { "wait": 500 },
+ { "draft": "python3 -I POST ask-long" }, { "send": true }, { "waitStatus": "waiting", "timeout": 8000 }, { "wait": 800 },
+ { "allowTicked": true },
+ { "waitFor": "ANSWER", "timeout": 8000 }, { "wait": 800 },
+ { "pref": { "notices": false }, "wait": 200 },
+ { "draft": "clear" }, { "send": true }, { "wait": 500 },
+ { "draft": "python3 -I POST ask" }, { "send": true }, { "waitStatus": "waiting", "timeout": 8000 }, { "wait": 800 },
+ { "allowTicked": true },
+ { "waitFor": "ANSWER", "timeout": 8000 }, { "wait": 500 },
+ { "quit": true }
+]

@@ -1,0 +1,17 @@
+# The terminal behind a session: a program on a pseudo-terminal and libghostty-vt reading what it prints.
+# Nothing here knows about Qt or the window. tests/boundary.rs fails if that stops being true.
+[package]
+name = "ecto-term"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+libc = "0.2"
+
+[build-dependencies]
+bindgen = "0.73"
+
+[dev-dependencies]
+libc = "0.2"

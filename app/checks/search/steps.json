@@ -1,0 +1,314 @@
+[
+ {
+  "wait": 2000
+ },
+ {
+  "draft": "sleep 3071 & sleep 3072 &"
+ },
+ {
+  "send": true
+ },
+ {
+  "wait": 600
+ },
+ {
+  "draft": "python3 -I POST edit"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitFor": "posted three edits",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "draft": "python3 -I POST work"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "working",
+  "timeout": 8000
+ },
+ {
+  "wait": 1800
+ },
+ {
+  "showPanel": "changes"
+ },
+ {
+  "wait": 300
+ },
+ {
+  "searchFacts": "OUT/closed.json"
+ },
+ {
+  "cardFacts": "OUT/card-closed.json"
+ },
+ {
+  "search": {
+   "open": true
+  }
+ },
+ {
+  "wait": 400
+ },
+ {
+  "searchFacts": "OUT/open.json"
+ },
+ {
+  "grab": "OUT/search-open.png"
+ },
+ {
+  "search": {
+   "key": 16777237
+  }
+ },
+ {
+  "searchFacts": "OUT/down1.json"
+ },
+ {
+  "search": {
+   "key": 16777237
+  }
+ },
+ {
+  "searchFacts": "OUT/down2.json"
+ },
+ {
+  "search": {
+   "key": 16777235
+  }
+ },
+ {
+  "searchFacts": "OUT/up1.json"
+ },
+ {
+  "search": {
+   "key": 16777235
+  }
+ },
+ {
+  "search": {
+   "key": 16777235
+  }
+ },
+ {
+  "searchFacts": "OUT/wrap.json"
+ },
+ {
+  "search": {
+   "type": "3072"
+  }
+ },
+ {
+  "wait": 200
+ },
+ {
+  "searchFacts": "OUT/typed.json"
+ },
+ {
+  "grab": "OUT/search-typed.png"
+ },
+ {
+  "search": {
+   "type": "zzzz"
+  }
+ },
+ {
+  "wait": 100
+ },
+ {
+  "searchFacts": "OUT/none.json"
+ },
+ {
+  "search": {
+   "type": "PROC"
+  }
+ },
+ {
+  "wait": 100
+ },
+ {
+  "searchFacts": "OUT/panel.json"
+ },
+ {
+  "search": {
+   "key": 16777216
+  }
+ },
+ {
+  "searchFacts": "OUT/escaped.json"
+ },
+ {
+  "dump": "OUT/screen-before.txt"
+ },
+ {
+  "search": {
+   "open": true
+  }
+ },
+ {
+  "search": {
+   "type": "3072"
+  }
+ },
+ {
+  "wait": 200
+ },
+ {
+  "search": {
+   "key": 16777220
+  }
+ },
+ {
+  "wait": 300
+ },
+ {
+  "searchFacts": "OUT/command.json"
+ },
+ {
+  "dump": "OUT/screen-after.txt"
+ },
+ {
+  "grab": "OUT/search-command.png"
+ },
+ {
+  "draft": ""
+ },
+ {
+  "showPanel": "changes"
+ },
+ {
+  "search": {
+   "open": true
+  }
+ },
+ {
+  "search": {
+   "type": "processes"
+  }
+ },
+ {
+  "search": {
+   "key": 16777220
+  }
+ },
+ {
+  "wait": 200
+ },
+ {
+  "searchFacts": "OUT/to-processes.json"
+ },
+ {
+  "search": {
+   "open": true
+  }
+ },
+ {
+  "search": {
+   "type": "chan"
+  }
+ },
+ {
+  "search": {
+   "key": 16777220
+  }
+ },
+ {
+  "wait": 200
+ },
+ {
+  "searchFacts": "OUT/to-changes.json"
+ },
+ {
+  "search": {
+   "open": true
+  }
+ },
+ {
+  "search": {
+   "key": 16777220
+  }
+ },
+ {
+  "wait": 200
+ },
+ {
+  "searchFacts": "OUT/to-session.json"
+ },
+ {
+  "card": {
+   "hover": true
+  }
+ },
+ {
+  "cardFacts": "OUT/card-early.json"
+ },
+ {
+  "wait": 900
+ },
+ {
+  "cardFacts": "OUT/card-work.json"
+ },
+ {
+  "grab": "OUT/card-work.png"
+ },
+ {
+  "card": {
+   "hover": false
+  }
+ },
+ {
+  "cardFacts": "OUT/card-left.json"
+ },
+ {
+  "draft": "python3 -I POST ask"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "card": {
+   "hover": true
+  }
+ },
+ {
+  "wait": 900
+ },
+ {
+  "cardFacts": "OUT/card-waiting.json"
+ },
+ {
+  "grab": "OUT/card-waiting.png"
+ },
+ {
+  "card": {
+   "hover": false
+  }
+ },
+ {
+  "answer": [
+   true,
+   false,
+   ""
+  ]
+ },
+ {
+  "wait": 500
+ },
+ {
+  "quit": true
+ }
+]

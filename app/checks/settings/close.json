@@ -1,0 +1,15 @@
+[
+ {
+  "wait": 2500
+ },
+ {
+  "settings": "open",
+  "wait": 400
+ },
+ {
+  "settingsFacts": "OUT/open-at-close.json"
+ },
+ {
+  "mainClose": "OUT/main-closed.json"
+ }
+]

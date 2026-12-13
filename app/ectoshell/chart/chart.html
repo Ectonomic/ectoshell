@@ -1,0 +1,516 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- The Chart panel's page. Ectoshell writes one of these for each chart, with the chart's Vega-Lite description
+     and the window's colors set where the two markers are. It loads nothing from outside its own folder. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file: 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; font-src file:; img-src data: blob:">
+<title>chart:loading</title>
+<style>
+  @font-face { font-family: "Geist"; src: url("Geist.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Geist Mono"; src: url("GeistMono.woff2") format("woff2"); font-weight: 100 900; }
+  html, body { margin: 0; background: var(--panel); color: var(--fg); font: 400 13px/20px "Geist", sans-serif; -webkit-font-smoothing: antialiased; }
+  #wrap { padding: 18px 20px 0; }
+  #chart { width: 100%; }
+  #chart svg { display: block; }
+  #error { display: none; margin: 18px 20px; padding: 12px 14px; border-radius: 10px; background: var(--pop); color: var(--fgMuted); white-space: pre-wrap; overflow-wrap: anywhere; }
+  #error b { display: block; margin-bottom: 4px; color: var(--error); font-weight: 500; }
+  #data { display: none; margin: 24px 20px 20px; border-radius: 10px; background: var(--pop); overflow: hidden; }
+  /* The right padding leaves room for the mark that takes a row out (20 pixels wide, 2 from the edge), so the last cell's words never go under it. */
+  #data .dr { display: grid; gap: 0 14px; padding: 0 30px 0 14px; line-height: 32px; border-top: 1px solid var(--hair); font-size: 12.5px; }
+  #data .dr:first-child { border-top: 0; color: var(--fgSubtle); font-size: 12px; }
+  #data .dr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #data .dr span.n { text-align: right; font-family: "Geist Mono", monospace; }
+  #data .dr span[contenteditable] { outline: none; cursor: text; border-radius: 4px; margin: 4px -6px; padding: 0 6px; line-height: 24px; }
+  #data .dr span[contenteditable]:hover { background: var(--hair); }
+  #data .dr span[contenteditable]:focus { background: var(--panel); box-shadow: inset 0 0 0 1px var(--borderStrong); text-overflow: clip; }
+  #data .dr { position: relative; }
+  #data .dr .rm { display: none; position: absolute; right: 2px; top: 6px; width: 20px; height: 20px; border-radius: 4px; line-height: 20px; text-align: center; color: var(--fgSubtle); background: var(--pop); cursor: pointer; }
+  #data .dr:hover .rm { display: block; }
+  #data .dr .rm:hover { color: var(--fg); background: var(--hair); }
+  #data .dr.add { display: flex; align-items: center; gap: 18px; color: var(--fgSubtle); }
+  #data .dr.add span { display: flex; align-items: center; gap: 6px; cursor: pointer; overflow: visible; }
+  #data .dr.add span:hover { color: var(--fg); }
+  #data .dr.add svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
+  #data .more { padding: 0 14px; line-height: 32px; border-top: 1px solid var(--hair); font-size: 12px; color: var(--fgSubtle); }
+  #tip { display: none; position: fixed; z-index: 3; max-width: 260px; padding: 6px 9px; border-radius: 6px; background: var(--bgLift); box-shadow: inset 0 0 0 1px var(--borderStrong), 0 8px 20px -6px rgba(0,0,0,.5); font-size: 12px; line-height: 17px; color: var(--fgMuted); pointer-events: none; }
+  #tip b { color: var(--fg); font-weight: 600; }
+  ::-webkit-scrollbar { width: 10px; } ::-webkit-scrollbar-thumb { background: var(--borderStrong); border-radius: 5px; border: 2px solid var(--panel); }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="chart"></div></div>
+<div id="error"></div>
+<div id="data"></div>
+<div id="tip"></div>
+<script src="vega.min.js"></script>
+<script src="vega-lite.min.js"></script>
+<script>
+let spec = /*SPEC*/null;
+const tokens = /*TOKENS*/null;
+for (const [name, value] of Object.entries(tokens.colors)) document.documentElement.style.setProperty("--" + name, value);
+const ink = tokens.colors;
+
+// The window's look, as Vega-Lite's settings: thin marks, quiet axes and grid, text in the text colors, and the
+// series colors in a fixed order. A description's own settings win over these.
+const look = {
+  background: null,
+  font: "Geist",
+  padding: { left: 2, right: 6, top: 6, bottom: 2 },
+  view: { stroke: null },
+  mark: { color: ink.fgMuted },
+  bar: { cornerRadiusEnd: 4, color: ink.fgMuted },
+  rect: { color: ink.fgMuted },
+  line: { strokeWidth: 2, color: ink.fgMuted },
+  area: { color: ink.fgMuted, opacity: 0.35, line: true },
+  point: { size: 64, filled: true, color: ink.fgMuted, stroke: ink.panel, strokeWidth: 2 },
+  circle: { size: 64, stroke: ink.panel, strokeWidth: 2 },
+  rule: { color: ink.borderStrong },
+  text: { color: ink.fg, font: "Geist Mono", fontSize: 11.5, fontWeight: 500 },
+  axis: {
+    labelColor: ink.fgSubtle, labelFont: "Geist", labelFontSize: 11, labelPadding: 7,
+    titleColor: ink.fgMuted, titleFont: "Geist", titleFontSize: 12, titleFontWeight: 500, titlePadding: 10,
+    gridColor: ink.hair, gridWidth: 1, domainColor: ink.borderStrong, tickColor: ink.borderStrong, tickSize: 4,
+  },
+  axisX: { grid: false, labelAngle: 0, ticks: false, labelPadding: 9 },
+  axisY: { domain: false, ticks: false, labelFont: "Geist Mono" },
+  legend: {
+    labelColor: ink.fgMuted, labelFont: "Geist", labelFontSize: 12, titleColor: ink.fgSubtle, titleFont: "Geist",
+    titleFontSize: 11, titleFontWeight: 500, symbolSize: 70, orient: "top", direction: "horizontal", titleOrient: "left", padding: 0, offset: 12,
+  },
+  title: { color: ink.fg, font: "Geist", fontSize: 13, fontWeight: 600, anchor: "start", offset: 14, subtitleColor: ink.fgSubtle, subtitleFont: "Geist", subtitleFontSize: 12 },
+  header: { labelColor: ink.fgMuted, labelFont: "Geist", titleColor: ink.fgSubtle, titleFont: "Geist" },
+  // Bars are thin, with air between them.
+  scale: { bandPaddingInner: 0.5, bandPaddingOuter: 0.25 },
+  range: { category: tokens.series, heatmap: [ink.pop, tokens.series[0]], ramp: [ink.pop, tokens.series[0]] },
+};
+
+function merged(under, over) {
+  const out = { ...under };
+  for (const [key, value] of Object.entries(over || {}))
+    out[key] = value && typeof value === "object" && !Array.isArray(value) && under[key] && typeof under[key] === "object" ? merged(under[key], value) : value;
+  return out;
+}
+// Which chart this page is, from its own file name, so the window can tell this page's word from the last one's.
+const number = (location.pathname.match(/chart-(\d+)\.html$/) || [0, 0])[1];
+const esc = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const shown = (value) => typeof value === "number" ? value.toLocaleString("en-US", { maximumFractionDigits: 4 }) : value === null || value === undefined ? "" : String(value);
+
+// The rows of the chart, as a table under it, when the description carries its rows.
+function table(rows) {
+  if (!Array.isArray(rows) || !rows.length || typeof rows[0] !== "object") return 0;
+  // The columns follow the chart: what runs along it first, then what is measured, then the rest. (The order
+  // the rows' own names were written in does not survive the trip here.)
+  const charted = ["x", "y", "color", "size", "shape", "detail", "theta", "radius"]
+    .map((channel) => spec.encoding && spec.encoding[channel] && spec.encoding[channel].field).filter((field) => typeof field === "string");
+  const names = Object.keys(rows[0]);
+  const columns = [...new Set([...charted.filter((field) => names.includes(field)), ...names])].slice(0, 6);
+  const numeric = columns.map((c) => rows.every((r) => typeof r[c] === "number" || r[c] === null || r[c] === undefined));
+  const grid = "grid-template-columns:" + columns.map((_, i) => i === 0 ? "minmax(0, 1.6fr)" : "minmax(0, 1fr)").join(" ");
+  // A row's cells can be changed in place, and so can a column's name in the heading. A row can be taken out
+  // with the mark at its end, which shows under the pointer (not the last row left).
+  const line = (cells, at) => `<div class="dr" style="${grid}">` + cells.map((cell, i) =>
+    `<span class="${numeric[i] && (i > 0 || at >= 0) ? "n" : ""}" contenteditable="plaintext-only" spellcheck="false" data-was="${esc(cell)}" ${at >= 0 ? `data-row="${at}" data-column="${esc(columns[i])}"` : `data-head="${esc(columns[i])}"`}>${esc(cell)}</span>`).join("")
+    + (at >= 0 && rows.length > 1 ? `<i class="rm" data-remove="${at}" title="Remove this row">×</i>` : "") + "</div>";
+  const limit = 200;
+  let html = line(columns, -1) + rows.slice(0, limit).map((r, at) => line(columns.map((c) => shown(r[c])), at)).join("");
+  if (rows.length > limit) html += `<div class="more">${rows.length - limit} more rows not shown</div>`;
+  else {
+    const plus = `<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>`;
+    html += `<div class="dr add"><span data-add="row">${plus}Add a row</span>` + (names.length < 6 ? `<span data-add="column">${plus}Add a column</span>` : "") + "</div>";
+  }
+  const box = document.getElementById("data");
+  // A table that keeps its shape (the same columns, kinds and number of rows) is not drawn again: only the cells
+  // that are not being typed in take the rows' values. Drawing it again would take the keyboard away from the cell it
+  // had moved to (Tab is a change of cell and commits the one it leaves, which draws the chart and the table again),
+  // and with it whatever was typed there meanwhile.
+  const shape = JSON.stringify([columns, numeric, rows.length, names.length < 6]);
+  if (shape === tableShape && !pending) {
+    box.querySelectorAll("[data-row]").forEach((cell) => {
+      const text = shown(rows[Number(cell.dataset.row)][cell.dataset.column]);
+      if (cell === document.activeElement && cell.textContent !== cell.dataset.was) return;
+      cell.dataset.was = text;
+      if (cell !== document.activeElement) cell.textContent = text;
+    });
+    return rows.length;
+  }
+  tableShape = shape;
+  const held = pending ? null : keyboardCell();
+  box.innerHTML = html;
+  box.style.display = "block";
+  tableColumns = columns.map((name, i) => ({ name, numeric: numeric[i] }));
+  // The keyboard goes where it was (by the cell's place in the table, which a new name or a new row does not change), with
+  // what was typed there kept; or to the cell a new row or a new column asked for.
+  let target = null;
+  if (pending) {
+    target = pending.head !== undefined ? Array.from(box.querySelectorAll("[data-head]")).find((cell) => cell.dataset.head === pending.head) : box.querySelector(`[data-row="${pending.row}"]`);
+    pending = null;
+  } else if (held) {
+    target = cellsOf()[held.at] || null;
+  }
+  if (target) {
+    target.focus();
+    if (held && held.typed !== null) {
+      target.textContent = held.typed;
+      getSelection().selectAllChildren(target);
+      getSelection().collapseToEnd();
+    }
+  }
+  return rows.length;
+}
+let tableColumns = [];
+let tableShape = "";
+// A cell the keyboard is to go to once the table is drawn: {row} (the first cell of a new row) or {head} (a new column's heading).
+let pending = null;
+const cellsOf = () => Array.from(document.getElementById("data").querySelectorAll("[contenteditable]"));
+// The cell that has the keyboard: its place among the cells, and what has been typed in it and not kept (or null).
+function keyboardCell() {
+  const cell = document.activeElement;
+  const at = cellsOf().indexOf(cell);
+  return at < 0 ? null : { at, typed: cell.textContent !== cell.dataset.was ? cell.textContent : null };
+}
+
+// A changed cell: a column of numbers takes only a number, and anything else leaves the cell as it was. A change
+// draws the chart again from the rows as they now stand.
+function setCell(row, column, text) {
+  if (!rowsNow || !rowsNow[row]) return false;
+  const kind = tableColumns.find((c) => c.name === column);
+  if (!kind) return false;
+  let value = String(text).trim();
+  if (kind.numeric) {
+    value = Number(value.replace(/,/g, ""));
+    if (String(text).trim() === "" || !Number.isFinite(value)) return false;
+  }
+  if (rowsNow[row][column] === value) return false;
+  rowsNow[row][column] = value;
+  edits += 1;
+  draw();
+  return true;
+}
+function addRow() {
+  if (!rowsNow || !tableColumns.length) return false;
+  rowsNow.push(Object.fromEntries(tableColumns.map((c) => [c.name, c.numeric ? 0 : ""])));
+  edits += 1;
+  draw();
+  return true;
+}
+// Another column of numbers, named "Column 3" and so on, to be renamed in its heading. On a plain bar or line chart
+// of one measure it is drawn too: each measure becomes a series in its own color (see described()). No more than
+// the six columns the table shows.
+let extra = [];
+function addColumn() {
+  if (!rowsNow || !rowsNow.length || Object.keys(rowsNow[0]).length >= 6) return false;
+  let at = Object.keys(rowsNow[0]).length + 1, name;
+  do { name = "Column " + at++; } while (rowsNow.some((r) => name in r));
+  rowsNow.forEach((r) => { r[name] = 0; });
+  if (foldable()) extra.push(name);
+  edits += 1;
+  draw();
+  return true;
+}
+// Whether further measures can be drawn beside the chart's own: bars or a line, of one measure up the chart, with
+// no colors, steps or layers of its own.
+function foldable() {
+  const e = spec.encoding;
+  return canSwitch && !!e && !!e.x && !!e.y && typeof e.y.field === "string" && e.y.type === "quantitative"
+    && !e.color && !e.xOffset && !spec.transform && rowsNow.every((r) => typeof r[e.y.field] === "number");
+}
+// Take a row out. The last row stays: a chart needs one.
+function removeRow(row) {
+  if (!rowsNow || rowsNow.length < 2 || !rowsNow[row]) return false;
+  rowsNow.splice(row, 1);
+  edits += 1;
+  draw();
+  return true;
+}
+// A column's new name: in every row, and wherever the chart's description names the column. A name that is empty
+// or another column's is refused.
+function renameColumn(from, to) {
+  to = String(to).trim();
+  if (!rowsNow || !to || to === from || !tableColumns.some((c) => c.name === from) || rowsNow.some((r) => to in r)) return false;
+  rowsNow = rowsNow.map((r) => Object.fromEntries(Object.entries(r).map(([key, value]) => [key === from ? to : key, value])));
+  const renamed = (part) => {
+    if (Array.isArray(part)) return part.map(renamed);
+    if (!part || typeof part !== "object") return part;
+    return Object.fromEntries(Object.entries(part).map(([key, value]) => [key, key === "field" && value === from ? to : key === "values" ? value : renamed(value)]));
+  };
+  spec = renamed(spec);
+  extra = extra.map((name) => name === from ? to : name);
+  edits += 1;
+  draw();
+  return true;
+}
+// Rows pasted into a cell: lines of cells parted by tabs (as a spreadsheet copies them) or, with no tab, by commas.
+// They fill the table from that cell on, across and down, and add rows where the table ends. A word where a
+// number belongs is left out, and the cell keeps what it held.
+function pasteRows(row, column, text) {
+  const lines = String(text).replace(/\r/g, "").split("\n").filter((l, i, all) => l !== "" || i < all.length - 1);
+  const first = tableColumns.findIndex((c) => c.name === column);
+  if (!rowsNow || first < 0 || !lines.length) return false;
+  let changed = false;
+  lines.forEach((words, down) => {
+    const cells = words.includes("\t") ? words.split("\t") : words.split(",");
+    const at = row + down;
+    if (!rowsNow[at]) rowsNow[at] = Object.fromEntries(tableColumns.map((c) => [c.name, c.numeric ? 0 : ""]));
+    cells.forEach((cell, across) => {
+      const kind = tableColumns[first + across];
+      if (!kind) return;
+      let value = cell.trim();
+      if (kind.numeric) {
+        value = Number(value.replace(/,/g, ""));
+        if (cell.trim() === "" || !Number.isFinite(value)) return;
+      }
+      rowsNow[at][kind.name] = value;
+      changed = true;
+    });
+  });
+  if (!changed) return false;
+  edits += 1;
+  draw();
+  return true;
+}
+const dataBox = document.getElementById("data");
+dataBox.addEventListener("paste", (event) => {
+  const cell = event.target.closest ? event.target.closest("[data-row]") : null;
+  const text = event.clipboardData ? event.clipboardData.getData("text/plain") : "";
+  // One cell's worth of words goes into the cell as typing does; more than that fills the table.
+  if (!cell || !/[\t\n]/.test(text.trim())) return;
+  event.preventDefault();
+  cell.dataset.left = "1";
+  pasteRows(Number(cell.dataset.row), cell.dataset.column, text);
+});
+// A cell that takes the keyboard selects all it holds, so typing replaces it as in a table of any program (a press on
+// it, which places the caret, does not undo that: the first press only selects).
+dataBox.addEventListener("focusin", (event) => {
+  if (!event.target.isContentEditable) return;
+  event.target.dataset.fresh = "1";
+  getSelection().selectAllChildren(event.target);
+});
+dataBox.addEventListener("mouseup", (event) => {
+  if (event.target.dataset && event.target.dataset.fresh) {
+    delete event.target.dataset.fresh;
+    getSelection().selectAllChildren(event.target);
+  }
+});
+// The cell under this one, in the same column: from a heading the first row's.
+function cellBelow(cell) {
+  const column = cell.dataset.head !== undefined ? cell.dataset.head : cell.dataset.column;
+  const row = cell.dataset.head !== undefined ? 0 : Number(cell.dataset.row) + 1;
+  return Array.from(dataBox.querySelectorAll("[data-row]")).find((other) => Number(other.dataset.row) === row && other.dataset.column === column) || null;
+}
+// Enter keeps what was typed and goes to the cell below (in the last row it keeps it and stays, all selected); Escape
+// puts the cell back as it was. Tab and Shift Tab are the browser's own: across the cells and down to the next row.
+dataBox.addEventListener("keydown", (event) => {
+  const cell = event.target;
+  if (!cell.isContentEditable) return;
+  delete cell.dataset.fresh;
+  if (event.key === "Enter") {
+    event.preventDefault();
+    const below = cellBelow(cell);
+    if (below) {
+      below.focus();
+    } else {
+      keep(cell);
+      getSelection().selectAllChildren(cell);
+    }
+  }
+  if (event.key === "Escape") { cell.dataset.left = "1"; cell.blur(); }
+});
+// Keep what was typed in a cell (or put the cell back, when it was left with Escape or the words are refused).
+function keep(cell) {
+  if (cell.dataset.head !== undefined) {
+    if (cell.dataset.left || !renameColumn(cell.dataset.head, cell.innerText)) cell.textContent = cell.dataset.head;
+    delete cell.dataset.left;
+    return;
+  }
+  const row = Number(cell.dataset.row), column = cell.dataset.column;
+  if (!rowsNow[row]) return;
+  if (cell.dataset.left || !setCell(row, column, cell.innerText)) cell.textContent = shown(rowsNow[row][column]);
+  cell.dataset.was = cell.textContent;
+  delete cell.dataset.left;
+}
+dataBox.addEventListener("focusout", (event) => {
+  if (event.target.isContentEditable) keep(event.target);
+});
+dataBox.addEventListener("click", (event) => {
+  if (event.target.dataset.remove !== undefined) { removeRow(Number(event.target.dataset.remove)); return; }
+  const add = event.target.closest("[data-add]");
+  if (!add) return;
+  if (add.dataset.add === "column") {
+    // The new column's heading is ready to be named, once the table is drawn again.
+    if (addColumn()) pending = { head: Object.keys(rowsNow[0]).pop() };
+    return;
+  }
+  // The new row's first cell has the keyboard once the table is drawn again.
+  const at = rowsNow ? rowsNow.length : 0;
+  if (addRow()) pending = { row: at };
+});
+
+// What the pointer is over: the mark's own values, in a small box that follows the pointer.
+const tip = document.getElementById("tip");
+// The mark and values the tooltip was last asked about; pointing reads them (see markAt).
+let seen = null;
+function tooltip(handler, event, item, value) {
+  seen = { item, value };
+  if (value === null || value === undefined || value === "") { tip.style.display = "none"; return; }
+  tip.innerHTML = typeof value === "object"
+    ? Object.entries(value).map(([k, v]) => `${esc(k)}: <b>${esc(shown(v))}</b>`).join("<br>")
+    : `<b>${esc(shown(value))}</b>`;
+  tip.style.display = "block";
+  const box = tip.getBoundingClientRect();
+  tip.style.left = Math.max(4, Math.min(event.clientX + 12, innerWidth - box.width - 4)) + "px";
+  tip.style.top = Math.max(4, event.clientY - box.height - 10) + "px";
+}
+
+// Pointing (Ectoshell's own; ChartPage.qml asks). The data mark under a place on the page, with the values its
+// tooltip shows: the place is handed to Vega's own tooltip path as a pointer move, so a mark is told apart and its
+// values are worked out exactly as they are for the pointer. An empty answer means no mark is there: the axes, the
+// legend, the title and the empty plot hold none.
+const nouns = { rect: "bar", symbol: "point", line: "line", trail: "line", area: "area", arc: "slice", text: "label", rule: "rule", shape: "shape" };
+let theView = null;
+function markAt(x, y) {
+  const el = document.elementFromPoint(x, y);
+  let item = el && el.__data__;
+  if (Array.isArray(item)) item = item[0];
+  if (!theView || !item || !item.mark || item.mark.role !== "mark") return "";
+  seen = null;
+  el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: x, clientY: y }));
+  tip.style.display = "none";
+  // A line or an area is one element; Vega's tooltip names the point of it nearest the place.
+  const hit = seen && seen.item ? seen.item : item;
+  let value = seen ? seen.value : null;
+  if (value === null || value === undefined) {
+    // The description turned the tooltip off: the mark's own row.
+    value = {};
+    for (const [k, v] of Object.entries(hit.datum || {})) if (k[0] !== "_" && typeof v !== "function" && typeof v !== "object") value[k] = v;
+  }
+  const values = typeof value === "object" ? Object.entries(value).map(([k, v]) => [k, shown(v)]) : [["", shown(value)]];
+  let box = el.getBoundingClientRect();
+  if (hit !== item || hit.mark.marktype === "line" || hit.mark.marktype === "area") {
+    try { box = theView._handler.getItemBoundingClientRect(hit) || box; } catch (e) { /* the whole element will do */ }
+  }
+  const marktype = hit.mark.marktype;
+  const round = marktype === "symbol" && (hit.shape || "circle") === "circle" ? Math.min(box.width, box.height) / 2 : marktype === "rect" ? 4 : 3;
+  return JSON.stringify({ kind: nouns[marktype] || "mark", values, x: box.left, y: box.top, w: box.width, h: box.height, round });
+}
+
+function fail(error) {
+  const box = document.getElementById("error");
+  box.innerHTML = "<b>This chart could not be drawn.</b>" + esc(error && error.message ? error.message : error);
+  box.style.display = "block";
+  document.getElementById("wrap").style.display = "none";
+  document.title = "chart:" + number + ":error:" + String(error && error.message ? error.message : error).slice(0, 400);
+}
+
+// Whether a description asks for rows from an address, anywhere inside it.
+function wantsOutside(part) {
+  if (!part || typeof part !== "object") return false;
+  if (!Array.isArray(part) && part.data && typeof part.data === "object" && "url" in part.data) return true;
+  return Object.values(part).some(wantsOutside);
+}
+
+// What the person has changed since the chart was shown: its rows, and whether it is drawn as bars or as a line.
+let rowsNow = spec && spec.data && Array.isArray(spec.data.values) ? spec.data.values.map((row) => ({ ...row })) : null;
+let markNow = null;
+let edits = 0;
+const kindOf = (mark) => typeof mark === "string" ? mark : mark && mark.type;
+// A plain chart fills the panel's width; one with its own width, or made of several views, keeps its own.
+const single = !!spec && !("layer" in spec || "concat" in spec || "hconcat" in spec || "vconcat" in spec || "facet" in spec || "repeat" in spec);
+// Bars and a line show the same rows two ways; only a chart that is one of the two can be turned into the other.
+const canSwitch = single && ["bar", "line"].includes(kindOf(spec.mark));
+// Nothing is fetched from outside: a chart's rows come inside its description.
+const outside = "Ectoshell's Chart panel loads no outside data. Put the rows in data.values.";
+const loader = { load: () => Promise.reject(new Error(outside)), sanitize: () => Promise.reject(new Error(outside)), http: () => Promise.reject(new Error(outside)), file: () => Promise.reject(new Error(outside)) };
+
+function described() {
+  const full = { ...spec, config: merged(look, spec.config) };
+  if (rowsNow) full.data = { ...spec.data, values: rowsNow.map((row) => ({ ...row })) };
+  if (markNow && canSwitch) {
+    const own = typeof spec.mark === "object" ? spec.mark : {};
+    full.mark = markNow === "line" ? { ...own, type: "line", point: true } : { ...own, type: "bar" };
+  }
+  // Columns added beside the chart's one measure: every measure is a series, in its own color; bars stand side by
+  // side.
+  const series = extra.filter((name) => rowsNow && rowsNow.length && name in rowsNow[0]);
+  if (series.length && foldable()) {
+    const measure = spec.encoding.y.field;
+    full.transform = [{ fold: [measure, ...series], as: ["ecto series", "ecto value"] }];
+    full.encoding = { ...spec.encoding,
+      y: { ...spec.encoding.y, field: "ecto value", title: spec.encoding.y.title === undefined ? null : spec.encoding.y.title },
+      color: { field: "ecto series", type: "nominal", title: "Series", sort: null, legend: { title: null } } };
+    if ((markNow || kindOf(spec.mark)) === "bar") full.encoding.xOffset = { field: "ecto series", sort: null };
+  }
+  const plain = !("concat" in full || "hconcat" in full || "vconcat" in full || "facet" in full || "repeat" in full);
+  if (plain && full.width === undefined) full.width = "container";
+  if (plain && full.height === undefined) full.height = 236;
+  if (plain && full.autosize === undefined) full.autosize = { type: "fit", contains: "padding" };
+  // Every mark tells what it holds when the pointer is over it, unless the description says otherwise.
+  if (full.config.mark.tooltip === undefined) full.config.mark.tooltip = { content: "encoding" };
+  return full;
+}
+
+// Draw the chart, the first time and again after each change. The page says how it went in its title:
+// "chart:<number>:ok:<rows>:<bar or line or neither>:<1 when it can be switched>:<changes made>".
+function draw() {
+  try {
+    if (wantsOutside(spec)) throw new Error(outside);
+    const compiled = vegaLite.compile(described()).spec;
+    if (theView) theView.finalize();
+    document.getElementById("chart").innerHTML = "";
+    const view = new vega.View(vega.parse(compiled), { renderer: "svg", container: "#chart", hover: true, loader });
+    theView = view;
+    view.tooltip(tooltip);
+    view.runAsync().then(() => {
+      const rows = table(rowsNow);
+      const mark = markNow || kindOf(spec.mark);
+      document.title = "chart:" + number + ":ok:" + rows + ":" + (["bar", "line"].includes(mark) ? mark : "") + ":" + (canSwitch ? 1 : 0) + ":" + edits;
+    }).catch(fail);
+  } catch (error) {
+    fail(error);
+  }
+}
+addEventListener("resize", () => { if (theView) theView.resize().runAsync(); });
+
+// What the panel around this page asks of it.
+window.ectoChart = {
+  setMark(kind) { if (canSwitch && ["bar", "line"].includes(kind) && kind !== (markNow || kindOf(spec.mark))) { markNow = kind; draw(); } },
+  setCell, addRow, addColumn, removeRow, renameColumn, pasteRows,
+  rows() { return JSON.stringify(rowsNow); },
+  // For a check: where the cells are drawn (in the page's pixels), which one has the keyboard and what is selected in it.
+  where() {
+    const cells = cellsOf().map((cell) => {
+      const r = cell.getBoundingClientRect();
+      return { row: cell.dataset.row === undefined ? -1 : Number(cell.dataset.row), column: cell.dataset.column !== undefined ? cell.dataset.column : cell.dataset.head, rect: [r.left, r.top, r.width, r.height], text: cell.textContent };
+    });
+    const now = document.activeElement;
+    const at = cellsOf().indexOf(now);
+    const add = Array.from(document.querySelectorAll("[data-add]")).map((e) => { const r = e.getBoundingClientRect(); return { add: e.dataset.add, rect: [r.left, r.top, r.width, r.height] }; });
+    // Where the mark that takes a row out is drawn (it shows under the pointer, so it has a box only then), and how far each
+    // cell's own words reach: the right end of the text, and whether the cell holds all of it.
+    const removes = Array.from(document.querySelectorAll("[data-remove]")).map((e) => { const r = e.getBoundingClientRect(); return { row: Number(e.dataset.remove), shown: r.width > 0, rect: [r.left, r.top, r.width, r.height] }; });
+    cellsOf().forEach((cell, i) => {
+      const range = document.createRange();
+      range.selectNodeContents(cell);
+      cells[i].textRight = range.getBoundingClientRect().right;
+      cells[i].fits = cell.scrollWidth <= cell.clientWidth;
+    });
+    return JSON.stringify({ cells, add, removes, active: at, selected: getSelection().toString(), typed: at < 0 ? null : now.textContent });
+  },
+  // The chart as a picture file's text: what is drawn now, on the panel's own ground so its light text can be read.
+  svg() {
+    const drawn = document.querySelector("#chart svg");
+    if (!drawn) return "";
+    const copy = drawn.cloneNode(true);
+    copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const ground = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    ground.setAttribute("width", "100%");
+    ground.setAttribute("height", "100%");
+    ground.setAttribute("fill", ink.panel);
+    copy.insertBefore(ground, copy.firstChild);
+    return new XMLSerializer().serializeToString(copy);
+  },
+};
+draw();
+</script>
+</body>
+</html>

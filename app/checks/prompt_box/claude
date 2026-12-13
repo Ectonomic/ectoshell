@@ -1,0 +1,162 @@
+#!/usr/bin/python3 -I
+# Stands in for Claude Code in the checks of the writing box. The kernel names a script after its file, so this
+# program is called "claude", as the real one is. It draws what Claude Code draws at the bottom of its screen (a
+# ruled box with its prompt mark, and a line under it) and takes typing the way Claude Code 2.1.326 was seen to on
+# November 17, 2026:
+#   - what is typed shows after the mark with the cursor after it; an empty line shows a suggestion in gray, with
+#     the cursor before it; a backslash and Enter start a new line, which starts two columns in;
+#   - a line that starts with a slash lists the commands it could mean under the box, the chosen one marked like
+#     the prompt: the commands whose name starts with the words and then, as Claude Code 2.1.328 was seen to on
+#     November 19, 2026 (for "/model" it listed "/effort", "Set the model's effort level"), the ones whose
+#     description holds a word of four letters or more; a word that starts with an at sign lists files, none chosen at first; the arrows choose, Tab takes
+#     the chosen one (the first when none is) with a blank after it, Escape closes the list, and Enter runs the
+#     chosen command, or takes the chosen file, or sends the words when no file is chosen;
+#   - a line that starts with "!" is its shell mode, drawn with "!" as the mark;
+#   - it asks the terminal to mark what is pasted (bracketed paste). A paste that is the path of a picture file and
+#     nothing else goes into the line as "[Image #1]", the next as "[Image #2]"; any other paste goes in as its
+#     words. Each picture taken is written into the file of lines sent as "PICTURE" and its path.
+#   - started with "--remote-control" after the file's name, it draws Claude Code's mark for Remote Control at the
+#     right end of its footer's row, as Claude Code 2.1.328 was seen to in a terminal 70 columns wide on November 19,
+#     2026: "/rc" alone, in its color for success. Sent "rc:failed" or "rc:connecting" the mark takes the color
+#     for an error or a warning, sent "rc:words" it is written out ("/rc reconnecting"), sent "rc:off" it goes,
+#     and sent "rc:active" it is back.
+# Each line sent is written into the file named on the command line ("RAN /clear" for a command run from the
+# list), and every byte it is given into that file's name with ".keys" after it. Sent the word "menu" it draws a
+# menu of its own in place of the prompt box, as Claude Code does for some commands, until any key is pressed.
+import os, select, sys, termios, tty
+
+COMMANDS = [("/clear", "Start a new session with empty context"), ("/claude-api", "Build and debug apps that use the Claude API"),
+            ("/compact", "Free up context by summarizing the conversation so far"), ("/model", "Set the AI model for Claude Code"),
+            ("/effort", "Set the model's effort level")]
+FILES = ["src/", "README.md", "release-notes.txt"]
+text, chosen, closed, images = "", 0, False, 0
+# How Remote Control stands ("" for off), and how each standing is drawn: the mark and its color.
+remote = "active" if "--remote-control" in sys.argv[2:] else ""
+REMOTE = {"active": ("/rc", "38;2;78;186;101"), "failed": ("/rc", "38;2;255;107;128"), "connecting": ("/rc", "38;2;255;193;7"),
+          "words": ("/rc reconnecting", "38;2;255;193;7")}
+
+def listed():
+    """The list under the box for the words so far: its kind and its items."""
+    if closed or text == "":
+        return None, []
+    if text.startswith("/") and " " not in text and "\n" not in text:
+        named = [c for c in COMMANDS if c[0].startswith(text)]
+        loose = [c for c in COMMANDS if c not in named and len(text) > 4 and text[1:].lower() in c[1].lower()]
+        return "commands", named + loose
+    word = text.split("\n")[-1].split(" ")[-1]
+    if word.startswith("@"):
+        return "files", [f for f in FILES if f.lower().startswith(word[1:].lower())]
+    return None, []
+
+def draw():
+    mark, words = ("!", text[1:]) if text.startswith("!") else ("❯", text)
+    lines = words.split("\n")
+    rows = ["● Ready.", "", "─" * 30 + " Check Session ─"]
+    rows.append(mark + " " + (lines[0] if text else "\x1b[38;2;153;153;153mTry \"fix lint errors\"\x1b[39m"))
+    rows += ["  " + line for line in lines[1:]]
+    at = (len(rows), 3 + len(lines[-1]))
+    rows.append("─" * 46)
+    kind, items = listed()
+    if kind == "commands":
+        rows += [("  ❯ " if i == chosen else "    ") + name.ljust(16) + about for i, (name, about) in enumerate(items)]
+    elif kind == "files":
+        rows += [("  ❯ + " if i == chosen else "    + ") + name for i, name in enumerate(items)]
+    if not items:
+        foot = "  ! for shell mode" if mark == "!" else "  ⏸ manual mode on"
+        if remote in REMOTE:
+            foot = foot.ljust(46 - len(REMOTE[remote][0])) + "\x1b[%sm%s\x1b[39m" % (REMOTE[remote][1], REMOTE[remote][0])
+        rows.append(foot)
+    sys.stdout.write("\x1b[2J\x1b[H" + "\r\n".join(rows) + "\x1b[%d;%dH" % at)
+    sys.stdout.flush()
+
+fd = sys.stdin.fileno()
+saved = termios.tcgetattr(fd)
+tty.setraw(fd)
+try:
+    with open(sys.argv[1], "a") as heard, open(sys.argv[1] + ".keys", "a") as keys:
+        def said(words):
+            heard.write(words + "\n")
+            heard.flush()
+        def read():
+            byte = os.read(fd, 1)
+            keys.write(repr(byte)[2:-1] + "\n")
+            keys.flush()
+            return byte
+        sys.stdout.write("\x1b[?2004h")
+        draw()
+        while True:
+            byte = read()
+            if not byte or (byte == b"\x04" and text == ""):
+                break
+            kind, items = listed()
+            before = text
+            if byte == b"\x1b":
+                # An arrow is the rest of an escape sequence, which comes at once; Escape by itself closes the list.
+                if select.select([fd], [], [], 0.03)[0] and read() == b"[":
+                    arrow = read()
+                    if arrow == b"2":
+                        # A paste: "200~", what was pasted, and the mark that ends it.
+                        pasted = b""
+                        for _ in range(3):
+                            read()
+                        while not pasted.endswith(b"\x1b[201~"):
+                            pasted += read()
+                        words = pasted[:-6].decode(errors="replace")
+                        if os.path.isfile(words) and words.lower().rsplit(".", 1)[-1] in ("png", "jpg", "jpeg", "gif", "webp"):
+                            images += 1
+                            said("PICTURE " + words)
+                            text += "[Image #%d]" % images
+                        else:
+                            text += words.replace("\r", "\n")
+                    elif items and arrow in (b"A", b"B"):
+                        chosen = max(0, min(len(items) - 1, chosen + (1 if arrow == b"B" else -1)))
+                else:
+                    closed = True
+            elif byte == b"\x7f":
+                text = text[:-1]
+            elif byte == b"\x15":
+                text = ""
+            elif byte == b"\t":
+                if kind == "commands" and items:
+                    text = items[max(chosen, 0)][0] + " "
+                elif kind == "files" and items:
+                    text = text[:text.rindex("@") + 1] + items[max(chosen, 0)] + " "
+            elif byte in (b"\r", b"\n"):
+                if text.endswith("\\"):
+                    text = text[:-1] + "\n"
+                elif kind == "commands" and items:
+                    said("RAN " + items[max(chosen, 0)][0])
+                    text = ""
+                elif kind == "files" and items and chosen >= 0:
+                    text = text[:text.rindex("@") + 1] + items[chosen] + " "
+                elif text.startswith("rc:"):
+                    remote = "" if text == "rc:off" else text[3:]
+                    text = ""
+                elif text == "menu":
+                    said(text)
+                    text = ""
+                    sys.stdout.write("\x1b[2J\x1b[H Select a model\r\n ❯ 1. Large\r\n   2. Small\r\n\r\n Esc to cancel\r\n")
+                    sys.stdout.flush()
+                    read()
+                    said("KEY")
+                elif text != "":
+                    said(text)
+                    text = ""
+            elif byte >= b" ":
+                # The bytes of one character come together.
+                more = byte
+                while True:
+                    try:
+                        text += more.decode()
+                        break
+                    except UnicodeDecodeError:
+                        more += read()
+            if text != before:
+                # New words start the list over: commands with the first chosen, files with none.
+                closed = False
+                chosen = -1 if listed()[0] == "files" else 0
+            draw()
+finally:
+    sys.stdout.write("\x1b[?2004l")
+    sys.stdout.flush()
+    termios.tcsetattr(fd, termios.TCSADRAIN, saved)

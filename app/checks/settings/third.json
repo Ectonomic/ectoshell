@@ -1,0 +1,21 @@
+[
+ {
+  "wait": 2000
+ },
+ {
+  "pref": {
+   "limits": true
+  },
+  "wait": 300
+ },
+ {
+  "addPanel": "usage",
+  "wait": 2500
+ },
+ {
+  "settingsFacts": "OUT/back.json"
+ },
+ {
+  "quit": true
+ }
+]

@@ -1,0 +1,10 @@
+# The built engines (libghostty, the patched Qt WebEngine) at the top of the repository, or a link to them.
+/vendor
+target/
+dist/
+*.log
+# Working copies for parts built side by side.
+/.worktrees/
+# The QML language server's settings name this machine's build folder.
+.qmlls.ini
+.claude/

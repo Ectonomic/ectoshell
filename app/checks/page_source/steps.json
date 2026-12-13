@@ -1,0 +1,18 @@
+[
+ { "wait": 3500 },
+ { "hostPointer": [0, 150, 300], "wait": 100 }, { "hostPointer": [1, 150, 300], "wait": 60 }, { "hostPointer": [2, 150, 300], "wait": 400 },
+ { "tabEval": ["browser", "document.body.innerText"], "wait": 600 },
+ { "tabFacts": "OUT/s0-opener.json" },
+ { "panelKey": [85, 67108864, "\u0015"], "wait": 3000 },
+ { "tabFacts": "OUT/s1-key.json" },
+ { "tabEval": ["browser:1", "document.body.innerText"], "wait": 1000 },
+ { "tabFacts": "OUT/s1-text.json" },
+ { "panelKey": [85, 67108864, "\u0015"], "wait": 1500 },
+ { "tabFacts": "OUT/s2-again.json" },
+ { "tool": ["panel_show", { "panel": "browser" }], "wait": 600 },
+ { "hostPointer": [0, 150, 300], "wait": 200 }, { "hostPointer": [1, 150, 300, 2], "wait": 60 }, { "hostPointer": [2, 150, 300, 2], "wait": 900 },
+ { "menuFacts": "OUT/menu.json" },
+ { "menuChoose": "source", "wait": 3000 },
+ { "tabFacts": "OUT/s3-menu.json" },
+ { "quit": true }
+]

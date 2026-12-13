@@ -1,0 +1,9 @@
+[
+ { "wait": 3500 },
+ { "columnFacts": "OUT/before.json" },
+ { "resize": [2560, 1400], "wait": 600 },
+ { "columnFacts": "OUT/large.json" },
+ { "resize": [1440, 900], "wait": 600 },
+ { "columnFacts": "OUT/after.json" },
+ { "quit": true }
+]

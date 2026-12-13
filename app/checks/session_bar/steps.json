@@ -1,0 +1,10 @@
+[
+ { "wait": 3000 },
+ { "barFacts": "OUT/start.json" },
+ { "grab": "OUT/bar.png" },
+ { "draft": "git checkout -q -b side && echo SWITCHED" }, { "send": true }, { "waitFor": "SWITCHED", "timeout": 15000 }, { "wait": 3000 },
+ { "barFacts": "OUT/side.json" },
+ { "draft": "cd OUT/plain && echo MOVED" }, { "send": true }, { "waitFor": "MOVED", "timeout": 15000 }, { "wait": 3000 },
+ { "barFacts": "OUT/plain.json" },
+ { "quit": true }
+]

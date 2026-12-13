@@ -1,0 +1,27 @@
+<!doctype html>
+<title>A page to press, type and drop on</title>
+<style>
+  body { margin: 0; font: 16px sans-serif; }
+  a, #drop, img { display: block; width: 300px; height: 100px; }
+  a { background: #dde; }
+  input { display: block; width: 300px; height: 60px; margin-top: 20px; box-sizing: border-box; font: 16px sans-serif; }
+  #drop { margin-top: 20px; background: #ede; }
+  img { margin-top: 20px; }
+  select { display: block; width: 300px; height: 30px; margin-top: 20px; }
+</style>
+<a href="other.html">A link to another page</a>
+<input id="field">
+<div id="drop">Drop here</div>
+<img alt="A picture" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGMwaDhg0HCAAUIBACYOBcFoJYLAAAAAAElFTkSuQmCC">
+<select id="pick"><option>One</option><option>Two</option><option>Three</option></select>
+<script>
+  const field = document.getElementById("field");
+  field.addEventListener("input", () => { document.title = "typed:" + field.value; });
+  const drop = document.getElementById("drop");
+  drop.addEventListener("dragover", (e) => e.preventDefault());
+  drop.addEventListener("drop", (e) => {
+    e.preventDefault();
+    document.title = "dropped:" + e.dataTransfer.getData("text/plain") + "|" + [...e.dataTransfer.files].map((f) => f.name).join(",");
+  });
+  document.getElementById("pick").addEventListener("change", (e) => { document.title = "picked:" + e.target.value; });
+</script>

@@ -1,0 +1,12 @@
+[
+ { "wait": 2000 },
+ { "draft": "python3 -I POST status" }, { "send": true }, { "waitStatus": "idle", "timeout": 8000 }, { "wait": 300 },
+ { "draft": "python3 -I POST ask-edit" }, { "send": true }, { "waitStatus": "waiting", "timeout": 8000 }, { "wait": 600 },
+ { "claudeState": "OUT/asked.json" },
+ { "boxFacts": "OUT/box.json" },
+ { "grab": "OUT/card.png" },
+ { "allowTicked": true },
+ { "waitFor": "ANSWER", "timeout": 8000 }, { "wait": 400 },
+ { "claudeState": "OUT/answered.json" },
+ { "quit": true }
+]

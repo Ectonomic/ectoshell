@@ -1,0 +1,11 @@
+<!doctype html>
+<title>start</title>
+<style>body { margin: 0; } button { display: block; width: 300px; height: 80px; margin-bottom: 20px; }</style>
+<button id="alert">alert</button>
+<button id="confirm">confirm</button>
+<button id="prompt">prompt</button>
+<script>
+document.getElementById("alert").onclick = () => { alert("The reel is saved."); document.title = "after alert"; };
+document.getElementById("confirm").onclick = () => { document.title = "confirm:" + confirm("Delete the draft?"); };
+document.getElementById("prompt").onclick = () => { document.title = "prompt:" + prompt("Name the reel", "reel"); };
+</script>

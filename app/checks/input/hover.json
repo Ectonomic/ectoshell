@@ -1,0 +1,12 @@
+[
+ {"wait": 1500},
+ {"hostTerm": [0, 100, 60]},
+ {"hostTerm": [0, 101, 61]},
+ {"hostTerm": [0, 200, 120]},
+ {"wait": 300},
+ {"hostTerm": [1, 300, 60]},
+ {"hostTerm": [2, 300, 60]},
+ {"wait": 500},
+ {"dump": "OUT/hover.txt"},
+ {"quit": true}
+]

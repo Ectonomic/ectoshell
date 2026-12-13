@@ -1,0 +1,7 @@
+[
+ { "wait": 3500 },
+ { "hostPointer": [0, 150, 100], "wait": 100 }, { "hostPointer": [1, 150, 100], "wait": 60 }, { "hostPointer": [2, 150, 100], "wait": 400 },
+ { "panelKey": [16777275, 0, ""], "wait": 6000 },
+ { "devtoolsFacts": "OUT/tools.json" },
+ { "quit": true }
+]

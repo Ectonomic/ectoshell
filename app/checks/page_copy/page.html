@@ -1,0 +1,11 @@
+<!doctype html>
+<title>start</title>
+<style>body { margin: 0; } button { display: block; width: 300px; height: 80px; }</style>
+<button id="ask">ask</button>
+<script>
+// Asks what the page may do with the clipboard, without writing to it or reading from it.
+document.getElementById("ask").onclick = async () => {
+  const state = async (name) => { try { return (await navigator.permissions.query({ name })).state; } catch (e) { return "error"; } };
+  document.title = "write:" + (await state("clipboard-write")) + " read:" + (await state("clipboard-read")) + " api:" + !!(navigator.clipboard && navigator.clipboard.writeText);
+};
+</script>

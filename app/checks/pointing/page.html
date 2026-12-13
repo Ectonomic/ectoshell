@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>presses 0</title>
+<style>
+  body { font: 16px/24px system-ui; margin: 0; background: #0a0a0a; color: #e4e4e7; }
+  .hero { padding: 40px 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border-radius: 24px; border: 1px solid #3f3f46; background: none; color: inherit; font: inherit; }
+  .btn small { color: #8b8b94; }
+  p { margin: 24px 0 0; }
+</style></head>
+<body><div class="hero">
+  <button class="btn reel-play" type="button"><span>Play the reel</span><small>15 s</small></button>
+  <p>Fifteen seconds of <a href="#work">recent work</a>.</p>
+</div>
+<script>
+  // Every press that reaches the page is counted in its title, so a check can tell that pointing let none through.
+  let presses = 0;
+  addEventListener("mousedown", () => { document.title = "presses " + (++presses); }, true);
+</script></body></html>

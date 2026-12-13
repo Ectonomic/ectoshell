@@ -1,0 +1,13 @@
+[
+ { "wait": 4000 },
+ { "columnFacts": "OUT/before.json" },
+ { "set": { "visibility": 4 }, "wait": 2500 },
+ { "columnFacts": "OUT/max.json" },
+ { "set": { "visibility": 2 }, "wait": 2500 },
+ { "columnFacts": "OUT/after.json" },
+ { "set": { "visibility": 4 }, "wait": 2500 },
+ { "columnFacts": "OUT/max2.json" },
+ { "set": { "visibility": 2 }, "wait": 2500 },
+ { "columnFacts": "OUT/after2.json" },
+ { "quit": true }
+]

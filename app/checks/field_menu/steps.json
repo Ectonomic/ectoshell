@@ -1,0 +1,18 @@
+[
+ { "wait": 3500 },
+ { "colPointer": [0, 310, 60], "wait": 60 }, { "colPointer": [1, 310, 60, 2], "wait": 60 }, { "colPointer": [2, 310, 60, 2], "wait": 600 },
+ { "menuFacts": "OUT/menu.json" },
+ { "panelProps": ["OUT/asked.json", ["fieldText", "fieldSelected"]] },
+ { "menuChoose": "all", "wait": 600 },
+ { "menuFacts": "OUT/menu-after.json" },
+ { "panelProps": ["OUT/chosen.json", ["fieldText", "fieldSelected", "editing"]] },
+ { "colPointer": [0, 310, 60], "wait": 60 }, { "colPointer": [1, 310, 60, 2], "wait": 60 }, { "colPointer": [2, 310, 60, 2], "wait": 600 },
+ { "menuFacts": "OUT/menu-selected.json" },
+ { "panelProps": ["OUT/selected-open.json", ["fieldText", "fieldSelected", "editing", "fieldMenuOpen"]] },
+ { "menuKey": 16777216, "wait": 600 },
+ { "menuFacts": "OUT/menu-escaped.json" },
+ { "panelProps": ["OUT/escaped.json", ["fieldText", "fieldSelected", "editing", "fieldMenuOpen"]] },
+ { "hostPointer": [0, 200, 300], "wait": 60 }, { "hostPointer": [1, 200, 300], "wait": 60 }, { "hostPointer": [2, 200, 300], "wait": 600 },
+ { "panelProps": ["OUT/deselected.json", ["fieldText", "fieldSelected", "editing", "fieldMenuOpen"]] },
+ { "quit": true }
+]

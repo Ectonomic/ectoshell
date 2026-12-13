@@ -1,0 +1,236 @@
+[
+ {
+  "wait": 3500
+ },
+ {
+  "fullFacts": "OUT/before.json"
+ },
+ {
+  "hostPointer": [
+   0,
+   150,
+   100
+  ],
+  "wait": 200
+ },
+ {
+  "hostPointer": [
+   1,
+   150,
+   100
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   150,
+   100
+  ]
+ },
+ {
+  "waitTitle": "full:true",
+  "timeout": 8000,
+  "wait": 500
+ },
+ {
+  "fullFacts": "OUT/full1.json"
+ },
+ {
+  "text": "python3 -I POST ask\r"
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 700
+ },
+ {
+  "fullFacts": "OUT/asked.json"
+ },
+ {
+  "pageFacts": "OUT/asked-page.json"
+ },
+ {
+  "answer": [
+   true,
+   false,
+   ""
+  ],
+  "wait": 1000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "fullFacts": "OUT/answered.json"
+ },
+ {
+  "hostPointer": [
+   0,
+   150,
+   100
+  ],
+  "wait": 200
+ },
+ {
+  "hostPointer": [
+   1,
+   150,
+   100
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   150,
+   100
+  ]
+ },
+ {
+  "waitTitle": "full:true",
+  "timeout": 8000,
+  "wait": 500
+ },
+ {
+  "fullFacts": "OUT/full2.json"
+ },
+ {
+  "text": "python3 -I POST form\r"
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 700
+ },
+ {
+  "fullFacts": "OUT/formed.json"
+ },
+ {
+  "pageFacts": "OUT/formed-page.json"
+ },
+ {
+  "formCancel": true,
+  "wait": 800
+ },
+ {
+  "fullFacts": "OUT/form-gone.json"
+ },
+ {
+  "text": "python3 -I POST ask\r"
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 900
+ },
+ {
+  "hostPointer": [
+   0,
+   150,
+   100
+  ],
+  "wait": 200
+ },
+ {
+  "hostPointer": [
+   1,
+   150,
+   100
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   150,
+   100
+  ]
+ },
+ {
+  "waitTitle": "full:true",
+  "timeout": 8000,
+  "wait": 500
+ },
+ {
+  "fullFacts": "OUT/noticed-full.json"
+ },
+ {
+  "signal": "OUT/answers/show"
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "fullFacts": "OUT/noticed.json"
+ },
+ {
+  "pageFacts": "OUT/noticed-page.json"
+ },
+ {
+  "answer": [
+   true,
+   false,
+   ""
+  ],
+  "wait": 800
+ },
+ {
+  "addPanel": "changes",
+  "wait": 300
+ },
+ {
+  "showPanel": "browser",
+  "wait": 300
+ },
+ {
+  "hostPointer": [
+   0,
+   150,
+   100
+  ],
+  "wait": 200
+ },
+ {
+  "hostPointer": [
+   1,
+   150,
+   100
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   150,
+   100
+  ]
+ },
+ {
+  "waitTitle": "full:true",
+  "timeout": 8000,
+  "wait": 500
+ },
+ {
+  "fullFacts": "OUT/full3.json"
+ },
+ {
+  "showPanel": "changes",
+  "wait": 900
+ },
+ {
+  "fullFacts": "OUT/other.json"
+ },
+ {
+  "pageFacts": "OUT/other-page.json"
+ },
+ {
+  "quit": true
+ }
+]

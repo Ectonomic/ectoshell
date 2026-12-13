@@ -1,0 +1,122 @@
+[
+ {
+  "wait": 2500
+ },
+ {
+  "menuAt": "terminal",
+  "wait": 300
+ },
+ {
+  "menuFacts": "OUT/inside.json"
+ },
+ {
+  "menuFocusAway": true,
+  "wait": 100
+ },
+ {
+  "menuFacts": "OUT/away.json"
+ },
+ {
+  "menuKey": 16777237
+ },
+ {
+  "menuFacts": "OUT/arrowed.json"
+ },
+ {
+  "menuKey": 16777216
+ },
+ {
+  "menuFacts": "OUT/escaped.json"
+ },
+ {
+  "menuNear": [
+   20,
+   20
+  ],
+  "wait": 300
+ },
+ {
+  "menuFacts": "OUT/near.json"
+ },
+ {
+  "menuKey": 16777216
+ },
+ {
+  "menuPanels": true,
+  "wait": 300
+ },
+ {
+  "menuFacts": "OUT/panels.json"
+ },
+ {
+  "menuKey": 16777216
+ },
+ {
+  "menuFacts": "OUT/panels-closed.json"
+ },
+ {
+  "menuAt": "terminal",
+  "wait": 300
+ },
+ {
+  "menuFacts": "OUT/before-press.json"
+ },
+ {
+  "pointerIn": [
+   "main",
+   1,
+   200,
+   300
+  ],
+  "wait": 60
+ },
+ {
+  "pointerIn": [
+   "main",
+   2,
+   200,
+   300
+  ],
+  "wait": 300
+ },
+ {
+  "menuFacts": "OUT/pressed-away.json"
+ },
+ {
+  "menuProbe": "a",
+  "wait": 200
+ },
+ {
+  "menuKey": 16777216,
+  "wait": 200
+ },
+ {
+  "menuProbe": "b",
+  "wait": 200
+ },
+ {
+  "menuChoose": "one",
+  "wait": 200
+ },
+ {
+  "menuProbe": "c",
+  "wait": 200
+ },
+ {
+  "menuProbe": "d",
+  "wait": 200
+ },
+ {
+  "menuFacts": "OUT/reopened.json"
+ },
+ {
+  "menuKey": 16777216,
+  "wait": 200
+ },
+ {
+  "probeFacts": "OUT/probe.json"
+ },
+ {
+  "quit": true
+ }
+]

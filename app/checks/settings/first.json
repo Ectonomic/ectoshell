@@ -1,0 +1,329 @@
+[
+ {
+  "wait": 2500
+ },
+ {
+  "settingsFacts": "OUT/unopened.json"
+ },
+ {
+  "addPanel": "usage",
+  "wait": 3500
+ },
+ {
+  "settingsFacts": "OUT/start.json"
+ },
+ {
+  "settings": "open",
+  "wait": 300
+ },
+ {
+  "settingsFacts": "OUT/open.json"
+ },
+ {
+  "settingsGrab": "OUT/settings.png",
+  "wait": 300
+ },
+ {
+  "settingsSize": [
+   520,
+   260
+  ],
+  "wait": 400
+ },
+ {
+  "settingsFacts": "OUT/short.json"
+ },
+ {
+  "settingsGrab": "OUT/short.png",
+  "wait": 300
+ },
+ {
+  "dress": "OUT/dress-before.json"
+ },
+ {
+  "pointerIn": [
+   "settings",
+   1,
+   2,
+   130
+  ]
+ },
+ {
+  "pointerIn": [
+   "settings",
+   2,
+   2,
+   130
+  ]
+ },
+ {
+  "pointerIn": [
+   "settings",
+   1,
+   517,
+   257
+  ]
+ },
+ {
+  "pointerIn": [
+   "settings",
+   2,
+   517,
+   257
+  ]
+ },
+ {
+  "pointerIn": [
+   "settings",
+   1,
+   3,
+   3
+  ]
+ },
+ {
+  "pointerIn": [
+   "settings",
+   2,
+   3,
+   3
+  ]
+ },
+ {
+  "pointerIn": [
+   "settings",
+   0,
+   250,
+   20
+  ]
+ },
+ {
+  "pointerIn": [
+   "settings",
+   1,
+   250,
+   20
+  ],
+  "wait": 60
+ },
+ {
+  "pointerIn": [
+   "settings",
+   0,
+   262,
+   20
+  ],
+  "wait": 30
+ },
+ {
+  "pointerIn": [
+   "settings",
+   0,
+   300,
+   20
+  ],
+  "wait": 30
+ },
+ {
+  "pointerIn": [
+   "settings",
+   0,
+   340,
+   20
+  ],
+  "wait": 30
+ },
+ {
+  "pointerIn": [
+   "settings",
+   2,
+   340,
+   20
+  ],
+  "wait": 100
+ },
+ {
+  "pointerIn": [
+   "main",
+   1,
+   2,
+   450
+  ]
+ },
+ {
+  "pointerIn": [
+   "main",
+   2,
+   2,
+   450
+  ]
+ },
+ {
+  "pointerIn": [
+   "main",
+   0,
+   1100,
+   20
+  ]
+ },
+ {
+  "pointerIn": [
+   "main",
+   1,
+   1100,
+   20
+  ],
+  "wait": 60
+ },
+ {
+  "pointerIn": [
+   "main",
+   0,
+   1112,
+   20
+  ],
+  "wait": 30
+ },
+ {
+  "pointerIn": [
+   "main",
+   0,
+   1150,
+   20
+  ],
+  "wait": 30
+ },
+ {
+  "pointerIn": [
+   "main",
+   0,
+   1190,
+   20
+  ],
+  "wait": 30
+ },
+ {
+  "pointerIn": [
+   "main",
+   2,
+   1190,
+   20
+  ],
+  "wait": 100
+ },
+ {
+  "dress": "OUT/dress.json"
+ },
+ {
+  "stranger": [
+   "Made up window",
+   "OUT/stranger.json",
+   [
+    "minimize",
+    "close"
+   ]
+  ]
+ },
+ {
+  "settingsSize": [
+   520,
+   720
+  ],
+  "wait": 400
+ },
+ {
+  "pref": {
+   "cpu": false
+  },
+  "wait": 300
+ },
+ {
+  "limitShown": [
+   "Fable",
+   false
+  ],
+  "wait": 300
+ },
+ {
+  "settingsFacts": "OUT/some.json"
+ },
+ {
+  "grab": "OUT/some.png"
+ },
+ {
+  "pref": {
+   "resources": false,
+   "limits": false,
+   "limitsEvery": 15
+  },
+  "wait": 600
+ },
+ {
+  "settingsFacts": "OUT/off.json"
+ },
+ {
+  "settings": "close",
+  "wait": 200
+ },
+ {
+  "settingsFacts": "OUT/closed.json"
+ },
+ {
+  "grab": "OUT/off.png"
+ },
+ {
+  "settings": "open",
+  "wait": 300
+ },
+ {
+  "settingsFacts": "OUT/reopened.json"
+ },
+ {
+  "pointerIn": [
+   "settings",
+   0,
+   498,
+   20
+  ]
+ },
+ {
+  "pointerIn": [
+   "settings",
+   1,
+   498,
+   20
+  ],
+  "wait": 60
+ },
+ {
+  "pointerIn": [
+   "settings",
+   2,
+   498,
+   20
+  ],
+  "wait": 300
+ },
+ {
+  "settingsFacts": "OUT/closed-by-bar.json"
+ },
+ {
+  "dress": "OUT/dress-bar-closed.json"
+ },
+ {
+  "settings": "open",
+  "wait": 300
+ },
+ {
+  "settingsClose": true,
+  "wait": 300
+ },
+ {
+  "settingsFacts": "OUT/closed-by-desktop.json"
+ },
+ {
+  "dress": "OUT/dress-desktop-closed.json"
+ },
+ {
+  "quit": true
+ }
+]

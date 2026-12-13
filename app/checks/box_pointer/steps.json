@@ -1,0 +1,15 @@
+[
+ { "wait": 2500 },
+ { "draft": "echo words" }, { "wait": 400 },
+ { "pointerShapes": "OUT/shapes.json" },
+ { "watchCaret": true, "wait": 2600 },
+ { "caretLog": "OUT/blink.json" },
+ { "watchCaret": true }, { "draft": "echo words more", "wait": 60 },
+ { "caretLog": "OUT/typed.json" },
+ { "menuAt": "box", "wait": 200 }, { "keysLeaveBox": true, "wait": 200 },
+ { "watchCaret": true, "wait": 1400 },
+ { "caretLog": "OUT/menu.json" },
+ { "menuKey": 16777216, "wait": 400 },
+ { "caretLog": "OUT/after.json" },
+ { "quit": true }
+]

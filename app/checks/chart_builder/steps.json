@@ -1,0 +1,208 @@
+[
+ {
+  "wait": 2000
+ },
+ {
+  "draft": "python3 -I CLIENT"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitFor": "CALL chart_show done",
+  "timeout": 20000
+ },
+ {
+  "wait": 1500
+ },
+ {
+  "chartFacts": "OUT/start.json"
+ },
+ {
+  "chart": {
+   "mark": "line"
+  },
+  "wait": 1500
+ },
+ {
+  "chart": {
+   "listMarks": true
+  },
+  "wait": 400
+ },
+ {
+  "chartFacts": "OUT/line.json"
+ },
+ {
+  "grab": "OUT/line.png"
+ },
+ {
+  "chart": {
+   "mark": "bar"
+  },
+  "wait": 1200
+ },
+ {
+  "chart": {
+   "cell": [
+    1,
+    "Commits",
+    "50"
+   ]
+  },
+  "wait": 900
+ },
+ {
+  "chart": {
+   "cell": [
+    0,
+    "Commits",
+    "many"
+   ]
+  },
+  "wait": 600
+ },
+ {
+  "chart": {
+   "addRow": true
+  },
+  "wait": 900
+ },
+ {
+  "chart": {
+   "cell": [
+    3,
+    "Week of",
+    "Nov 16"
+   ]
+  },
+  "wait": 900
+ },
+ {
+  "chart": {
+   "cell": [
+    3,
+    "Commits",
+    "9"
+   ]
+  },
+  "wait": 900
+ },
+ {
+  "chart": {
+   "readRows": true
+  },
+  "wait": 500
+ },
+ {
+  "chartFacts": "OUT/edited.json"
+ },
+ {
+  "grab": "OUT/edited.png"
+ },
+ {
+  "chart": {
+   "save": true
+  },
+  "wait": 900
+ },
+ {
+  "chartFacts": "OUT/saved.json"
+ },
+ {
+  "chart": {
+   "save": true
+  },
+  "wait": 900
+ },
+ {
+  "chartFacts": "OUT/saved-again.json"
+ },
+ {
+  "chart": {
+   "renameColumn": [
+    "Commits",
+    "Changes"
+   ]
+  },
+  "wait": 900
+ },
+ {
+  "chart": {
+   "renameColumn": [
+    "Week of",
+    "Changes"
+   ]
+  },
+  "wait": 500
+ },
+ {
+  "chart": {
+   "removeRow": 0
+  },
+  "wait": 900
+ },
+ {
+  "chart": {
+   "pasteRows": [
+    2,
+    "Week of",
+    "Nov 23\t12\nNov 30\tlots\nDec 7\t1,204"
+   ]
+  },
+  "wait": 900
+ },
+ {
+  "chart": {
+   "readRows": true
+  },
+  "wait": 500
+ },
+ {
+  "chartFacts": "OUT/table.json"
+ },
+ {
+  "grab": "OUT/table.png"
+ },
+ {
+  "chart": {
+   "addColumn": true
+  },
+  "wait": 900
+ },
+ {
+  "chart": {
+   "cell": [
+    0,
+    "Column 3",
+    "7"
+   ]
+  },
+  "wait": 900
+ },
+ {
+  "chart": {
+   "renameColumn": [
+    "Column 3",
+    "Reviews"
+   ]
+  },
+  "wait": 900
+ },
+ {
+  "chart": {
+   "readRows": true,
+   "listMarks": true
+  },
+  "wait": 600
+ },
+ {
+  "chartFacts": "OUT/column.json"
+ },
+ {
+  "grab": "OUT/column.png"
+ },
+ {
+  "quit": true
+ }
+]

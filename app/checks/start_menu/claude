@@ -1,0 +1,6 @@
+#!/bin/sh
+# Stands in for Claude Code in the start menu's check: it writes down what it was started with and stays up, as
+# the real one does, until its input ends.
+printf '%s\n' "$*" >> "$START_MENU_HEARD"
+echo "stand-in claude is up"
+cat > /dev/null

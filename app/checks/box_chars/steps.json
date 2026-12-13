@@ -1,0 +1,16 @@
+[
+ {"wait": 2000},
+ {"draft": "clear; printf '\\u2502 \\u2588\\u2588 \\u2500\\u2500\\u2500 \\u256d\\u2500\\u256e \\u2590\\u259b\\u259c\\u258c \\u2551 \\u2554\\u2550\\u2557\\n\\u2502 \\u2588\\u2588 \\u250c\\u2500\\u2510 \\u2502 \\u2502 \\u259d\\u259c\\u259b\\u2598 \\u2551 \\u2551 \\u2551\\n\\u2502 \\u2588\\u2588 \\u2514\\u2500\\u2518 \\u2570\\u2500\\u256f      \\u2551 \\u255a\\u2550\\u255d DONE\\n'"},
+ {"send": true},
+ {"waitFor": "DONE", "timeout": 20000},
+ {"wait": 800},
+ {"cellInk": ["OUT/line.json", "│ ██", 1, 3]},
+ {"cellInk": ["OUT/block.json", "██ ─", 2, 3]},
+ {"cellInk": ["OUT/rule.json", "───", 3, 1]},
+ {"cellInk": ["OUT/corner.json", "┌─┐", 3, 2]},
+ {"cellInk": ["OUT/round.json", "╭─╮", 3, 3]},
+ {"cellInk": ["OUT/double_line.json", "║ ╔", 1, 3]},
+ {"cellInk": ["OUT/double.json", "╔═╗", 3, 3]},
+ {"grab": "OUT/drawn.png"},
+ {"quit": true}
+]

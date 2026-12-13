@@ -1,0 +1,29 @@
+<!doctype html>
+<title>start</title>
+<style>
+  body { margin: 0; font: 14px sans-serif; }
+  input { position: absolute; left: 10px; width: 260px; height: 36px; }
+</style>
+<input type="file" id="one" style="top: 10px">
+<input type="file" id="many" multiple style="top: 60px">
+<input type="file" id="pictures" accept="image/*,.pdf" style="top: 110px">
+<input type="file" id="folder" webkitdirectory style="top: 160px">
+<button id="save" style="position: absolute; left: 10px; top: 210px; width: 260px; height: 36px">Save a report</button>
+<script>
+  // The title says what each input holds: its files' names and sizes, and how often it has sent `change`.
+  const ids = ["one", "many", "pictures", "folder"];
+  const changes = { one: 0, many: 0, pictures: 0, folder: 0 };
+  // A save: the page's own picker (the File System Access API), which the browser answers with the chooser's path.
+  let saved = "";
+  document.getElementById("save").onclick = () => {
+    window.showSaveFilePicker({ suggestedName: "report.txt" }).then((handle) => { saved = "saved:" + handle.name; say(); }).catch((e) => { saved = "error:" + e.name; say(); });
+  };
+  const say = () => {
+    document.title = saved + "|" + JSON.stringify(Object.fromEntries(ids.map((id) => {
+      const files = Array.from(document.getElementById(id).files);
+      return [id, { changes: changes[id], files: files.map((f) => f.name + ":" + f.size + (f.webkitRelativePath ? "@" + f.webkitRelativePath : "")).sort() }];
+    })));
+  };
+  for (const id of ids) document.getElementById(id).addEventListener("change", () => { changes[id]++; say(); });
+  say();
+</script>

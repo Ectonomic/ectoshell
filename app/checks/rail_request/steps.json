@@ -1,0 +1,130 @@
+[
+ {
+  "wait": 2000
+ },
+ {
+  "draft": "python3 -I POST status"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "idle",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "draft": "python3 -I POST ask"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 400
+ },
+ {
+  "railFacts": "OUT/shown.json"
+ },
+ {
+  "newSession": true,
+  "wait": 1800
+ },
+ {
+  "railFacts": "OUT/other.json"
+ },
+ {
+  "grab": "OUT/row.png"
+ },
+ {
+  "railAnswer": [
+   0,
+   "allow"
+  ],
+  "wait": 1200
+ },
+ {
+  "railFacts": "OUT/allowed.json"
+ },
+ {
+  "showSession": 0,
+  "wait": 600
+ },
+ {
+  "dump": "OUT/answer.txt"
+ },
+ {
+  "draft": "python3 -I POST ask-long"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 400
+ },
+ {
+  "showSession": 1,
+  "wait": 600
+ },
+ {
+  "railFacts": "OUT/long.json"
+ },
+ {
+  "grab": "OUT/row-long.png"
+ },
+ {
+  "railAnswer": [
+   0,
+   "review"
+  ],
+  "wait": 600
+ },
+ {
+  "railFacts": "OUT/reviewed.json"
+ },
+ {
+  "answer": [
+   false,
+   false,
+   ""
+  ]
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "draft": "python3 -I POST ask-mid"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "waiting",
+  "timeout": 8000
+ },
+ {
+  "wait": 400
+ },
+ {
+  "showSession": 1,
+  "wait": 600
+ },
+ {
+  "railFacts": "OUT/mid.json"
+ },
+ {
+  "grab": "OUT/row-mid.png"
+ },
+ {
+  "quit": true
+ }
+]

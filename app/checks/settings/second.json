@@ -1,0 +1,12 @@
+[
+ {
+  "addPanel": "usage",
+  "wait": 4000
+ },
+ {
+  "settingsFacts": "OUT/again.json"
+ },
+ {
+  "quit": true
+ }
+]

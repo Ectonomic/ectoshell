@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Ectoshell
+GenericName=Terminal
+Comment=A terminal for working with Claude Code
+Keywords=terminal;console;shell;command;commandline;claude;
+# The installer writes the full path of the installed program into Exec and TryExec.
+Exec=ectoshell
+TryExec=ectoshell
+Icon=ectoshell
+Terminal=false
+Categories=System;TerminalEmulator;
+# The window's own name on X11. On Wayland the app id is used, which is this file's name without ".desktop".
+StartupWMClass=ectoshell

@@ -1,0 +1,10 @@
+[
+ { "wait": 3500 },
+ { "hostPointer": [0, 150, 80], "wait": 100 }, { "hostPointer": [1, 150, 80], "wait": 60 }, { "hostPointer": [2, 150, 80], "wait": 2500 },
+ { "pageFacts": "OUT/first.json" },
+ { "hostPointer": [0, 150, 80], "wait": 100 }, { "hostPointer": [1, 150, 80], "wait": 60 }, { "hostPointer": [2, 150, 80], "wait": 2500 },
+ { "pageFacts": "OUT/second.json" },
+ { "hostPointer": [0, 150, 180], "wait": 100 }, { "hostPointer": [1, 150, 180], "wait": 60 }, { "hostPointer": [2, 150, 180], "wait": 2500 },
+ { "pageFacts": "OUT/missing.json" },
+ { "quit": true }
+]

@@ -1,0 +1,60 @@
+[
+ {
+  "wait": 2000
+ },
+ {
+  "draft": "sleep 1.3"
+ },
+ {
+  "send": true,
+  "wait": 3200
+ },
+ {
+  "runAgain": "sleep 1.3",
+  "wait": 3600
+ },
+ {
+  "runs": "OUT/again.json"
+ },
+ {
+  "draft": "sleep 304 & STANDIN OUT/out.txt"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitFor": "stand-in claude is up",
+  "timeout": 8000
+ },
+ {
+  "wait": 2600
+ },
+ {
+  "runs": "OUT/running.json"
+ },
+ {
+  "grab": "OUT/running.png"
+ },
+ {
+  "stopRun": "wrote reel-1.png"
+ },
+ {
+  "wait": 2600
+ },
+ {
+  "runs": "OUT/stopped.json"
+ },
+ {
+  "processFacts": "OUT/process-facts.json"
+ },
+ {
+  "runAgain": "wrote reel-1.png",
+  "wait": 400
+ },
+ {
+  "writingText": "OUT/again.txt"
+ },
+ {
+  "quit": true
+ }
+]

@@ -1,0 +1,8 @@
+[
+ {"wait": 1500},
+ {"foldRail": false, "wait": 800},
+ {"foldFacts": "OUT/close.json"},
+ {"foldRail": true, "wait": 800},
+ {"foldFacts": "OUT/open.json"},
+ {"quit": true}
+]

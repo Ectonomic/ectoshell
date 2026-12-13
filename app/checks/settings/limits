@@ -1,0 +1,11 @@
+#!/usr/bin/python3 -I
+# Stands in for Claude Code when Ectoshell reads the plan's limits (it is run as Claude Code is: with "-p",
+# "--no-session-persistence" and "/usage"). It writes a line to the file named in LIMITS_LOG each time it is
+# started, so a check can count the runs, and prints limits in Claude Code's own words.
+import os, sys
+with open(os.environ["LIMITS_LOG"], "a") as log:
+    log.write(" ".join(sys.argv[1:]) + "\n")
+# An account without the five-hour limit gets no "Current session" line (LIMITS_NO_SESSION names that case).
+if not os.environ.get("LIMITS_NO_SESSION"):
+    print("Current session: 41% used \u00b7 resets 3pm")
+print("Current week (all models): 20% used \u00b7 resets Nov 22, 10pm\nCurrent week (Fable): 32% used \u00b7 resets Nov 22, 10pm")

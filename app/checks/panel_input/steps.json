@@ -1,0 +1,216 @@
+[
+ {
+  "wait": 3500
+ },
+ {
+  "hostPointer": [
+   0,
+   80,
+   76
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   1,
+   80,
+   76
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   80,
+   76
+  ],
+  "wait": 1200
+ },
+ {
+  "hostPointer": [
+   0,
+   80,
+   76
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   1,
+   80,
+   76
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   80,
+   76
+  ],
+  "wait": 1200
+ },
+ {
+  "hostPointer": [
+   0,
+   80,
+   76
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   1,
+   80,
+   76
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   80,
+   76
+  ],
+  "wait": 1200
+ },
+ {
+  "hostPointer": [
+   0,
+   26,
+   76
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   1,
+   26,
+   76
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   0,
+   50,
+   76
+  ],
+  "wait": 40
+ },
+ {
+  "hostPointer": [
+   0,
+   80,
+   76
+  ],
+  "wait": 40
+ },
+ {
+  "hostPointer": [
+   0,
+   110,
+   76
+  ],
+  "wait": 40
+ },
+ {
+  "hostPointer": [
+   2,
+   110,
+   76
+  ],
+  "wait": 600
+ },
+ {
+  "hostPointer": [
+   0,
+   551,
+   100
+  ],
+  "wait": 100
+ },
+ {
+  "hostPointer": [
+   1,
+   551,
+   100
+  ],
+  "wait": 50
+ },
+ {
+  "hostPointer": [
+   0,
+   551,
+   125
+  ],
+  "wait": 40
+ },
+ {
+  "hostPointer": [
+   0,
+   551,
+   150
+  ],
+  "wait": 40
+ },
+ {
+  "hostPointer": [
+   0,
+   551,
+   175
+  ],
+  "wait": 40
+ },
+ {
+  "hostPointer": [
+   0,
+   551,
+   200
+  ],
+  "wait": 40
+ },
+ {
+  "hostPointer": [
+   0,
+   551,
+   225
+  ],
+  "wait": 40
+ },
+ {
+  "hostPointer": [
+   0,
+   551,
+   250
+  ],
+  "wait": 40
+ },
+ {
+  "hostPointer": [
+   0,
+   551,
+   275
+  ],
+  "wait": 40
+ },
+ {
+  "hostPointer": [
+   0,
+   551,
+   300
+  ],
+  "wait": 40
+ },
+ {
+  "hostPointer": [
+   2,
+   551,
+   300
+  ],
+  "wait": 6000
+ },
+ {
+  "quit": true
+ }
+]

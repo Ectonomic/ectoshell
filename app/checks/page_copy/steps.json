@@ -1,0 +1,6 @@
+[
+ { "wait": 3500 },
+ { "hostPointer": [0, 150, 40], "wait": 100 }, { "hostPointer": [1, 150, 40], "wait": 60 }, { "hostPointer": [2, 150, 40], "wait": 900 },
+ { "panelProps": ["OUT/asked.json", ["title"]] },
+ { "quit": true }
+]

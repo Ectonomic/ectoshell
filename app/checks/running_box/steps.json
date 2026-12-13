@@ -1,0 +1,10 @@
+[
+ { "wait": 2500 },
+ { "draft": "sleep 317" }, { "send": true, "wait": 1500 },
+ { "boxFacts": "OUT/running-empty.json" },
+ { "draft": "zdraft", "wait": 300 },
+ { "boxFacts": "OUT/running.json" },
+ { "text": "\u0003", "wait": 1500 },
+ { "boxFacts": "OUT/back.json" },
+ { "quit": true }
+]

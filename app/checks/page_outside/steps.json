@@ -1,0 +1,6 @@
+[
+ { "wait": 3500 },
+ { "pageButton": "outside" }, { "wait": 500 },
+ { "outsideFacts": "OUT/outside.json" },
+ { "quit": true }
+]

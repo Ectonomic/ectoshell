@@ -1,0 +1,21 @@
+[
+ { "wait": 3500 },
+ { "takeFocus": true, "wait": 200 },
+ { "winKey": [16777269, 0, ""], "wait": 200 },
+ { "winKey": [16777269, 0, ""], "wait": 200 },
+ { "stateFacts": "OUT/p-state0.json" },
+ { "tabWalk": { "file": "OUT/p-walk.json" } },
+ { "hostPointer": [0, 150, 120], "wait": 100 }, { "hostPointer": [1, 150, 120], "wait": 60 }, { "hostPointer": [2, 150, 120], "wait": 400 },
+ { "panelProps": ["OUT/p-title0.json", ["title"]] },
+ { "focusFacts": { "file": "OUT/p-page.json" } },
+ { "winKey": [16777217, 0, "\t"], "wait": 300 },
+ { "panelProps": ["OUT/p-title1.json", ["title"]] },
+ { "winKey": [16777217, 0, "\t"], "wait": 300 },
+ { "focusFacts": { "file": "OUT/p-page-tab.json" } },
+ { "stateFacts": "OUT/p-state1.json" },
+ { "panelProps": ["OUT/p-title.json", ["address", "title"]] },
+ { "winKey": [16777269, 0, ""], "wait": 300 },
+ { "stateFacts": "OUT/p-state2.json" },
+ { "focusFacts": { "file": "OUT/p-left.json" } },
+ { "quit": true }
+]

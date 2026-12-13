@@ -1,0 +1,8 @@
+[
+ { "wait": 2500 },
+ { "draft": "echo one; echo two" }, { "send": true }, { "waitFor": "two", "timeout": 15000 }, { "wait": 700 },
+ { "blockFacts": "OUT/own.json" },
+ { "boxFacts": "OUT/box-own.json" },
+ { "dump": "OUT/own.txt" },
+ { "quit": true }
+]

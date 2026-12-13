@@ -1,0 +1,20 @@
+#!/usr/bin/python3 -I
+# Stands in for Claude Code in the runs check. The kernel names a script after its file, so this program is
+# called "claude", as the real one is. Like the real one it posts its command to the terminal's hub before
+# running it, wraps the command in a shell line of its own, gives it a terminal session of its own with its
+# output in a file, and keeps a helper in its own session.
+import json, os, subprocess, sys, time, urllib.request
+settings = json.load(open(os.environ["ECTOSHELL_SETTINGS"]))
+url = settings["hooks"]["PreToolUse"][0]["hooks"][0]["url"]
+command = "echo 'wrote reel-1.png'; echo 'wrote reel-2.png'; sleep 305 & wait"
+event = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command, "description": "Shoot the reel at 558 wide", "run_in_background": True}}
+request = urllib.request.Request(url, data=json.dumps(event).encode(), headers={"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["ECTOSHELL_TOKEN"]})
+urllib.request.urlopen(request, timeout=5).read()
+out = open(sys.argv[1], "w")
+wrapped = "true && eval '" + command.replace("'", "'\\''") + "' < /dev/null && pwd -P > /dev/null"
+subprocess.Popen(["/bin/sh", "-c", wrapped], start_new_session=True, stdout=out, stderr=out)
+subprocess.Popen(["sleep", "306"])
+print("stand-in claude is up", flush=True)
+# Claude Code's own prompt box, as it draws it: the window's writing box shows only while this is on the screen.
+print("─" * 30 + " Check Session ─\n❯ \n" + "─" * 46 + "\n  ⏸ manual mode on", flush=True)
+time.sleep(300)

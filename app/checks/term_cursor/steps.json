@@ -1,0 +1,94 @@
+[
+ {
+  "wait": 2500
+ },
+ {
+  "draft": "printf 'blinking\\n'; sleep 4; printf '\\033[2 q'; echo stea''dy now; sleep 30"
+ },
+ {
+  "send": true,
+  "wait": 1200
+ },
+ {
+  "stats": "OUT/blink-0.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/blink-1.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/blink-2.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/blink-3.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/blink-4.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/blink-5.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/blink-6.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/blink-7.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/blink-8.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/blink-9.json",
+  "wait": 170
+ },
+ {
+  "waitFor": "steady now",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "stats": "OUT/steady-0.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/steady-1.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/steady-2.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/steady-3.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/steady-4.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/steady-5.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/steady-6.json",
+  "wait": 170
+ },
+ {
+  "stats": "OUT/steady-7.json",
+  "wait": 170
+ },
+ {
+  "quit": true
+ }
+]

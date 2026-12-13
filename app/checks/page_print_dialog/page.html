@@ -1,0 +1,11 @@
+<!doctype html>
+<title>Print me / 100%</title>
+<style>body { margin: 0; font: 16px sans-serif; } p { margin: 0 0 6px; }</style>
+<h1 id="top">A page to print</h1>
+<script>
+  for (let i = 1; i <= 180; i++) {
+    const p = document.createElement("p");
+    p.textContent = "Line " + i + " of the long page, with some words so it is not empty.";
+    document.body.append(p);
+  }
+</script>

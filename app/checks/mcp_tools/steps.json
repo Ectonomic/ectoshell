@@ -1,0 +1,11 @@
+[
+ {"wait": 2000},
+ {"draft": "python3 -I @CLIENT@ first"}, {"send": true},
+ {"waitFor": "CLIENT first over", "timeout": 20000}, {"wait": 800},
+ {"mediaFacts": "OUT/picture.json"}, {"grab": "OUT/media-picture.png"},
+ {"draft": "clear; python3 -I @CLIENT@ rest"}, {"send": true},
+ {"waitFor": "CLIENT rest over", "timeout": 30000}, {"wait": 1500},
+ {"mediaFacts": "OUT/video.json"}, {"grab": "OUT/chart.png"},
+ {"dump": "OUT/rest.txt"},
+ {"quit": true}
+]

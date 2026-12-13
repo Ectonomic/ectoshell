@@ -1,0 +1,547 @@
+[
+ {
+  "wait": 3500
+ },
+ {
+  "panelStats": "OUT/start.json"
+ },
+ {
+  "pageFacts": "OUT/start-page.json"
+ },
+ {
+  "hostPointer": [
+   0,
+   140,
+   76
+  ],
+  "wait": 150
+ },
+ {
+  "hostPointer": [
+   1,
+   140,
+   76,
+   1
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   140,
+   76,
+   1
+  ],
+  "wait": 900
+ },
+ {
+  "menuFacts": "OUT/plain-open.json"
+ },
+ {
+  "pageFacts": "OUT/plain-page.json"
+ },
+ {
+  "menuFocusAway": true,
+  "wait": 100
+ },
+ {
+  "menuKey": 16777237,
+  "wait": 100
+ },
+ {
+  "menuKey": 16777221,
+  "wait": 900
+ },
+ {
+  "panelProps": [
+   "OUT/plain-chosen.json",
+   [
+    "title"
+   ]
+  ]
+ },
+ {
+  "menuFacts": "OUT/plain-closed.json"
+ },
+ {
+  "panelKey": [
+   32,
+   0,
+   " "
+  ],
+  "wait": 900
+ },
+ {
+  "menuFacts": "OUT/key-space.json"
+ },
+ {
+  "menuKey": 16777216,
+  "wait": 500
+ },
+ {
+  "panelProps": [
+   "OUT/plain-escaped.json",
+   [
+    "title"
+   ]
+  ]
+ },
+ {
+  "menuFacts": "OUT/plain-escaped-menu.json"
+ },
+ {
+  "panelKey": [
+   16777237,
+   134217728,
+   ""
+  ],
+  "wait": 900
+ },
+ {
+  "menuFacts": "OUT/key-altdown.json"
+ },
+ {
+  "menuKey": 16777216,
+  "wait": 500
+ },
+ {
+  "panelKey": [
+   16777235,
+   134217728,
+   ""
+  ],
+  "wait": 900
+ },
+ {
+  "menuFacts": "OUT/key-altup.json"
+ },
+ {
+  "menuKey": 16777216,
+  "wait": 500
+ },
+ {
+  "panelKey": [
+   16777267,
+   0,
+   ""
+  ],
+  "wait": 900
+ },
+ {
+  "menuFacts": "OUT/key-f4.json"
+ },
+ {
+  "menuKey": 16777216,
+  "wait": 500
+ },
+ {
+  "panelKey": [
+   16777220,
+   0,
+   ""
+  ],
+  "wait": 900
+ },
+ {
+  "menuFacts": "OUT/key-enter.json"
+ },
+ {
+  "menuKey": 16777216,
+  "wait": 500
+ },
+ {
+  "hostPointer": [
+   0,
+   140,
+   136
+  ],
+  "wait": 150
+ },
+ {
+  "hostPointer": [
+   1,
+   140,
+   136,
+   1
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   140,
+   136,
+   1
+  ],
+  "wait": 900
+ },
+ {
+  "menuFacts": "OUT/groups-open.json"
+ },
+ {
+  "menuChoose": "5",
+  "wait": 700
+ },
+ {
+  "panelProps": [
+   "OUT/groups-same.json",
+   [
+    "title"
+   ]
+  ]
+ },
+ {
+  "panelKey": [
+   32,
+   0,
+   " "
+  ],
+  "wait": 900
+ },
+ {
+  "menuChoose": "3",
+  "wait": 900
+ },
+ {
+  "panelProps": [
+   "OUT/groups-chosen.json",
+   [
+    "title"
+   ]
+  ]
+ },
+ {
+  "hostPointer": [
+   0,
+   140,
+   196
+  ],
+  "wait": 150
+ },
+ {
+  "hostPointer": [
+   1,
+   140,
+   196,
+   1
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   140,
+   196,
+   1
+  ],
+  "wait": 900
+ },
+ {
+  "menuFacts": "OUT/long-open.json"
+ },
+ {
+  "menuKey": 16777237,
+  "wait": 60
+ },
+ {
+  "menuKey": 16777237,
+  "wait": 100
+ },
+ {
+  "menuFacts": "OUT/long-down.json"
+ },
+ {
+  "menuKey": 16777233,
+  "wait": 150
+ },
+ {
+  "menuFacts": "OUT/long-end.json"
+ },
+ {
+  "menuKey": 16777232,
+  "wait": 150
+ },
+ {
+  "menuFacts": "OUT/long-home.json"
+ },
+ {
+  "menuKey": [
+   73,
+   0,
+   "i"
+  ],
+  "wait": 40
+ },
+ {
+  "menuKey": [
+   84,
+   0,
+   "t"
+  ],
+  "wait": 40
+ },
+ {
+  "menuKey": [
+   69,
+   0,
+   "e"
+  ],
+  "wait": 40
+ },
+ {
+  "menuKey": [
+   77,
+   0,
+   "m"
+  ],
+  "wait": 40
+ },
+ {
+  "menuKey": [
+   32,
+   0,
+   " "
+  ],
+  "wait": 40
+ },
+ {
+  "menuKey": [
+   49,
+   0,
+   "1"
+  ],
+  "wait": 40
+ },
+ {
+  "menuKey": [
+   53,
+   0,
+   "5"
+  ],
+  "wait": 40
+ },
+ {
+  "menuFacts": "OUT/long-typed.json",
+  "wait": 100
+ },
+ {
+  "menuKey": 16777221,
+  "wait": 900
+ },
+ {
+  "panelProps": [
+   "OUT/long-chosen.json",
+   [
+    "title"
+   ]
+  ]
+ },
+ {
+  "hostPointer": [
+   0,
+   140,
+   280
+  ],
+  "wait": 150
+ },
+ {
+  "hostPointer": [
+   1,
+   140,
+   280,
+   1
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   140,
+   280,
+   1
+  ],
+  "wait": 900
+ },
+ {
+  "menuFacts": "OUT/many-menu.json"
+ },
+ {
+  "panelProps": [
+   "OUT/many-title.json",
+   [
+    "title"
+   ]
+  ]
+ },
+ {
+  "hostPointer": [
+   0,
+   140,
+   356
+  ],
+  "wait": 150
+ },
+ {
+  "hostPointer": [
+   1,
+   140,
+   356,
+   1
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   140,
+   356,
+   1
+  ],
+  "wait": 900
+ },
+ {
+  "menuFacts": "OUT/fake-menu.json"
+ },
+ {
+  "panelProps": [
+   "OUT/fake-title.json",
+   [
+    "title"
+   ]
+  ]
+ },
+ {
+  "hostPointer": [
+   0,
+   135,
+   430
+  ],
+  "wait": 150
+ },
+ {
+  "hostPointer": [
+   1,
+   135,
+   430,
+   1
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   135,
+   430,
+   1
+  ],
+  "wait": 900
+ },
+ {
+  "menuFacts": "OUT/frame-open.json"
+ },
+ {
+  "menuChoose": "1",
+  "wait": 900
+ },
+ {
+  "panelProps": [
+   "OUT/frame-chosen.json",
+   [
+    "title"
+   ]
+  ]
+ },
+ {
+  "hostPointer": [
+   0,
+   110,
+   525
+  ],
+  "wait": 150
+ },
+ {
+  "hostPointer": [
+   1,
+   110,
+   525,
+   1
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   110,
+   525,
+   1
+  ],
+  "wait": 900
+ },
+ {
+  "menuFacts": "OUT/other-menu.json"
+ },
+ {
+  "panelProps": [
+   "OUT/other-title.json",
+   [
+    "title"
+   ]
+  ]
+ },
+ {
+  "tell": [
+   "zoom",
+   1.5
+  ],
+  "wait": 700
+ },
+ {
+  "pageFacts": "OUT/zoom-page.json"
+ },
+ {
+  "hostPointer": [
+   0,
+   210,
+   94
+  ],
+  "wait": 150
+ },
+ {
+  "hostPointer": [
+   1,
+   210,
+   94,
+   1
+  ],
+  "wait": 60
+ },
+ {
+  "hostPointer": [
+   2,
+   210,
+   94,
+   1
+  ],
+  "wait": 900
+ },
+ {
+  "menuFacts": "OUT/zoom-open.json"
+ },
+ {
+  "menuKey": 16777216,
+  "wait": 500
+ },
+ {
+  "tell": [
+   "zoom",
+   1
+  ],
+  "wait": 300
+ },
+ {
+  "pageFacts": "OUT/end-page.json"
+ },
+ {
+  "quit": true
+ }
+]

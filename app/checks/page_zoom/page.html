@@ -1,0 +1,11 @@
+<!doctype html>
+<title>NAME</title>
+<style>body { margin: 0; font: 16px sans-serif; } a { display: block; width: 200px; height: 100px; background: #dde; margin-bottom: 4px; }</style>
+<a id="same" href="OTHERFILE">The same site</a>
+<a id="other" href="http://localhost:PORT/c.html">Another site</a>
+<script>
+  // The title says which page this is and how wide the page lays out (it narrows as the page is zoomed in).
+  const say = () => { document.title = "NAME inner:" + innerWidth; };
+  window.addEventListener("resize", say);
+  say();
+</script>

@@ -1,0 +1,13 @@
+[
+ { "wait": 3500 },
+ { "hostPointer": [0, 150, 300], "wait": 100 }, { "hostPointer": [1, 150, 300], "wait": 60 }, { "hostPointer": [2, 150, 300], "wait": 400 },
+ { "panelKey": [80, 67108864, "\u0010"], "wait": 4000 },
+ { "pageFacts": "OUT/first.json" },
+ { "panelKey": [80, 67108864, "\u0010"], "wait": 4000 },
+ { "pageFacts": "OUT/second.json" },
+ { "hostPointer": [0, 150, 300], "wait": 200 }, { "hostPointer": [1, 150, 300, 2], "wait": 60 }, { "hostPointer": [2, 150, 300, 2], "wait": 900 },
+ { "menuFacts": "OUT/menu.json" },
+ { "menuChoose": "print", "wait": 4000 },
+ { "pageFacts": "OUT/third.json" },
+ { "quit": true }
+]

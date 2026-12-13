@@ -1,0 +1,15 @@
+<!doctype html>
+<title>The opener</title>
+<style>
+  body { margin: 0; font: 16px sans-serif; }
+  a, button { display: block; width: 300px; height: 80px; margin: 0 0 20px; background: #dde; border: 0; font: 16px sans-serif; text-align: left; }
+</style>
+<a id="blank" href="a.html" target="_blank">A link with target _blank</a>
+<a id="plain" href="b.html">A plain link (middle press, Ctrl press, menu)</a>
+<button id="script" onclick="window.open('d.html')">window.open from a press</button>
+<a id="menu" href="e.html">A link for the menu</a>
+<button id="empty" onclick="window.open('')">window.open with no address</button>
+<script>
+  // A page that opens a window on its own, with no press behind it.
+  setTimeout(() => window.open("auto.html"), 1200);
+</script>

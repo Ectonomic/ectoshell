@@ -1,0 +1,8 @@
+<!doctype html>
+<title>B start</title>
+<p>The page B.</p>
+<script>
+  let loads = 1;
+  try { loads = (Number(sessionStorage.getItem("loads")) || 0) + 1; sessionStorage.setItem("loads", loads); } catch (e) {}
+  document.title = "B " + performance.getEntriesByType("navigation")[0].type + ":" + loads;
+</script>

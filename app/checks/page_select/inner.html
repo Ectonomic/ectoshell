@@ -1,0 +1,9 @@
+<!doctype html>
+<title>inner</title>
+<style>body { margin: 0; } select { position: absolute; left: 10px; top: 10px; width: 200px; height: 30px; }</style>
+<select><option>Left</option><option>Right</option></select>
+<script>
+  // Tells the page this frame is in that the list was pressed (so a check can tell a list that was pressed and left
+  // to the browser from a press that never reached it).
+  document.querySelector("select").addEventListener("mousedown", () => parent.postMessage("other-pressed", "*"));
+</script>

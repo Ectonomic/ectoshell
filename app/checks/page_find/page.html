@@ -1,0 +1,12 @@
+<!doctype html>
+<title>sel:</title>
+<style>body { margin: 0; font: 16px sans-serif; } p { margin: 20px 10px; }</style>
+<p>The first needle sits here, and a Needle here.</p>
+<p>No match in this line at all.</p>
+<p>needle needle needle</p>
+<p>Another NEEDLE, then a needle at the end of the line, and one more needle.</p>
+<p>The last needle, and a final needle.</p>
+<script>
+  // What is chosen on the page shows in its title: the browser's find chooses the place it is on.
+  document.addEventListener("selectionchange", () => { document.title = "sel:" + String(getSelection()).trim(); });
+</script>

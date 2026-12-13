@@ -1,0 +1,39 @@
+[
+ {
+  "wait": 2500
+ },
+ {
+  "draft": "python3 -I POST named Harbor"
+ },
+ {
+  "send": true,
+  "wait": 2500
+ },
+ {
+  "railFacts": "OUT/second-before.json"
+ },
+ {
+  "wait": 5500
+ },
+ {
+  "railFacts": "OUT/second-message.json"
+ },
+ {
+  "grab": "OUT/second-message.png"
+ },
+ {
+  "set": {
+   "pretendActive": true
+  },
+  "wait": 500
+ },
+ {
+  "railFacts": "OUT/second-seen.json"
+ },
+ {
+  "wait": 1500
+ },
+ {
+  "quit": true
+ }
+]

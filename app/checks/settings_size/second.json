@@ -1,0 +1,6 @@
+[
+ { "wait": 2500 },
+ { "settings": "open", "wait": 600 },
+ { "settingsFacts": "OUT/b-opened.json" },
+ { "quit": true }
+]

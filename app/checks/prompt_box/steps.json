@@ -1,0 +1,239 @@
+[
+ {
+  "wait": 2500
+ },
+ {
+  "boxFacts": "OUT/shell.json"
+ },
+ {
+  "dump": "OUT/shell.txt"
+ },
+ {
+  "grab": "OUT/shell.png"
+ },
+ {
+  "draft": "echo first-$((6*7))"
+ },
+ {
+  "send": true,
+  "wait": 1200
+ },
+ {
+  "draft": "echo second"
+ },
+ {
+  "send": true,
+  "wait": 1200
+ },
+ {
+  "boxFacts": "OUT/ran.json"
+ },
+ {
+  "dump": "OUT/ran.txt"
+ },
+ {
+  "recall": -1
+ },
+ {
+  "boxFacts": "OUT/up1.json"
+ },
+ {
+  "recall": -1
+ },
+ {
+  "boxFacts": "OUT/up2.json"
+ },
+ {
+  "recall": -1
+ },
+ {
+  "boxFacts": "OUT/up3.json"
+ },
+ {
+  "recall": 1
+ },
+ {
+  "recall": 1
+ },
+ {
+  "recall": 1
+ },
+ {
+  "boxFacts": "OUT/down.json"
+ },
+ {
+  "draft": "git"
+ },
+ {
+  "recall": -1
+ },
+ {
+  "boxFacts": "OUT/git1.json"
+ },
+ {
+  "recall": -1
+ },
+ {
+  "boxFacts": "OUT/git2.json"
+ },
+ {
+  "draft": ""
+ },
+ {
+  "draft": "make t"
+ },
+ {
+  "boxFacts": "OUT/suggest.json"
+ },
+ {
+  "boxKey": [
+   16777236,
+   0
+  ]
+ },
+ {
+  "boxFacts": "OUT/taken.json"
+ },
+ {
+  "draft": ""
+ },
+ {
+  "draft": "status"
+ },
+ {
+  "boxKey": [
+   82,
+   67108864
+  ]
+ },
+ {
+  "boxFacts": "OUT/search1.json"
+ },
+ {
+  "boxKey": [
+   82,
+   67108864
+  ]
+ },
+ {
+  "boxFacts": "OUT/search2.json"
+ },
+ {
+  "draft": ""
+ },
+ {
+  "draft": "not this"
+ },
+ {
+  "boxKey": [
+   67,
+   67108864
+  ]
+ },
+ {
+  "boxFacts": "OUT/ctrlc.json"
+ },
+ {
+  "draft": "pick me"
+ },
+ {
+  "menuAt": "box",
+  "wait": 200
+ },
+ {
+  "menuFacts": "OUT/menu-box.json"
+ },
+ {
+  "grab": "OUT/menu.png"
+ },
+ {
+  "menuChoose": "all",
+  "wait": 200
+ },
+ {
+  "boxFacts": "OUT/selected.json"
+ },
+ {
+  "menuFacts": "OUT/menu-closed.json"
+ },
+ {
+  "menuAt": "terminal",
+  "wait": 200
+ },
+ {
+  "menuFacts": "OUT/menu-term.json"
+ },
+ {
+  "draft": ""
+ },
+ {
+  "draft": "sleep 4"
+ },
+ {
+  "watchBox": true
+ },
+ {
+  "send": true,
+  "wait": 1800
+ },
+ {
+  "boxFade": "OUT/fade.json"
+ },
+ {
+  "watchBox": false
+ },
+ {
+  "boxFacts": "OUT/busy.json"
+ },
+ {
+  "wait": 3200
+ },
+ {
+  "draft": "STANDIN OUT/heard.txt"
+ },
+ {
+  "send": true,
+  "wait": 2500
+ },
+ {
+  "boxFacts": "OUT/claude.json"
+ },
+ {
+  "grab": "OUT/claude.png"
+ },
+ {
+  "draft": "hello there"
+ },
+ {
+  "send": true,
+  "wait": 1200
+ },
+ {
+  "boxFacts": "OUT/claude-sent.json"
+ },
+ {
+  "draft": "menu"
+ },
+ {
+  "send": true,
+  "wait": 1500
+ },
+ {
+  "boxFacts": "OUT/own-menu.json"
+ },
+ {
+  "grab": "OUT/own-menu.png"
+ },
+ {
+  "key": 16777220,
+  "mods": 0,
+  "t": "\r",
+  "wait": 1500
+ },
+ {
+  "boxFacts": "OUT/back.json"
+ },
+ {
+  "quit": true
+ }
+]

@@ -1,0 +1,191 @@
+[
+ {
+  "wait": 2500
+ },
+ {
+  "menuLong": 100,
+  "wait": 400
+ },
+ {
+  "menuFacts": "OUT/open.json"
+ },
+ {
+  "menuKey": 16777237,
+  "wait": 100
+ },
+ {
+  "menuFacts": "OUT/down.json"
+ },
+ {
+  "menuKey": 16777233,
+  "wait": 100
+ },
+ {
+  "menuFacts": "OUT/end.json"
+ },
+ {
+  "menuKey": 16777232,
+  "wait": 100
+ },
+ {
+  "menuFacts": "OUT/home.json"
+ },
+ {
+  "menuKey": 16777239,
+  "wait": 100
+ },
+ {
+  "menuFacts": "OUT/pagedown.json"
+ },
+ {
+  "menuKey": 16777238,
+  "wait": 100
+ },
+ {
+  "menuFacts": "OUT/pageup.json"
+ },
+ {
+  "menuKey": [
+   70,
+   0,
+   "f"
+  ],
+  "wait": 100
+ },
+ {
+  "menuFacts": "OUT/type-f.json"
+ },
+ {
+  "menuKey": [
+   70,
+   0,
+   "f"
+  ],
+  "wait": 100
+ },
+ {
+  "menuFacts": "OUT/type-ff.json"
+ },
+ {
+  "wait": 1400
+ },
+ {
+  "menuFacts": "OUT/type-forgot.json"
+ },
+ {
+  "menuKey": [
+   71,
+   0,
+   "g"
+  ],
+  "wait": 60
+ },
+ {
+  "menuKey": [
+   82,
+   0,
+   "r"
+  ],
+  "wait": 60
+ },
+ {
+  "menuKey": [
+   65,
+   0,
+   "a"
+  ],
+  "wait": 60
+ },
+ {
+  "menuFacts": "OUT/type-gra.json"
+ },
+ {
+  "wait": 1400
+ },
+ {
+  "menuKey": [
+   90,
+   0,
+   "z"
+  ],
+  "wait": 60
+ },
+ {
+  "menuFacts": "OUT/type-z.json"
+ },
+ {
+  "wait": 1400
+ },
+ {
+  "menuKey": 16777232,
+  "wait": 100
+ },
+ {
+  "menuWheel": -3,
+  "wait": 300
+ },
+ {
+  "menuFacts": "OUT/wheel-down.json"
+ },
+ {
+  "menuWheel": 3,
+  "wait": 300
+ },
+ {
+  "menuFacts": "OUT/wheel-up.json"
+ },
+ {
+  "menuKey": 16777216,
+  "wait": 200
+ },
+ {
+  "menuFacts": "OUT/escaped.json"
+ },
+ {
+  "menuLong": 1,
+  "wait": 300
+ },
+ {
+  "menuWheel": -3,
+  "wait": 300
+ },
+ {
+  "menuPress": 15,
+  "wait": 300
+ },
+ {
+  "menuFacts": "OUT/after-press.json"
+ },
+ {
+  "menuLong": 13,
+  "wait": 300
+ },
+ {
+  "menuKey": 16777221,
+  "wait": 100
+ },
+ {
+  "menuFacts": "OUT/off-enter.json"
+ },
+ {
+  "menuKey": 16777237,
+  "wait": 100
+ },
+ {
+  "menuKey": [
+   32,
+   0,
+   " "
+  ],
+  "wait": 100
+ },
+ {
+  "menuFacts": "OUT/space.json"
+ },
+ {
+  "probeFacts": "OUT/probe.json"
+ },
+ {
+  "quit": true
+ }
+]

@@ -1,0 +1,11 @@
+<!doctype html>
+<title>A start</title>
+<style>body { margin: 0; } a { display: block; width: 300px; height: 100px; background: #dde; }</style>
+<a href="b.html">To the page B</a>
+<script>
+  // The title says which page this is, how it was reached (a reload says "reload", the history's Back "back_forward"), and
+  // how many pages have been loaded in all.
+  let loads = 1;
+  try { loads = (Number(sessionStorage.getItem("loads")) || 0) + 1; sessionStorage.setItem("loads", loads); } catch (e) {}
+  document.title = "A " + performance.getEntriesByType("navigation")[0].type + ":" + loads;
+</script>

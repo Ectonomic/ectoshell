@@ -1,0 +1,9 @@
+<!doctype html>
+<title>keys:</title>
+<style>body { margin: 0; } div { width: 100vw; height: 100vh; background: #dde; }</style>
+<div>A page that writes the keys it gets into its title.</div>
+<script>
+  // The title lists, in order, every key the page was given: "keys:a,b,ArrowLeft".
+  const got = [];
+  addEventListener("keydown", (event) => { got.push(event.key); document.title = "keys:" + got.join(","); });
+</script>

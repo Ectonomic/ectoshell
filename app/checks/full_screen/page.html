@@ -1,0 +1,15 @@
+<!doctype html>
+<title>ready</title>
+<style>
+  body { margin: 0; font: 16px sans-serif; background: #dde; }
+  button { display: block; width: 300px; height: 100px; font: 16px sans-serif; }
+</style>
+<button id="go">Full screen</button>
+<script>
+  // The page's own full screen button, and what the page knows of it in its title.
+  // (It also leaves full screen when pressed again, as a video's own button does.)
+  document.getElementById("go").addEventListener("click", () => {
+    if (document.fullscreenElement !== null) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+  });
+  document.addEventListener("fullscreenchange", () => { document.title = "full:" + (document.fullscreenElement !== null); });
+</script>

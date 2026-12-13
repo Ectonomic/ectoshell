@@ -1,0 +1,15 @@
+[
+ { "wait": 3500 },
+ { "hostPointer": [0, 140, 96], "wait": 200 },
+ { "hostPointer": [0, 150, 100], "wait": 500 },
+ { "panelStats": "OUT/link.json" },
+ { "hostPointer": [0, 150, 240], "wait": 500 },
+ { "panelStats": "OUT/field.json" },
+ { "hostPointer": [0, 150, 380], "wait": 500 },
+ { "panelStats": "OUT/ground.json" },
+ { "hostPointer": [0, 150, 20], "wait": 500 },
+ { "panelStats": "OUT/address.json" },
+ { "hostPointer": [0, 150, 100], "wait": 100 }, { "hostPointer": [1, 150, 100], "wait": 60 }, { "hostPointer": [2, 150, 100], "wait": 2000 },
+ { "tabFacts": "OUT/opened.json" },
+ { "quit": true }
+]

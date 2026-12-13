@@ -1,0 +1,27 @@
+[
+ {
+  "wait": 5000
+ },
+ {
+  "draft": "python3 -I @DRIVE@"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitFor": "DRIVE over",
+  "timeout": 60000
+ },
+ {
+  "wait": 500
+ },
+ {
+  "pageFacts": "@OUT@/page.json"
+ },
+ {
+  "grab": "@OUT@/drive.png"
+ },
+ {
+  "quit": true
+ }
+]

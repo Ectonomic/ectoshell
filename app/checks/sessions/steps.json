@@ -1,0 +1,301 @@
+[
+ {
+  "wait": 2000
+ },
+ {
+  "railFacts": "OUT/one.json"
+ },
+ {
+  "draft": "mkdir -p OUT/site && cd OUT/site"
+ },
+ {
+  "send": true,
+  "wait": 3000
+ },
+ {
+  "newSession": true,
+  "wait": 3500
+ },
+ {
+  "railFacts": "OUT/two.json"
+ },
+ {
+  "draft": "python3 -I POST named Beta"
+ },
+ {
+  "send": true,
+  "wait": 2500
+ },
+ {
+  "draft": "python3 -I POST work"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitStatus": "working",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "railFacts": "OUT/working.json"
+ },
+ {
+  "showSession": 0,
+  "wait": 400
+ },
+ {
+  "draft": "python3 -I POST named Alpha"
+ },
+ {
+  "send": true,
+  "wait": 2500
+ },
+ {
+  "draft": "python3 -I POST message Beta"
+ },
+ {
+  "send": true,
+  "wait": 4000
+ },
+ {
+  "railFacts": "OUT/sent.json"
+ },
+ {
+  "grab": "OUT/two.png"
+ },
+ {
+  "set": {
+   "pretendActive": true
+  },
+  "wait": 500
+ },
+ {
+  "railFacts": "OUT/front.json"
+ },
+ {
+  "hoverShell": 1,
+  "wait": 100
+ },
+ {
+  "grab": "OUT/hover.png"
+ },
+ {
+  "hoverShell": -1,
+  "wait": 100
+ },
+ {
+  "showSession": 1,
+  "wait": 500
+ },
+ {
+  "railFacts": "OUT/shown.json"
+ },
+ {
+  "grab": "OUT/shown.png"
+ },
+ {
+  "set": {
+   "pretendActive": false
+  }
+ },
+ {
+  "showSession": 0,
+  "wait": 400
+ },
+ {
+  "draft": "echo first-$((6*7))"
+ },
+ {
+  "send": true,
+  "wait": 800
+ },
+ {
+  "railFacts": "OUT/back.json"
+ },
+ {
+  "dump": "OUT/first.txt"
+ },
+ {
+  "showSession": 1,
+  "wait": 400
+ },
+ {
+  "dump": "OUT/second.txt"
+ },
+ {
+  "stepSession": 1,
+  "wait": 300
+ },
+ {
+  "railFacts": "OUT/round-next.json"
+ },
+ {
+  "stepSession": -1,
+  "wait": 300
+ },
+ {
+  "railFacts": "OUT/round-prev.json"
+ },
+ {
+  "newSession": true,
+  "wait": 3500
+ },
+ {
+  "railFacts": "OUT/three.json"
+ },
+ {
+  "hoverShell": 2,
+  "wait": 100
+ },
+ {
+  "closeShell": 2,
+  "wait": 200
+ },
+ {
+  "railFacts": "OUT/closed-prompt.json"
+ },
+ {
+  "hoverShell": -1
+ },
+ {
+  "showSession": 0,
+  "wait": 400
+ },
+ {
+  "draft": "sleep 301"
+ },
+ {
+  "send": true,
+  "wait": 3000
+ },
+ {
+  "railFacts": "OUT/running.json"
+ },
+ {
+  "hoverShell": 0,
+  "wait": 100
+ },
+ {
+  "closeShell": 0,
+  "wait": 200
+ },
+ {
+  "grab": "OUT/asks.png"
+ },
+ {
+  "railFacts": "OUT/asks.json"
+ },
+ {
+  "hoverShell": -1,
+  "wait": 200
+ },
+ {
+  "railFacts": "OUT/let-go.json"
+ },
+ {
+  "hoverShell": 0,
+  "wait": 100
+ },
+ {
+  "closeShell": 0,
+  "wait": 200
+ },
+ {
+  "closeShell": 0,
+  "wait": 1500
+ },
+ {
+  "railFacts": "OUT/closed-running.json"
+ },
+ {
+  "dump": "OUT/after-close.txt"
+ },
+ {
+  "newSession": true,
+  "wait": 3500
+ },
+ {
+  "railFacts": "OUT/before-exit.json"
+ },
+ {
+  "draft": "exit"
+ },
+ {
+  "send": true,
+  "wait": 2000
+ },
+ {
+  "railFacts": "OUT/left.json"
+ },
+ {
+  "showSession": 0,
+  "wait": 400
+ },
+ {
+  "draft": "exit"
+ },
+ {
+  "send": true,
+  "wait": 3000
+ },
+ {
+  "railFacts": "OUT/last-ended.json"
+ },
+ {
+  "emptyFacts": "OUT/empty.json"
+ },
+ {
+  "emptyPress": true,
+  "wait": 2500
+ },
+ {
+  "railFacts": "OUT/pressed.json"
+ },
+ {
+  "draft": "exit"
+ },
+ {
+  "send": true,
+  "wait": 3000
+ },
+ {
+  "railFacts": "OUT/ended-again.json"
+ },
+ {
+  "startMenu": {
+   "open": true
+  },
+  "wait": 300
+ },
+ {
+  "startMenu": {
+   "choose": "shell"
+  },
+  "wait": 2500
+ },
+ {
+  "railFacts": "OUT/added.json"
+ },
+ {
+  "draft": "echo NEW-SHELL-HERE"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitFor": "NEW-SHELL-HERE",
+  "timeout": 8000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "dump": "OUT/alive.txt"
+ },
+ {
+  "quit": true
+ }
+]

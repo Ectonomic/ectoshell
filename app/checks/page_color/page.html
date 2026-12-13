@@ -1,0 +1,13 @@
+<!doctype html>
+<title>start</title>
+<style>body { margin: 0; } input { display: block; width: 200px; height: 60px; }</style>
+<input type="color" id="c" value="#112233">
+<script>
+  // The title says the color the input holds and how many `input` and `change` events it has sent.
+  const c = document.getElementById("c");
+  let inputs = 0, changes = 0;
+  const say = () => { document.title = "c=" + c.value + " input=" + inputs + " change=" + changes; };
+  c.addEventListener("input", () => { inputs++; say(); });
+  c.addEventListener("change", () => { changes++; say(); });
+  say();
+</script>

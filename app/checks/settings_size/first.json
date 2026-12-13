@@ -1,0 +1,12 @@
+[
+ { "wait": 2500 },
+ { "settings": "open", "wait": 600 },
+ { "settingsFacts": "OUT/a-default.json" },
+ { "settingsSize": [700, 430], "wait": 400 },
+ { "settings": "close", "wait": 400 },
+ { "settings": "open", "wait": 600 },
+ { "settingsFacts": "OUT/a-reopened.json" },
+ { "settingsSize": [610, 500], "wait": 400 },
+ { "settings": "close", "wait": 400 },
+ { "quit": true }
+]

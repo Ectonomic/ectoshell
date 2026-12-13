@@ -1,0 +1,9 @@
+[
+ { "wait": 2500 },
+ { "addPanel": "processes", "wait": 600 },
+ { "draft": "sleep 2" }, { "send": true }, { "wait": 4500 },
+ { "draft": "sleep 4" }, { "send": true }, { "wait": 6500 },
+ { "draft": "sleep 3" }, { "send": true }, { "wait": 5500 },
+ { "processFacts": "OUT/processes.json" },
+ { "quit": true }
+]

@@ -1,0 +1,88 @@
+[
+ {
+  "addPanel": "usage",
+  "wait": 3500
+ },
+ {
+  "settingsFacts": "OUT/five-before.json"
+ },
+ {
+  "settings": "open",
+  "wait": 300
+ },
+ {
+  "grab": "OUT/five-none.png"
+ },
+ {
+  "settings": "close",
+  "wait": 200
+ },
+ {
+  "draft": "python3 -I STATUS 63.4 3600"
+ },
+ {
+  "send": true
+ },
+ {
+  "wait": 1800
+ },
+ {
+  "settingsFacts": "OUT/five-shown.json"
+ },
+ {
+  "settings": "open",
+  "wait": 300
+ },
+ {
+  "grab": "OUT/five-shown.png"
+ },
+ {
+  "settings": "close",
+  "wait": 200
+ },
+ {
+  "draft": "python3 -I STATUS 70 5"
+ },
+ {
+  "send": true
+ },
+ {
+  "wait": 1200
+ },
+ {
+  "settingsFacts": "OUT/five-short.json"
+ },
+ {
+  "wait": 5500
+ },
+ {
+  "settingsFacts": "OUT/five-expired.json"
+ },
+ {
+  "draft": "python3 -I STATUS 63.4 3600"
+ },
+ {
+  "send": true
+ },
+ {
+  "wait": 1500
+ },
+ {
+  "settingsFacts": "OUT/five-again.json"
+ },
+ {
+  "draft": "python3 -I STATUS none"
+ },
+ {
+  "send": true
+ },
+ {
+  "wait": 1500
+ },
+ {
+  "settingsFacts": "OUT/five-dropped.json"
+ },
+ {
+  "quit": true
+ }
+]

@@ -1,0 +1,7 @@
+<!doctype html>
+<title>The other page</title>
+<p>The other page.</p>
+<script>
+  // What is chosen on this page shows in its title.
+  document.addEventListener("selectionchange", () => { document.title = "chosen:" + String(getSelection()).trim(); });
+</script>

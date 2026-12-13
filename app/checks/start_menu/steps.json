@@ -1,0 +1,18 @@
+[
+{"wait": 2500},
+{"startMenu": {"open": true}, "wait": 300},
+{"startFacts": "OUT/menu.json"},
+{"grab": "OUT/menu.png"},
+{"startMenu": {"choose": "mode:plan"}, "wait": 200},
+{"startMenu": {"choose": "mode:skip"}, "wait": 200},
+{"startMenu": {"choose": "old:resume"}, "wait": 200},
+{"startMenu": {"choose": "remote"}, "wait": 200},
+{"startFacts": "OUT/ticked.json"},
+{"startMenu": {"choose": "claude"}, "wait": 5000},
+{"startFacts": "OUT/started.json"},
+{"startMenu": {"open": true}, "wait": 300},
+{"startMenu": {"choose": "old:resume"}, "wait": 200},
+{"startMenu": {"choose": "shell"}, "wait": 2500},
+{"startFacts": "OUT/shell.json"},
+{"quit": true}
+]

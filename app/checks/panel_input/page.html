@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Pointer test page</title>
+<style>body{font:16px/24px system-ui;margin:24px;background:#18181b;color:#e4e4e7}p{margin:0}</style></head>
+<body><p id="p">alpha beta gamma delta epsilon zeta eta theta iota kappa</p><div style="height:3000px"></div>
+<script>
+window.__log = [];
+for (const type of ['mousemove', 'mousedown', 'mouseup'])
+  addEventListener(type, e => __log.push(type.slice(5) + ' ' + e.clientX + ',' + e.clientY + ' b' + e.buttons + ' d' + e.detail), true);
+</script></body></html>

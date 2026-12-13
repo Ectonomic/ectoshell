@@ -1,0 +1,136 @@
+[
+ {
+  "wait": 2500
+ },
+ {
+  "draft": "echo keep"
+ },
+ {
+  "wait": 300
+ },
+ {
+  "boxKey": [
+   67,
+   67108864
+  ],
+  "wait": 300
+ },
+ {
+  "boxFacts": "OUT/once.json"
+ },
+ {
+  "dump": "OUT/once.txt"
+ },
+ {
+  "wait": 2300
+ },
+ {
+  "boxFacts": "OUT/expired.json"
+ },
+ {
+  "boxKey": [
+   67,
+   67108864
+  ],
+  "wait": 200
+ },
+ {
+  "boxKey": [
+   67,
+   67108864
+  ],
+  "wait": 700
+ },
+ {
+  "boxFacts": "OUT/twice.json"
+ },
+ {
+  "dump": "OUT/twice.txt"
+ },
+ {
+  "draft": ""
+ },
+ {
+  "wait": 200
+ },
+ {
+  "boxKey": [
+   68,
+   67108864
+  ],
+  "wait": 300
+ },
+ {
+  "boxFacts": "OUT/end-once.json"
+ },
+ {
+  "wait": 2300
+ },
+ {
+  "draft": "echo STILL-HERE"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitFor": "STILL-HERE",
+  "timeout": 8000
+ },
+ {
+  "wait": 500
+ },
+ {
+  "draft": "echo COPY-THIS-LINE; sleep 8"
+ },
+ {
+  "send": true
+ },
+ {
+  "waitFor": "COPY-THIS-LINE",
+  "timeout": 8000
+ },
+ {
+  "wait": 1300
+ },
+ {
+  "barFacts": "OUT/running.json"
+ },
+ {
+  "rowWord": "COPY-THIS-LINE",
+  "wait": 300
+ },
+ {
+  "selection": "OUT/selected.txt"
+ },
+ {
+  "hostKey": [
+   67,
+   67108864,
+   "\u0003"
+  ],
+  "wait": 400
+ },
+ {
+  "boxFacts": "OUT/copied.json"
+ },
+ {
+  "selection": "OUT/after-copy.txt"
+ },
+ {
+  "barFacts": "OUT/still-running.json"
+ },
+ {
+  "hostKey": [
+   67,
+   67108864,
+   "\u0003"
+  ],
+  "wait": 1800
+ },
+ {
+  "barFacts": "OUT/stopped.json"
+ },
+ {
+  "quit": true
+ }
+]
