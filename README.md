@@ -4,25 +4,29 @@
 
 <h1 align="center">Ectoshell</h1>
 
-<p align="center"><b>A terminal built around Claude Code.</b><br>
-Claude's questions become real cards, and what it makes (pages, pictures, charts, edits) opens beside the terminal instead of scrolling past in it.</p>
+<p align="center"><b>The terminal where Claude Code shows its work.</b></p>
 
 <p align="center">
   <img src="assets/readme/hero.gif" alt="Claude Code running in Ectoshell: a prompt typed into the writing box, Claude's request to edit a file answered from a card in the box, and the edit shown in the Changes panel">
 </p>
 
-Ectoshell is a terminal for Linux, made with Qt and [libghostty](https://ghostty.org), Ghostty's terminal engine. You
-run Claude Code in it the way you always do, by typing `claude`. Ectoshell listens to what Claude Code reports
-through its own hooks, and gives each session a column of panels: a browser Claude can drive, a media viewer, a
-chart builder, the files Claude changed, and the commands it is running. A plain shell gets the same terminal,
-with each command as a block.
+Type `claude` the way you always do. When Claude wants to run a command or edit a file, the question arrives as a
+card in the box you write in, with the exact lines it would change on top. The page it is testing opens in a browser
+beside the terminal, and you watch it press the buttons. The screenshot it took, the chart it drew, the files it
+edited and the subagents it sent off each land in a panel next to the conversation, where you can read them, check
+them and keep going.
 
-There is no AI built into Ectoshell. It adds no model and calls no cloud service of its own. What it shows comes from
-Claude Code itself: its documented hooks and status line, an MCP server inside the app, what Claude Code draws in the
-terminal, and the session records Claude Code keeps on your machine. While the Usage panel is open, it runs
-`claude -p /usage` now and then to read your plan's limits.
+Ectoshell is a terminal for Linux, built with Qt on [libghostty](https://ghostty.org), Ghostty's terminal engine. It
+has no AI of its own and calls no cloud service. Everything it shows comes from Claude Code itself: its documented
+hooks and status line, an MCP server inside the app, what Claude Code draws in the terminal, and the session records
+Claude Code keeps on your machine. While the Usage panel is open, it runs `claude -p /usage` now and then to read
+your plan's limits. Your own Claude Code settings are left exactly as they are.
 
-> **Status:** early, and used every day on KDE Plasma 6 on Wayland. Builds for other desktops are not tested yet.
+**Get it:** download the [latest release](https://github.com/ectonomic/ectoshell/releases/latest), unpack it and run
+`./install.sh`. Ectoshell is then in your application menu. See [Install](#install) and
+[Requirements](#requirements).
+
+> **Status:** early, and used every day on KDE Plasma 6 on Wayland. Other desktops are not tested yet.
 > See [Known limits](#known-limits).
 
 ## Contents
@@ -43,45 +47,27 @@ terminal, and the session records Claude Code keeps on your machine. While the U
 
 ### Claude's questions become cards
 
-When Claude Code asks for permission, asks you a question or shows a plan to approve, Ectoshell draws it inside the
-writing box, in place of Claude Code's text menu: the command or the change on top, room for your own words under
-it, and the answers where Send sits. An edit shows the lines it would change before the file is touched.
+When Claude Code asks to run a command, edit a file or follow a plan, Ectoshell draws the question as a card in the
+writing box, in place of Claude Code's text menu. The command or the change sits on top, an edit shows the exact lines
+before the file is touched, and there is room underneath to tell Claude what to do instead.
 
-- **Answer from anywhere.** A shell that is waiting shows its request on its row in the Shells list, on its hover
-  card, and in a desktop notice with Allow and Deny when the window is not in front. The first answer to arrive is
-  the one that counts.
-- **Nothing is allowed unseen.** A command too long to show whole on a row or a card offers Review instead, which
-  takes you to the shell.
-- **Typing never answers by accident.** Enter answers nothing in the second after a key you pressed before the
-  question appeared.
+You can answer from wherever you are. A shell that is waiting says so on its row in the Shells list and on its hover
+card, and when the window is behind another, the desktop shows a notice with Allow and Deny. Whichever answer arrives first is the one that counts.
+Two guards keep every answer deliberate: a command too long to read whole on a row or a card offers Review in place of
+Allow, and Enter answers nothing for a second after you were typing, so a question that appears mid-sentence is never
+approved by accident.
 
-### A writing box that behaves like a text field
-
-Claude Code's own prompt is a line in a terminal: the mouse does nothing in it, one Ctrl+C clears it, and an arrow
-key can swap your words for an older prompt. Ectoshell puts an ordinary text field where that prompt is drawn.
-
-- Click to place the cursor, drag to select, copy and paste, and paste pictures.
-- A draft stays with its shell until you send it.
-- Claude Code's slash commands and file suggestions show as the box's own menu.
-- **In a plain shell**, the same box is the command line. It carries your prompt, suggests from your own history in
-  gray (Tab takes it), searches history with Ctrl+R, and keeps Tab completion working.
-
-### The changes Claude makes, as it makes them
-
-The Changes panel lists every file Claude edits, with the lines before and after, for this turn or the whole
-session. Its tab gets a dot when something new arrives, without pulling you away from the panel you are reading.
-
-### Commands as blocks, and what is running
+### A browser Claude can drive
 
 <p align="center">
-  <img src="assets/readme/shell.gif" alt="A plain shell in Ectoshell: commands as blocks, a failed one tinted red with its exit code, and a web server listed in the Processes panel">
+  <img src="assets/readme/browser.gif" alt="Claude opening a page in the Browser panel, pressing its Order button and filling in the order form, with its pointer shown on the page">
 </p>
 
-- **Blocks.** In bash, zsh and fish 4 or later, each command and its output is a block with a line over it. A failed one is
-  tinted, with its exit code, and a block offers to copy its output or run it again.
-- **The Processes panel.** It lists every command the session started, running and finished. It says how long
-  each took and how it ended, and shows a failed one's last lines. Stopping one takes a single press, with the
-  whole command in front of you.
+Ask Claude to check a page and it opens in the Browser panel: a real browser (Qt WebEngine) in the session's own
+column, not a window on some other desktop. With the [Playwright MCP server](https://github.com/microsoft/playwright-mcp)
+installed, Claude reads the page, presses its buttons and fills in its forms, and a pointer on the page shows where
+each press lands. The page is yours too: type an address, follow links, find, zoom, print, download or open the web
+inspector.
 
 ### Pictures and video in the terminal
 
@@ -89,51 +75,71 @@ session. Its tab gets a dot when something new arrives, without pulling you away
   <img src="assets/readme/media.gif" alt="Claude showing a picture and a video: thumbnails appear in the terminal under the tool call, and the Media panel opens beside it">
 </p>
 
-When Claude shows you a picture or a video, a thumbnail appears in the terminal under the line that showed it, as
-the Claude app shows one in a chat. Pressing it opens the Media panel, a viewer with zoom, fit, full size, dragging,
-turning, side-by-side comparison, a film strip of everything the session showed, and full screen for video.
-
-### A browser that belongs to the session
-
-<p align="center">
-  <img src="assets/readme/browser.gif" alt="Claude opening a page in the Browser panel and pressing a button on it, with its pointer shown on the page">
-</p>
-
-The Browser panel is a real browser (Qt WebEngine) in the session's own column, not a window on another desktop.
-When the [Playwright MCP server](https://github.com/microsoft/playwright-mcp) is installed, Claude drives this
-same panel with it, and a pointer on the page shows where Claude is pressing. You can use the page too: type an
-address, follow links, find, zoom, print, download, open the web inspector.
+When Claude shows you a screenshot or a video, a thumbnail appears in the terminal under the line that showed it, the
+way the Claude app shows one in a chat. Press it and the Media panel opens: zoom, fit, drag, rotate, compare two side
+by side, step a video one frame at a time, or watch it full screen. A film strip keeps everything the session has
+shown.
 
 ### Charts from numbers
 
 <p align="center">
-  <img src="assets/readme/chart.gif" alt="Claude drawing a bar chart in the Chart panel, with the rows as an editable table under it">
+  <img src="assets/readme/chart.gif" alt="Claude drawing a line chart of sales in the Chart panel, with the rows as an editable table under it">
 </p>
 
-The Chart panel draws a [Vega-Lite](https://vega.github.io/vega-lite/) description Claude sends, with its rows as a
-table under it. Every cell can be changed by hand, and the chart can be saved as a picture.
+Hand Claude a spreadsheet and ask what it says. The answer comes back as a chart in the Chart panel, drawn from a
+[Vega-Lite](https://vega.github.io/vega-lite/) description, with its rows in a table underneath. Change any cell and
+the chart redraws; save it as a picture once it is right.
 
-### Subagents, in the open
+### Subagents in the open
 
 <p align="center">
   <img src="assets/readme/agents.gif" alt="Two subagents listed under their session, and one subagent's work shown in the main column">
 </p>
 
-Each subagent Claude starts is listed under its session with what it was asked to do. Choose one and the main column
-shows its work: what it was asked, each tool it ran, and what it said.
+When Claude sends subagents off to work, each one is listed under its session with the job it was given. Choose one
+and the main column follows it: what it was asked, every tool it ran and what it reported back, while the session
+carries on.
+
+### Every change, as it happens
+
+The Changes panel keeps every file Claude edits, with the lines before and after, for this turn or the whole session.
+A dot on its tab says something new arrived, without pulling you away from the panel you are reading.
+
+### Commands as blocks, and what is running
+
+<p align="center">
+  <img src="assets/readme/shell.gif" alt="A plain shell in Ectoshell: commands as blocks, a failed one tinted red with its exit code, and a web server listed in the Processes panel">
+</p>
+
+In a plain shell, each command and its output is a block. A failed one is tinted red with its exit code, and any block
+can copy its output or run again. Blocks work in bash, zsh and fish 4 or later.
+
+The Processes panel lists every command the session started, Claude's and yours: running or finished, how long each
+took, how it ended, and a failed one's last lines. Stopping one takes a single press, with the whole command in front
+of you.
+
+### A writing box that behaves like a text field
+
+Claude Code's own prompt is a line in a terminal: the mouse does nothing in it, one Ctrl+C clears it, and a stray
+arrow key swaps your words for an older prompt. Ectoshell puts a real text field in its place. Click to place the
+cursor, drag to select, paste words or pictures, and a draft waits with its shell until you send it. Claude Code's
+slash commands and file suggestions open as the box's own menu.
+
+In a plain shell the same box is the command line. It carries your prompt, suggests from your own history in gray
+(Tab takes it), searches history with Ctrl+R, and keeps Tab completion working.
 
 ### Pointing
 
-The pointer button in the Browser, Chart and Media panels lets you press on a thing and write a note. Claude gets
-the element, the spot in the picture, the video's moment or the chart's bar, with your words, in the session it is
-already working in.
+The pointer button in the Browser, Media and Chart panels lets you press on the thing you mean and write a note.
+Claude receives the element on the page, the spot in the picture, the moment in the video or the bar in the chart,
+with your words, in the session it is already working in.
 
-### And around the session
+### Around the session
 
-- **Shells.** A window holds several shells, listed down the left. Each shell is its own session. Ctrl+Shift+T opens
-  one, and Ctrl+PgUp and Ctrl+PgDown, or Shift+Left and Shift+Right, move between them, as in Konsole.
-- **Status at a glance.** Each shell's row says whether Claude is working, waiting on you or done, and the task it
-  is on. Its hover card has the whole task list, the context in use and the commits waiting for push.
+- **Shells.** A window holds several shells, listed down the left, each its own session. Ctrl+Shift+T opens one, and
+  Ctrl+PgUp and Ctrl+PgDown, or Shift+Left and Shift+Right, move between them, as in Konsole.
+- **Status at a glance.** Each shell's row says whether Claude is working, waiting on you or done, and the task it is
+  on. Its hover card has the whole task list, the context in use and the commits waiting for push.
 - **The session bar.** Over the terminal: the folder, the git branch, the commits waiting for push, how much of the
   context is used, and whether Claude Code's Remote Control is connected.
 - **Usage.** A panel with your plan's limits: how much is used, when each resets, and a graph of the week by model.
