@@ -1,0 +1,12 @@
+[
+ { "waitFor": "bash-", "timeout": 20000 }, { "wait": 1000 },
+ { "draft": "STANDIN" }, { "send": true },
+ { "waitFor": "Ready.", "timeout": 20000 }, { "wait": 1500 },
+ { "draft": "FIRST" }, { "wait": 900 }, { "send": true },
+ { "waitFor": "1 lines taken", "timeout": 25000 }, { "wait": 700 },
+ { "draft": "SECOND" }, { "send": true },
+ { "waitFor": "2 lines taken", "timeout": 25000 }, { "wait": 700 },
+ { "draft": "THIRD" }, { "wait": 400 }, { "draft": "FOURTH" }, { "wait": 700 }, { "send": true },
+ { "waitFor": "3 lines taken", "timeout": 25000 }, { "wait": 1500 },
+ { "quit": true }
+]

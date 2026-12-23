@@ -1,0 +1,21 @@
+#!/usr/bin/python3 -I
+# Stands in for an editor or a pager in claude_full_screen.sh: a program that takes the whole screen (the alternate one) and shows
+# a file that happens to hold a picture of Claude Code's prompt box, with the cursor on the box's line. It writes every key
+# it is given into the file named on its command line, until a "q".
+import os, sys, termios, tty
+fd = sys.stdin.fileno()
+saved = termios.tcgetattr(fd)
+tty.setraw(fd)
+try:
+    wide, tall = os.get_terminal_size()
+    rule = "─" * wide
+    rows = ["notes.md, line %d" % n for n in range(1, tall - 4)] + [rule, "❯ ", rule, "", "  a file that shows a prompt"]
+    sys.stdout.write("\x1b[?1049h\x1b[2J\x1b[H" + "\r\n".join(rows) + "\x1b[%d;3H" % (tall - 3))
+    sys.stdout.flush()
+    with open(sys.argv[1], "a") as keys:
+        while (key := os.read(fd, 1)) not in (b"", b"q"):
+            keys.write(repr(key)[2:-1] + "\n")
+            keys.flush()
+finally:
+    sys.stdout.write("\x1b[?1049l"); sys.stdout.flush()
+    termios.tcsetattr(fd, termios.TCSADRAIN, saved)

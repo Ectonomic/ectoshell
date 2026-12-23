@@ -34,7 +34,7 @@ fn methods(messages: &[String]) -> Vec<String> {
 fn with_two_pages_and_one_allowed_the_client_is_told_of_one() {
     let browser = StandIn::start(&[A, B]);
     let relay = Relay::start(browser.port).unwrap();
-    relay.show_only(Some(A.id));
+    relay.show_only(&[A.id]);
     let mut client = Client::connect(&relay);
     find_pages(&mut client);
     let heard = client.settle();
@@ -55,7 +55,7 @@ fn with_two_pages_and_one_allowed_the_client_is_told_of_one() {
 fn a_hidden_page_the_browser_attaches_is_let_run_and_detached_by_the_relay() {
     let browser = StandIn::start(&[A, B]);
     let relay = Relay::start(browser.port).unwrap();
-    relay.show_only(Some(A.id));
+    relay.show_only(&[A.id]);
     let mut client = Client::connect(&relay);
     find_pages(&mut client);
     // The relay lets the hidden page run, and only then lets it go.
@@ -95,8 +95,8 @@ fn with_nothing_allowed_the_client_sees_no_page() {
     let listing = json_of(&heard).into_iter().find(|m| m["id"] == 3).unwrap();
     assert_eq!(listing["result"]["targetInfos"].as_array().unwrap().len(), 1, "only the browser's own target is left: {listing}");
     // Taking the permission back is the same as never giving it.
-    relay.show_only(Some(A.id));
-    relay.show_only(None);
+    relay.show_only(&[A.id]);
+    relay.show_only(&[]);
     browser.emit(&json!({"method": "Target.targetInfoChanged", "params": {"targetInfo": info(A.id, "page")}}).to_string());
     assert!(!mentions(&client.settle(), A.id));
     relay.stop();
@@ -106,7 +106,7 @@ fn with_nothing_allowed_the_client_sees_no_page() {
 fn changing_the_allowed_page_takes_effect_for_the_next_events() {
     let browser = StandIn::start(&[A, B]);
     let relay = Relay::start(browser.port).unwrap();
-    relay.show_only(Some(A.id));
+    relay.show_only(&[A.id]);
     let mut client = Client::connect(&relay);
     let changed = |page: &Page| json!({"method": "Target.targetInfoChanged", "params": {"targetInfo": info(page.id, "page")}}).to_string();
 
@@ -115,7 +115,7 @@ fn changing_the_allowed_page_takes_effect_for_the_next_events() {
     let heard = client.settle();
     assert_eq!((mentions(&heard, A.id), mentions(&heard, B.id)), (true, false), "first only A: {heard:?}");
 
-    relay.show_only(Some(B.id));
+    relay.show_only(&[B.id]);
     let before = heard.len();
     browser.emit(&changed(&A));
     browser.emit(&changed(&B));
@@ -123,7 +123,7 @@ fn changing_the_allowed_page_takes_effect_for_the_next_events() {
     let new = &heard[before..];
     assert_eq!((mentions(new, A.id), mentions(new, B.id)), (false, true), "then only B: {new:?}");
 
-    relay.show_only(None);
+    relay.show_only(&[]);
     let before = heard.len();
     browser.emit(&changed(&A));
     browser.emit(&changed(&B));
@@ -136,7 +136,7 @@ fn changing_the_allowed_page_takes_effect_for_the_next_events() {
 fn messages_for_the_allowed_page_pass_byte_for_byte() {
     let browser = StandIn::start(&[A, B]);
     let relay = Relay::start(browser.port).unwrap();
-    relay.show_only(Some(A.id));
+    relay.show_only(&[A.id]);
     let mut client = Client::connect(&relay);
     // Odd spacing and key order, a message of the Target domain that is passed on, and a long one that is not read.
     let events = [
@@ -178,13 +178,13 @@ fn the_http_list_holds_only_the_allowed_page() {
     for path in ["/json/list", "/json", "/json/list/"] {
         assert_eq!(ids(path), none, "{path} with nothing allowed");
     }
-    relay.show_only(Some(A.id));
+    relay.show_only(&[A.id]);
     for path in ["/json/list", "/json", "/json/list/", "/json/list?x=1"] {
         assert_eq!(ids(path), vec![A.id.to_string()], "{path} with A allowed");
     }
     let (_, body) = ws::http_get(relay.port(), "/json/list").unwrap();
     assert!(String::from_utf8_lossy(&body).contains(&format!("127.0.0.1:{}/devtools/page/{}", relay.port(), A.id)), "the page's address names the relay");
-    relay.show_only(Some(B.id));
+    relay.show_only(&[B.id]);
     assert_eq!(ids("/json/list"), vec![B.id.to_string()]);
     // The version page is not a list of pages.
     let (_, body) = ws::http_get(relay.port(), "/json/version").unwrap();
@@ -203,7 +203,7 @@ fn the_http_list_holds_only_the_allowed_page() {
 fn a_client_that_guesses_a_hidden_page_gets_nothing_of_it() {
     let browser = StandIn::start(&[A, B]);
     let relay = Relay::start(browser.port).unwrap();
-    relay.show_only(Some(A.id));
+    relay.show_only(&[A.id]);
     let mut client = Client::connect(&relay);
     find_pages(&mut client);
     client.settle();
@@ -226,7 +226,7 @@ fn a_client_that_guesses_a_hidden_page_gets_nothing_of_it() {
 fn the_frames_and_workers_of_a_hidden_page_are_hidden_with_it() {
     let browser = StandIn::start(&[A, B]);
     let relay = Relay::start(browser.port).unwrap();
-    relay.show_only(Some(A.id));
+    relay.show_only(&[A.id]);
     let mut client = Client::connect(&relay);
     let created = |id: &str, kind: &str, parent: &str| {
         let mut target = info(id, kind);

@@ -41,6 +41,7 @@ pub mod qobject {
         #[qproperty(i32, pid)]
         #[qproperty(QString, program)]
         #[qproperty(bool, at_prompt)]
+        #[qproperty(bool, lent)]
         #[qproperty(QString, folder)]
         #[qproperty(QString, path)]
         #[qproperty(QString, branch)]
@@ -235,6 +236,8 @@ pub struct SessionRust {
     program: QString,
     /// The session's shell is waiting at its prompt.
     at_prompt: bool,
+    /// The program in front has handed the terminal to another one, such as an editor it opened.
+    lent: bool,
     folder: QString,
     /// The folder as the system names it, where `folder` is how a person reads it. A new session starts there.
     path: QString,
@@ -252,6 +255,7 @@ impl Default for SessionRust {
             pid: 0,
             program: QString::default(),
             at_prompt: false,
+            lent: false,
             folder: QString::default(),
             path: QString::default(),
             branch: QString::default(),
@@ -286,12 +290,13 @@ impl cxx_qt::Initialize for qobject::Session {
                         let folder_changed = last_front.as_ref().map(|f| &f.path) != Some(&front.path);
                         if last_front.as_ref() != Some(&front) {
                             last_front = Some(front.clone());
-                            let (program, at_prompt) = (front.program.clone(), front.at_prompt);
+                            let (program, at_prompt, lent) = (front.program.clone(), front.at_prompt, front.lent);
                             let folder = front.path.as_deref().map(ecto_session::display_folder).unwrap_or_default();
                             let path = front.path.as_deref().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
                             let queued = qt_thread.queue(move |mut session| {
                                 session.as_mut().set_program(QString::from(&program));
                                 session.as_mut().set_at_prompt(at_prompt);
+                                session.as_mut().set_lent(lent);
                                 session.as_mut().set_folder(QString::from(&folder));
                                 session.as_mut().set_path(QString::from(&path));
                             });

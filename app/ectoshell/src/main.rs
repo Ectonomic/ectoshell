@@ -32,6 +32,8 @@ pub fn devtools_port() -> Option<u16> {
 }
 
 fn main() {
+    // What Ectoshells that were killed left behind goes first.
+    claude::sweep_runtime_dirs();
     devtools_port();
     term_bridge::ffi::pre_app_init();
     let mut app = QGuiApplication::new();
@@ -52,5 +54,6 @@ fn main() {
     // by Qt and not cut off by the process ending.
     drop(engine);
     drop(app);
+    claude::remove_runtime_dir();
     std::process::exit(code);
 }

@@ -44,7 +44,8 @@ fn a_turn_is_followed_from_prompt_to_done() {
 
     post(&hub, "a", json!({"hook_event_name": "SessionStart", "session_id": "s1", "model": "claude-test", "cwd": "/work"}));
     let state = hub.state("a");
-    assert_eq!((state.status, state.model.as_str(), state.folder.as_str()), (Status::Idle, "claude-test", "/work"));
+    // (The hook gives the model's id. The name a person is shown comes with the status line.)
+    assert_eq!((state.status, state.model.as_str(), state.folder.as_str()), (Status::Idle, "", "/work"));
 
     post(&hub, "a", json!({"hook_event_name": "UserPromptSubmit", "session_id": "s1", "prompt": "fix the build", "permission_mode": "acceptEdits"}));
     let state = hub.state("a");

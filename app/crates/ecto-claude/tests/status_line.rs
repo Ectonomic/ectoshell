@@ -62,6 +62,25 @@ fn the_model_and_the_context_reach_the_hub_and_a_new_session_shows_as_idle() {
 }
 
 #[test]
+fn the_effort_comes_with_the_model_and_goes_with_it() {
+    let hub = Hub::start().unwrap();
+    let env = launcher::prepare(&hub, "s1", &fresh_dir("effort"), Some(Path::new(HELPER))).unwrap();
+    let home = fresh_dir("home-effort");
+    let said = |input: Value| {
+        run_status_line(&env, &home, &input);
+        let state = hub.state("s1");
+        (state.model, state.effort)
+    };
+    let names = |model: &str, effort: &str| (model.to_string(), effort.to_string());
+    assert_eq!(said(json!({"session_id": "abc", "model": {"display_name": "Cedar 9"}, "effort": {"level": "medium"}})), names("Cedar 9", "medium"));
+    assert_eq!(said(json!({"session_id": "abc", "model": {"display_name": "Cedar 9"}, "effort": {"level": "high"}})), names("Cedar 9", "high"));
+    // A model with no levels of effort: Claude Code leaves the field out.
+    assert_eq!(said(json!({"session_id": "abc", "model": {"display_name": "Moss 2"}})), names("Moss 2", ""));
+    // A status line that names no model says nothing of either.
+    assert_eq!(said(json!({"session_id": "abc"})), names("Moss 2", ""));
+}
+
+#[test]
 fn the_accounts_five_hour_limit_reaches_the_hub_from_any_session_and_the_newest_word_stands() {
     let hub = Hub::start().unwrap();
     let home = fresh_dir("home-limits");

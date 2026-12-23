@@ -51,7 +51,9 @@ pub mod qobject {
         #[qproperty(QString, pictures)]
         #[qproperty(QString, folder)]
         #[qproperty(QString, mode)]
+        /// The model's name as Claude Code shows it, and its effort ("high"); empty while Claude Code has given none.
         #[qproperty(QString, model)]
+        #[qproperty(QString, effort)]
         type ClaudeSession = super::ClaudeSessionRust;
 
         /// The person's answer to the request now showing. `remember` adds the rule Claude Code offered;
@@ -127,11 +129,23 @@ pub mod qobject {
         #[qinvokable]
         fn agent_story(self: &ClaudeSession, transcript: &QString) -> QString;
 
-        /// The one page of the browser that Claude's browser tools may see: the Browser panel's page, by its
-        /// `devToolsId`. An empty id (the start) shows them no page. The browser holds the Chart panel's pages
-        /// too, and each session has a relay of its own, so a session's tools never reach another page.
+        /// The pages of the browser that Claude's browser tools may see: this session's Browser tabs, by their
+        /// `devToolsId`, as a JSON list. An empty list (the start) shows them no page. The browser holds the Chart
+        /// panel's pages, the inspectors and the other sessions' tabs too, and each session has a relay of its own, so a
+        /// session's tools never reach another page.
         #[qinvokable]
-        fn show_page(self: &ClaudeSession, dev_tools_id: &QString);
+        fn show_pages(self: &ClaudeSession, dev_tools_ids: &QString);
+
+        /// Claude's browser tools ask for something only the window can do with the Browser's tabs: JSON, {ask: "open",
+        /// ticket, url}, {ask: "close", page, next} or {ask: "front", page} (see `ecto_cdp::Ask`; a page is named by its
+        /// `devToolsId`). The window answers "open" with `tab_opened`.
+        #[qsignal]
+        fn tab_asked(self: Pin<&mut ClaudeSession>, ask: QString);
+
+        /// The window made the tab that was asked for with this `ticket`, and has named its page in `show_pages`. An empty
+        /// `dev_tools_id` says there is no tab, and `why` in words for Claude.
+        #[qinvokable]
+        fn tab_opened(self: &ClaudeSession, ticket: i32, dev_tools_id: &QString, why: &QString);
 
         /// The person's answers to Claude's questions: JSON, a list of [question, answer] pairs.
         #[qinvokable]
@@ -200,6 +214,91 @@ pub(crate) fn runtime_dir() -> std::path::PathBuf {
     base.join(format!("ectoshell-{}", std::process::id()))
 }
 
+/// The folder an Ectoshell that ends normally leaves: none. Only this app's own folder is removed.
+pub(crate) fn remove_runtime_dir() {
+    let _ = std::fs::remove_dir_all(runtime_dir());
+}
+
+/// Remove the folders that Ectoshells which are gone left in the runtime folder (one that was killed never removes
+/// its own). A folder is named `ectoshell-<pid>`; it is removed only when that process is not running, or is running
+/// but is not an Ectoshell (a number used again by another program). A running Ectoshell's folder is never touched,
+/// nor one whose process cannot be read. Returns how many were removed.
+pub(crate) fn sweep_runtime_dirs() -> usize {
+    let base = runtime_dir();
+    let Some(base) = base.parent() else { return 0 };
+    sweep_runtime_dirs_in(base, std::process::id(), ectoshell_running)
+}
+
+/// The sweep, with where to look, this app's own process and how to tell a running Ectoshell given (checks give their own).
+fn sweep_runtime_dirs_in(base: &std::path::Path, own: u32, running: impl Fn(u32) -> Option<bool>) -> usize {
+    let Ok(entries) = std::fs::read_dir(base) else { return 0 };
+    let mut removed = 0;
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let Some(pid) = name.to_str().and_then(|n| n.strip_prefix("ectoshell-")).filter(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())).and_then(|n| n.parse::<u32>().ok()) else { continue };
+        // (A link or a file of that name is not a folder this app made.)
+        if pid == own || !entry.file_type().is_ok_and(|t| t.is_dir()) {
+            continue;
+        }
+        if running(pid) == Some(false) && std::fs::remove_dir_all(entry.path()).is_ok() {
+            removed += 1;
+        }
+    }
+    removed
+}
+
+/// Whether a process is a running Ectoshell: Some(false) when no such process runs or it is another program, None when
+/// it runs but cannot be read (it is then left alone). Told by the program the process runs (`/proc/<pid>/exe`, which
+/// for a program replaced since it started ends in " (deleted)") or by the first word of its command line, either
+/// being named as this program is; never by the short name a process can give itself.
+fn ectoshell_running(pid: u32) -> Option<bool> {
+    let process = std::path::PathBuf::from(format!("/proc/{pid}"));
+    if !process.exists() {
+        return Some(false);
+    }
+    let own = std::env::current_exe().ok().and_then(|p| p.file_name().map(|n| n.to_os_string()));
+    let named = |path: &str| {
+        let file = std::path::Path::new(path.strip_suffix(" (deleted)").unwrap_or(path)).file_name().map(|n| n.to_os_string());
+        file.is_some() && (file.as_deref() == Some(std::ffi::OsStr::new("ectoshell")) || file == own)
+    };
+    let exe = std::fs::read_link(process.join("exe")).ok();
+    if exe.as_ref().is_some_and(|e| named(&e.to_string_lossy())) {
+        return Some(true);
+    }
+    let command = std::fs::read(process.join("cmdline")).unwrap_or_default();
+    let first = command.split(|&b| b == 0).next().unwrap_or_default();
+    if !first.is_empty() && named(&String::from_utf8_lossy(first)) {
+        return Some(true);
+    }
+    // A process whose program and command line cannot be read (one that has ended and not yet been reaped) is left alone.
+    if exe.is_none() && command.is_empty() {
+        return None;
+    }
+    Some(false)
+}
+
+#[cfg(test)]
+mod runtime_tests {
+    use super::sweep_runtime_dirs_in;
+
+    #[test]
+    fn only_folders_of_ectoshells_that_are_gone_are_removed() {
+        let base = std::env::temp_dir().join(format!("ectoshell-sweep-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        for name in ["ectoshell-10", "ectoshell-11", "ectoshell-12", "ectoshell-13", "ectoshell-check.x", "ectoshell-", "other-14"] {
+            std::fs::create_dir_all(base.join(name).join("shell")).unwrap();
+        }
+        std::fs::write(base.join("ectoshell-15"), "a file").unwrap();
+        // 10 is this app, 11 a running Ectoshell, 12 gone, 13 cannot be read, 15 gone but a file.
+        let removed = sweep_runtime_dirs_in(&base, 10, |pid| match pid { 11 => Some(true), 13 => None, _ => Some(false) });
+        let mut left: Vec<String> = std::fs::read_dir(&base).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+        left.sort();
+        let _ = std::fs::remove_dir_all(&base);
+        assert_eq!(removed, 1);
+        assert_eq!(left, ["ectoshell-", "ectoshell-10", "ectoshell-11", "ectoshell-13", "ectoshell-15", "ectoshell-check.x", "other-14"]);
+    }
+}
+
 pub struct ClaudeSessionRust {
     environment: QString,
     status: QString,
@@ -240,9 +339,10 @@ pub struct ClaudeSessionRust {
     folder: QString,
     mode: QString,
     model: QString,
+    effort: QString,
     slot: String,
     /// The pass-through between this session's Playwright and the Browser panel's Chromium, when it could be
-    /// started. It shows the session's Browser page and no other, and stops with the session.
+    /// started. It shows the session's Browser tabs and no other page, and stops with the session.
     relay: Option<ecto_cdp::Relay>,
 }
 
@@ -293,6 +393,7 @@ impl Default for ClaudeSessionRust {
             pictures: QString::from("[]"),
             folder: QString::default(),
             mode: QString::default(),
+            effort: QString::default(),
             model: QString::default(),
             slot: new_slot(),
             relay: None,
@@ -386,6 +487,7 @@ fn apply(mut session: Pin<&mut qobject::ClaudeSession>, state: SessionState) {
     }
     session.as_mut().set_mode(QString::from(&state.permission_mode));
     session.as_mut().set_model(QString::from(&state.model));
+    session.as_mut().set_effort(QString::from(&state.effort));
     session.as_mut().set_context(state.context_percent.map(i32::from).unwrap_or(-1));
     // Last, so that whoever watches the id finds the rest of the request already in place.
     session.as_mut().set_request_id(request.id as i32);
@@ -414,8 +516,19 @@ impl cxx_qt::Initialize for qobject::ClaudeSession {
             // Claude's pointer on the page: each mouse command its browser tools send is told to the window.
             let qt_thread = self.qt_thread();
             relay.watch_pointer(move |pointer| {
-                let text = serde_json::json!({ "x": pointer.x, "y": pointer.y, "pressed": pointer.pressed, "count": pointer.count }).to_string();
+                let text = serde_json::json!({ "page": pointer.page, "x": pointer.x, "y": pointer.y, "pressed": pointer.pressed, "count": pointer.count }).to_string();
                 let _ = qt_thread.queue(move |session| session.set_page_pointer(QString::from(&text)));
+            });
+            // A tab to open, to close or to bring forward: the window has the tabs.
+            let qt_thread = self.qt_thread();
+            relay.watch_asks(move |ask| {
+                let text = match ask {
+                    ecto_cdp::Ask::Open { ticket, url } => serde_json::json!({ "ask": "open", "ticket": ticket, "url": url }),
+                    ecto_cdp::Ask::Close { page, next } => serde_json::json!({ "ask": "close", "page": page, "next": next }),
+                    ecto_cdp::Ask::Front { page } => serde_json::json!({ "ask": "front", "page": page }),
+                }
+                .to_string();
+                let _ = qt_thread.queue(move |session| session.tab_asked(QString::from(&text)));
             });
         }
         let endpoint = relay.as_ref().map(|relay| relay.endpoint());
@@ -512,10 +625,17 @@ impl qobject::ClaudeSession {
         QString::from(&serde_json::Value::Array(list).to_string())
     }
 
-    pub fn show_page(&self, dev_tools_id: &QString) {
-        let id = dev_tools_id.to_string();
+    pub fn show_pages(&self, dev_tools_ids: &QString) {
+        let pages: Vec<String> = serde_json::from_str(&dev_tools_ids.to_string()).unwrap_or_default();
         if let Some(relay) = &self.rust().relay {
-            relay.show_only(Some(id.as_str()).filter(|id| !id.is_empty()));
+            relay.show_only(&pages.iter().map(String::as_str).collect::<Vec<_>>());
+        }
+    }
+
+    pub fn tab_opened(&self, ticket: i32, dev_tools_id: &QString, why: &QString) {
+        let (page, why) = (dev_tools_id.to_string(), why.to_string());
+        if let Some(relay) = &self.rust().relay {
+            relay.opened(ticket as u64, if page.is_empty() { Err(&why) } else { Ok(&page) });
         }
     }
 

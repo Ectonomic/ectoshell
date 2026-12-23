@@ -104,6 +104,8 @@ Item {
             out.push(["Folder", session.folder + (session.branch !== "" ? ", on " + session.branch : "")])
         if (session.push > 0)
             out.push(["Commits", session.push + " waiting for push"])
+        if (claude.model !== "" && claude.status !== "none")
+            out.push(["Model", Status.model(claude)])
         if (claude.context >= 0 && claude.status !== "none")
             out.push(["Context", claude.context + "% full"])
         if (remote !== "")

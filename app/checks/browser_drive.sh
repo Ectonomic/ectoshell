@@ -3,7 +3,7 @@
 # stand-in (checks/browser_drive/drive.py) starts the server exactly as the terminal's MCP file says to, reads
 # the page, presses a button on it by the reference Playwright gave, and takes a screenshot; the page's own
 # count must go up. The app also shows a chart, whose page shares the browser; the server's list of tabs must hold
-# the Browser panel's page and no other. Shows no window and uses no Claude Code. Needs the release build, python3 and the
+# the one tab open in the Browser and no other page (several tabs: browser_tabs.sh). Shows no window and uses no Claude Code. Needs the release build, python3 and the
 # Playwright MCP server (`playwright-mcp` on PATH); without it the check says so and fails.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -51,7 +51,7 @@ at = claude.get("at") or {}
 check(claude.get("on") == "Count me" and 0 < at.get("x", 0) < 400 and 0 < at.get("y", 0) < 300, f"Claude's pointer is where its tools pressed, on the button, and names it, got {claude}")
 check("<b>Claude</b>" in claude.get("foot", "") and "Count me" in claude.get("foot", "") and "\u00d7" in claude.get("size", ""), f"the panel's foot says what Claude pressed, and the page's size, got {claude.get('foot')!r} {claude.get('size')!r}")
 tab_rows = [l for l in lines if l.startswith("TAB ")]
-check(said("TABS") == "TABS 1", "the tabs Playwright lists must be the Browser panel's page and no other, got: " + said("TABS") + " " + " | ".join(tab_rows))
+check(said("TABS") == "TABS 1", "with one Browser tab open Playwright must list that tab and no other page, got: " + said("TABS") + " " + " | ".join(tab_rows))
 check(len(tab_rows) == 1 and "Drive check" in tab_rows[0], "the one tab must be the Browser panel's page (Drive check), got: " + " | ".join(tab_rows))
 check(not any("/chart/" in l or "[chart:" in l for l in tab_rows), "the chart's page must not be among the tabs: " + " | ".join(tab_rows))
 check(said("CALL browser_snapshot") == "CALL browser_snapshot done", "reading the page must work: " + said("CALL browser_snapshot"))

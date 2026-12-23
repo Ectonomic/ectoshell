@@ -1,0 +1,23 @@
+[
+ { "wait": 3500 },
+ { "hostPointer": [0, 150, 80], "wait": 100 }, { "hostPointer": [1, 150, 80], "wait": 60 }, { "hostPointer": [2, 150, 80], "wait": 2000 },
+ { "onTab": "browser:1" },
+ { "pageButtons": "OUT/before.json" },
+ { "draft": "STANDIN OUT/heard.txt" }, { "send": true },
+ { "waitFor": "stand-in claude is up", "timeout": 8000 }, { "wait": 1500 },
+ { "pageButtons": "OUT/first-buttons.json" },
+ { "pageButton": "pointer", "wait": 300 },
+ { "hostPointer": [0, 80, 104], "wait": 60 }, { "hostPointer": [1, 80, 104], "wait": 60 }, { "hostPointer": [2, 80, 104], "wait": 800 },
+ { "pageFacts": "OUT/first.json" },
+ { "tell": ["note", "From the first tab."], "wait": 800 },
+ { "onTab": "browser" },
+ { "tool": ["panel_show", { "panel": "browser" }], "wait": 600 },
+ { "hostPointer": [0, 150, 260], "wait": 100 }, { "hostPointer": [1, 150, 260], "wait": 60 }, { "hostPointer": [2, 150, 260], "wait": 2000 },
+ { "onTab": "browser:2" },
+ { "pageButtons": "OUT/second-buttons.json" },
+ { "pageButton": "pointer", "wait": 300 },
+ { "hostPointer": [0, 80, 104], "wait": 60 }, { "hostPointer": [1, 80, 104], "wait": 60 }, { "hostPointer": [2, 80, 104], "wait": 800 },
+ { "pageFacts": "OUT/second.json" },
+ { "tell": ["note", "From the second tab."], "wait": 800 },
+ { "quit": true }
+]

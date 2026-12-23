@@ -1,0 +1,33 @@
+#!/usr/bin/python3 -I
+# Stands in for a Claude Code that is slow to keep up in slow_claude.sh (the kernel names a script after its file, so this
+# program is called "claude", as the real one is). It draws a prompt box, takes a few keys and then stands still for a
+# moment, as a program does on a busy computer, and writes each line it was given to the file "got". It takes keys in order
+# and loses none, so a line that comes out wrong was sent wrong.
+import os, sys, termios, time, tty
+taken = 0
+def draw(text):
+    wide = os.get_terminal_size().columns
+    # (Half a redraw is seen: the prompt is gone for a moment, and comes back with the line as far as it has been taken.)
+    sys.stdout.write("\x1b[H\x1b[2J"); sys.stdout.flush()
+    time.sleep(0.06)
+    sys.stdout.write("\r\n".join(["● Ready. %d lines taken" % taken, "", "─" * wide, "❯ " + text, "─" * wide, "  ? for shortcuts"]) + "\x1b[4;%dH" % (3 + len(text)))
+    sys.stdout.flush()
+fd = sys.stdin.fileno()
+saved = termios.tcgetattr(fd)
+tty.setraw(fd)
+text = ""
+try:
+    draw(text)
+    while True:
+        for byte in os.read(fd, 16).decode(errors="replace"):
+            if byte == "\r":
+                with open("got", "a") as got: got.write(text + "\n")
+                text = ""
+                taken += 1
+            elif byte == "\x7f": text = text[:-1]
+            elif byte >= " ": text += byte
+        draw(text)
+        time.sleep(0.3)
+finally:
+    sys.stdout.write("\x1b[2J\x1b[H"); sys.stdout.flush()
+    termios.tcsetattr(fd, termios.TCSADRAIN, saved)

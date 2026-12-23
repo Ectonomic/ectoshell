@@ -1,0 +1,18 @@
+#!/usr/bin/python3 -I
+# Stands in for an editor in file_drop.sh: a program that takes the whole screen (the alternate one), asks the terminal to mark
+# what is pasted (bracketed paste), as vim and less do, and writes every byte it is given into the file named on its command line,
+# until Ctrl+D.
+import os, sys, termios, tty
+fd = sys.stdin.fileno()
+saved = termios.tcgetattr(fd)
+tty.setraw(fd)
+try:
+    sys.stdout.write("\x1b[?1049h\x1b[?2004h\x1b[2J\x1b[Ha program on the whole screen\r\n")
+    sys.stdout.flush()
+    with open(sys.argv[1], "ab") as given:
+        while (byte := os.read(fd, 1)) not in (b"", b"\x04"):
+            given.write(byte)
+            given.flush()
+finally:
+    sys.stdout.write("\x1b[?2004l\x1b[?1049l"); sys.stdout.flush()
+    termios.tcsetattr(fd, termios.TCSADRAIN, saved)

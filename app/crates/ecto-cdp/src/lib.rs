@@ -8,30 +8,42 @@
 //! A client finds the browser by fetching `/json/version` over plain HTTP, which names the WebSocket to connect
 //! to. The relay serves that page too, with its own port written in place of the browser's.
 //!
-//! One browser holds all of the app's pages. A relay shows a client one of them, the one it is told of with
+//! One browser holds all of the app's pages. A relay shows a client some of them, the ones it is told of with
 //! [`Relay::show_only`], and hides the rest (see the `filter` module).
+//!
+//! A client may also ask for a new page, for a page to close and for a page to come to the front. Qt's Chromium refuses
+//! the first and does nothing for the others, because the pages belong to the window: the relay asks the window
+//! ([`Relay::watch_asks`]) and gives the client the answer. The order of it (the page made, the client told of the new target,
+//! then the answer with the target's id) is the one Playwright's own relay for its Chrome extension keeps.
+//!
+//! A page's file choosers stay the person's: a client gets the ones its own presses open, and no others (see
+//! `Filter::before_input`).
 
 pub mod ws;
 
 mod filter;
 
-use filter::{Down, Filter, Up};
+use filter::{Down, Filter, Request, Shown, Up};
 use serde_json::{json, Value};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{self, Write};
 use std::net::{Shutdown, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
 use ws::Message;
 
 /// The commands answered here, because Qt's Chromium refuses them and the client cannot go on without an answer.
 pub const ANSWERED_HERE: &[&str] = &["Browser.setDownloadBehavior"];
 
-/// Where a client's pointer is on the page it drives: the place of its latest mouse command, in the page's own
-/// pixels, whether that command pressed a button, and how many mouse commands there have been.
-#[derive(Clone, Copy, Debug, PartialEq)]
+/// Where a client's pointer is: the page it is on (by its DevTools id; none when the client sent the command to a session
+/// the relay knows no page of), the place of its latest mouse command, in the page's own pixels, whether that command
+/// pressed a button, and how many mouse commands there have been.
+#[derive(Clone, Debug, PartialEq)]
 pub struct Pointer {
+    pub page: Option<String>,
     pub x: f64,
     pub y: f64,
     pub pressed: bool,
@@ -40,6 +52,52 @@ pub struct Pointer {
 
 type PointerWatch = Box<dyn Fn(Pointer) + Send + Sync>;
 
+/// What a client asks of the window that owns the pages. Pages are named by their DevTools ids, and only pages the client
+/// may see are named.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Ask {
+    /// Make a new page at `url`. The window shows the page to the client ([`Relay::show_only`]) and then answers with
+    /// [`Relay::opened`] and the same `ticket`.
+    Open { ticket: u64, url: String },
+    /// Close a page. `next` is the page the client goes on with.
+    Close { page: String, next: Option<String> },
+    /// Bring a page to the front.
+    Front { page: String },
+}
+
+type AskWatch = Arc<dyn Fn(Ask) + Send + Sync>;
+
+/// One browser-level connection: its filter, and the ways to write to the browser and to the client for it. The filter
+/// stays locked while what it decided is written to the client, so that the client hears things in the order they were decided.
+#[derive(Clone)]
+struct Line {
+    filter: Arc<Mutex<Filter>>,
+    /// Told when the browser has answered something the relay asked on its own account.
+    heard: Arc<Condvar>,
+    to_browser: Arc<Mutex<TcpStream>>,
+    to_client: Arc<Mutex<TcpStream>>,
+}
+
+impl Line {
+    fn tell_browser(&self, text: String) -> io::Result<()> {
+        ws::write(&mut *self.to_browser.lock().unwrap(), &Message::Text(text), true)
+    }
+
+    fn tell_client(&self, text: String) -> io::Result<()> {
+        ws::write(&mut *self.to_client.lock().unwrap(), &Message::Text(text), false)
+    }
+}
+
+/// What the window said, for the clients to be told of. A thread of the relay's own does the telling: the window's thread
+/// must never wait for a client that is slow to read.
+enum News {
+    /// Pages that are no longer shown, and whether others now are.
+    Shown { gone: Vec<String>, more: bool },
+    /// The window's answer to [`Ask::Open`].
+    Opened { ticket: u64, page: Result<String, String> },
+    Over,
+}
+
 struct Inner {
     /// The client's pointer, and who is told when it moves (see `Relay::watch_pointer`).
     pointer: Mutex<Option<Pointer>>,
@@ -47,22 +105,86 @@ struct Inner {
     port: u16,
     upstream: u16,
     answered: Mutex<HashMap<String, u64>>,
-    /// The one page a client may see, by its DevTools id. Nothing until it is told.
-    shown: Mutex<Option<String>>,
+    /// The pages a client may see, by their DevTools ids. Nothing until it is told.
+    shown: Mutex<Arc<Shown>>,
+    /// Who is asked for a new page, to close one or to bring one to the front (see `Relay::watch_asks`).
+    ask_watch: Mutex<Option<AskWatch>>,
+    /// The new pages asked of the window and not answered yet: the connection and the client's request, by ticket.
+    asked: Mutex<HashMap<u64, (u64, Request)>>,
+    next_ticket: AtomicU64,
+    news: Sender<News>,
     stopped: AtomicBool,
     next_connection: AtomicU64,
     /// Both ends of each connection being served, so that stopping can cut them.
     connections: Mutex<HashMap<u64, Vec<TcpStream>>>,
-    /// Each browser-level connection's filter and the way to write to the browser for it, so that a page shown after
-    /// the client connected can be announced to it (`Relay::show_only`).
-    browsers: Mutex<HashMap<u64, (Arc<Mutex<Filter>>, Arc<Mutex<TcpStream>>)>>,
+    /// Each browser-level connection, so that a page shown or hidden after the client connected can be told to it.
+    browsers: Mutex<HashMap<u64, Line>>,
+    /// The connections that are a page's own socket, with that page.
+    page_sockets: Mutex<HashMap<u64, String>>,
+    teller: Mutex<Option<JoinHandle<()>>>,
     listener: Mutex<Option<JoinHandle<()>>>,
     clients: Mutex<Vec<JoinHandle<()>>>,
 }
 
 impl Inner {
-    fn shown(&self) -> Option<String> {
-        self.shown.lock().unwrap().clone()
+    fn shown(&self) -> Arc<Shown> {
+        Arc::clone(&self.shown.lock().unwrap())
+    }
+
+    fn ask_watch(&self) -> Option<AskWatch> {
+        self.ask_watch.lock().unwrap().clone()
+    }
+
+    /// Tell the clients what the window said, one thing after another, until the relay stops.
+    fn tell(&self, news: &Receiver<News>) {
+        while let Ok(news) = news.recv() {
+            match news {
+                News::Over => break,
+                News::Shown { gone, more } => self.tell_shown(&gone, more),
+                News::Opened { ticket, page } => {
+                    let Some((connection, request)) = self.asked.lock().unwrap().remove(&ticket) else { continue };
+                    let Some(line) = self.browsers.lock().unwrap().get(&connection).cloned() else { continue };
+                    let mut filter = line.filter.lock().unwrap();
+                    let answer = match page {
+                        Ok(page) if self.shown().contains(&page) => filter.opened(&page, request),
+                        Ok(_) => Some(request.failed("The new tab was closed")),
+                        Err(why) => Some(request.failed(&why)),
+                    };
+                    if let Some(answer) = answer {
+                        let _ = line.tell_client(answer);
+                    }
+                }
+            }
+        }
+    }
+
+    fn tell_shown(&self, gone: &[String], more: bool) {
+        let lines: Vec<Line> = self.browsers.lock().unwrap().values().cloned().collect();
+        for line in lines {
+            let mut filter = line.filter.lock().unwrap();
+            for page in gone {
+                let (to_client, to_browser) = filter.hide(page);
+                for event in to_client {
+                    let _ = line.tell_client(event);
+                }
+                for command in to_browser {
+                    let _ = line.tell_browser(command);
+                }
+            }
+            if more {
+                for command in filter.announce_again() {
+                    let _ = line.tell_browser(command);
+                }
+            }
+        }
+        // A page's own socket ends with the permission to see the page.
+        for (connection, page) in self.page_sockets.lock().unwrap().iter() {
+            if gone.contains(page) {
+                for stream in self.connections.lock().unwrap().get(connection).into_iter().flatten() {
+                    let _ = stream.shutdown(Shutdown::Both);
+                }
+            }
+        }
     }
 
     /// Keep a way to cut this connection's socket when the relay stops. When the relay has already stopped, cut it
@@ -87,20 +209,30 @@ impl Relay {
     /// `upstream`, also on this machine. A client sees no page until [`Relay::show_only`] names one.
     pub fn start(upstream: u16) -> io::Result<Relay> {
         let listener = TcpListener::bind(("127.0.0.1", 0))?;
+        let (news, heard) = channel();
         let inner = Arc::new(Inner {
             pointer: Mutex::new(None),
             pointer_watch: Mutex::new(None),
             port: listener.local_addr()?.port(),
             upstream,
             answered: Mutex::new(HashMap::new()),
-            shown: Mutex::new(None),
+            shown: Mutex::new(Arc::new(HashSet::new())),
+            ask_watch: Mutex::new(None),
+            asked: Mutex::new(HashMap::new()),
+            next_ticket: AtomicU64::new(1),
+            news,
             stopped: AtomicBool::new(false),
             next_connection: AtomicU64::new(0),
             connections: Mutex::new(HashMap::new()),
             browsers: Mutex::new(HashMap::new()),
+            page_sockets: Mutex::new(HashMap::new()),
+            teller: Mutex::new(None),
             listener: Mutex::new(None),
             clients: Mutex::new(Vec::new()),
         });
+        let for_teller = Arc::clone(&inner);
+        let teller = std::thread::Builder::new().name("cdp-teller".into()).spawn(move || for_teller.tell(&heard))?;
+        *inner.teller.lock().unwrap() = Some(teller);
         let for_thread = Arc::clone(&inner);
         let handle = std::thread::Builder::new().name("cdp-relay".into()).spawn(move || {
             for stream in listener.incoming() {
@@ -116,6 +248,7 @@ impl Relay {
                 let spawned = std::thread::Builder::new().name("cdp-client".into()).spawn(move || {
                     let _ = serve(stream, &inner, connection);
                     inner.connections.lock().unwrap().remove(&connection);
+                    inner.page_sockets.lock().unwrap().remove(&connection);
                 });
                 if let Ok(handle) = spawned {
                     let mut clients = for_thread.clients.lock().unwrap();
@@ -142,33 +275,40 @@ impl Relay {
         self.inner.answered.lock().unwrap().clone()
     }
 
-    /// The one page a client may see, by the id Qt gives it (`WebEngineView.devToolsId`), or none at all. The
-    /// browser holds other pages (a chart, another session's page); a client is told of none of them, and the
+    /// The pages a client may see, by the ids Qt gives them (`WebEngineView.devToolsId`), or none at all. The
+    /// browser holds other pages (a chart, another session's tabs); a client is told of none of them, and the
     /// plain pages `/json/list` and `/json` list none of them. It takes effect for the next message.
     ///
-    /// A client that connected before the page was shown was not told of it then (a page appears before it is named
-    /// here), so each browser-level connection is asked to be told of pages again; without it Playwright, used before
-    /// the Browser panel had a page, keeps asking the browser for a new page, which Qt WebEngine refuses.
-    pub fn show_only(&self, target_id: Option<&str>) {
-        let changed = {
-            let mut shown = self.inner.shown.lock().unwrap();
-            let changed = shown.as_deref() != target_id;
-            *shown = target_id.map(str::to_string);
-            changed
-        };
-        if !changed || target_id.is_none() {
-            return;
+    /// A client that is connected is told of the change: a page shown now is announced to it, and one no longer shown has
+    /// closed, as far as the client hears. (A page appears in the browser before it is named here, so each
+    /// browser-level connection is asked to be told of pages again; without it Playwright never hears of a page opened after it
+    /// connected.)
+    pub fn show_only(&self, pages: &[&str]) {
+        let now: Shown = pages.iter().map(|page| page.to_string()).collect();
+        let before = std::mem::replace(&mut *self.inner.shown.lock().unwrap(), Arc::new(now.clone()));
+        let gone: Vec<String> = before.difference(&now).cloned().collect();
+        let more = now.difference(&before).next().is_some();
+        if more || !gone.is_empty() {
+            let _ = self.inner.news.send(News::Shown { gone, more });
         }
-        for (filter, upstream) in self.inner.browsers.lock().unwrap().values() {
-            if let Some(command) = filter.lock().unwrap().announce_again() {
-                let _ = ws::write(&mut *upstream.lock().unwrap(), &Message::Text(command), true);
-            }
-        }
+    }
+
+    /// Be asked for what only the window can do with the pages (see [`Ask`]). Without anyone to ask, those commands go on to the
+    /// browser like any other.
+    pub fn watch_asks(&self, asked: impl Fn(Ask) + Send + Sync + 'static) {
+        *self.inner.ask_watch.lock().unwrap() = Some(Arc::new(asked));
+    }
+
+    /// The window's answer to [`Ask::Open`]: the new page's id, once the page is shown to the client with [`Relay::show_only`],
+    /// or why there is none. The client gets its answer after it has been told of the page.
+    pub fn opened(&self, ticket: u64, page: Result<&str, &str>) {
+        let page = page.map(str::to_string).map_err(str::to_string);
+        let _ = self.inner.news.send(News::Opened { ticket, page });
     }
 
     /// Where the client's pointer last was, if it has sent a mouse command.
     pub fn pointer(&self) -> Option<Pointer> {
-        *self.inner.pointer.lock().unwrap()
+        self.inner.pointer.lock().unwrap().clone()
     }
 
     /// Be told of every mouse command a client sends (`Input.dispatchMouseEvent`: a move, a press, a release),
@@ -192,6 +332,11 @@ impl Relay {
                 let _ = stream.shutdown(Shutdown::Both);
             }
         }
+        // (Its sockets are cut, so it is not left writing to a client that does not read.)
+        let _ = inner.news.send(News::Over);
+        if let Some(teller) = inner.teller.lock().unwrap().take() {
+            let _ = teller.join();
+        }
         let clients = std::mem::take(&mut *inner.clients.lock().unwrap());
         for client in clients {
             let _ = client.join();
@@ -204,11 +349,11 @@ fn refuse(client: &mut TcpStream, status: &str, why: &str) -> io::Result<()> {
     client.flush()
 }
 
-/// A list of the browser's pages (`/json/list`, `/json`) with only the shown page in it.
-fn only_shown(body: &str, shown: Option<&str>) -> String {
+/// A list of the browser's pages (`/json/list`, `/json`) with only the shown pages in it.
+fn only_shown(body: &str, shown: &Shown) -> String {
     match serde_json::from_str::<Value>(body) {
         Ok(Value::Array(entries)) => {
-            let kept: Vec<Value> = entries.into_iter().filter(|entry| shown.is_some() && entry.get("id").and_then(Value::as_str) == shown).collect();
+            let kept: Vec<Value> = entries.into_iter().filter(|entry| entry.get("id").and_then(Value::as_str).is_some_and(|id| shown.contains(id))).collect();
             serde_json::to_string_pretty(&kept).unwrap_or_else(|_| "[]".into())
         }
         _ => "[]".into(),
@@ -223,10 +368,14 @@ fn serve(mut client: TcpStream, inner: &Arc<Inner>, connection: u64) -> io::Resu
     let wants_socket = head.get("upgrade").is_some_and(|u| u.eq_ignore_ascii_case("websocket"));
     if !wants_socket {
         // A page of the browser's own over plain HTTP, such as /json/version: with this relay's port in place of
-        // the browser's, and with no page but the shown one in a list of pages.
+        // the browser's, and with no page but the shown ones in a list of pages.
         if let Some(page) = path.strip_prefix("/json/activate/").or_else(|| path.strip_prefix("/json/close/")) {
-            if shown.as_deref() != Some(page) {
+            if !shown.contains(page) {
                 return refuse(&mut client, "404 Not Found", &format!("No such target id: {page}"));
+            }
+            if let Some(ask) = inner.ask_watch() {
+                let page = page.to_string();
+                ask(if path.starts_with("/json/close/") { Ask::Close { page, next: None } } else { Ask::Front { page } });
             }
         }
         let (first, body) = ws::http_get(inner.upstream, &target)?;
@@ -234,15 +383,17 @@ fn serve(mut client: TcpStream, inner: &Arc<Inner>, connection: u64) -> io::Resu
             .replace(&format!("127.0.0.1:{}", inner.upstream), &format!("127.0.0.1:{}", inner.port))
             .replace(&format!("localhost:{}", inner.upstream), &format!("127.0.0.1:{}", inner.port));
         if matches!(path.trim_end_matches('/'), "/json" | "/json/list") {
-            text = only_shown(&text, shown.as_deref());
+            text = only_shown(&text, &shown);
         }
         let status = first.split_once(' ').map(|(_, rest)| rest.to_string()).unwrap_or_else(|| "502 Bad Gateway".into());
         write!(client, "HTTP/1.1 {status}\r\nContent-Type: application/json; charset=UTF-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{text}", text.len())?;
         return client.flush();
     }
     // A page's own socket is for that page only. The browser's socket is the one that lists and attaches to pages.
-    if let Some(page) = path.strip_prefix("/devtools/page/") {
-        if shown.as_deref() != Some(page) {
+    let own_page = path.strip_prefix("/devtools/page/").map(str::to_string);
+    if let Some(page) = &own_page {
+        inner.page_sockets.lock().unwrap().insert(connection, page.clone());
+        if !inner.shown().contains(page) {
             return refuse(&mut client, "404 Not Found", &format!("No such target id: {page}"));
         }
     }
@@ -258,11 +409,12 @@ fn serve(mut client: TcpStream, inner: &Arc<Inner>, connection: u64) -> io::Resu
     let to_client = Arc::new(Mutex::new(client.try_clone()?));
     let to_upstream = Arc::new(Mutex::new(upstream.try_clone()?));
     let mut from_upstream = upstream.try_clone()?;
-    if let Some(filter) = &filter {
-        inner.browsers.lock().unwrap().insert(connection, (Arc::clone(filter), Arc::clone(&to_upstream)));
+    let line = filter.map(|filter| Line { filter, heard: Arc::default(), to_browser: Arc::clone(&to_upstream), to_client: Arc::clone(&to_client) });
+    if let Some(line) = &line {
+        inner.browsers.lock().unwrap().insert(connection, line.clone());
     }
-    let (client_for_down, upstream_for_down, inner_for_down, filter_for_down) =
-        (Arc::clone(&to_client), Arc::clone(&to_upstream), Arc::clone(inner), filter.clone());
+    let (client_for_down, upstream_for_down, inner_for_down, line_for_down) =
+        (Arc::clone(&to_client), Arc::clone(&to_upstream), Arc::clone(inner), line.clone());
     let down = std::thread::Builder::new().name("cdp-down".into()).spawn(move || {
         loop {
             match ws::read(&mut from_upstream) {
@@ -274,20 +426,11 @@ fn serve(mut client: TcpStream, inner: &Arc<Inner>, connection: u64) -> io::Resu
                 Ok(Message::Pong(_)) => {}
                 Ok(Message::Close) | Err(_) => break,
                 Ok(Message::Text(text)) => {
-                    let (verdict, say) = match &filter_for_down {
-                        Some(filter) => filter.lock().unwrap().from_browser(inner_for_down.shown().as_deref(), &text),
-                        None => (Down::Pass, Vec::new()),
+                    let sent = match &line_for_down {
+                        Some(line) => pass_down(line, &inner_for_down, text),
+                        None => ws::write(&mut *client_for_down.lock().unwrap(), &Message::Text(text), false),
                     };
-                    let mut failed = false;
-                    for command in say {
-                        failed |= ws::write(&mut *upstream_for_down.lock().unwrap(), &Message::Text(command), true).is_err();
-                    }
-                    let sent = match verdict {
-                        Down::Pass => ws::write(&mut *client_for_down.lock().unwrap(), &Message::Text(text), false),
-                        Down::Replace(changed) => ws::write(&mut *client_for_down.lock().unwrap(), &Message::Text(changed), false),
-                        Down::Drop => Ok(()),
-                    };
-                    if failed || sent.is_err() {
+                    if sent.is_err() {
                         break;
                     }
                 }
@@ -304,23 +447,51 @@ fn serve(mut client: TcpStream, inner: &Arc<Inner>, connection: u64) -> io::Resu
     loop {
         match ws::read(&mut client) {
             Ok(Message::Text(text)) => {
-                note_pointer(inner, &text);
                 if let Some(reply) = answer_here(inner, &text) {
                     ws::write(&mut *to_client.lock().unwrap(), &Message::Text(reply), false)?;
                     continue;
                 }
-                let verdict = match &filter {
-                    Some(filter) => filter.lock().unwrap().from_client(inner.shown().as_deref(), &text),
-                    None => Up::Pass,
-                };
-                match verdict {
-                    Up::Pass => {
-                        if ws::write(&mut *to_upstream.lock().unwrap(), &Message::Text(text), true).is_err() {
-                            break;
+                let verdict = match &line {
+                    Some(line) => {
+                        let mut filter = line.filter.lock().unwrap();
+                        let verdict = filter.from_client(&inner.shown(), &text);
+                        if verdict == Up::Pass {
+                            note_pointer(inner, &text, |session| filter.page_of_session(session?));
                         }
+                        verdict
                     }
-                    Up::Reply(reply) => ws::write(&mut *to_client.lock().unwrap(), &Message::Text(reply), false)?,
-                    Up::Drop => {}
+                    None => {
+                        note_pointer(inner, &text, |_| own_page.clone());
+                        Up::Pass
+                    }
+                };
+                let (reply, pass) = match (verdict, inner.ask_watch()) {
+                    (Up::Pass, _) | (Up::Open { .. } | Up::Close { .. } | Up::Front { .. }, None) => (None, true),
+                    (Up::Drop, _) => (None, false),
+                    (Up::Reply(reply), _) => (Some(reply), false),
+                    (Up::Open { url, request }, Some(ask)) => {
+                        let ticket = inner.next_ticket.fetch_add(1, Ordering::SeqCst);
+                        inner.asked.lock().unwrap().insert(ticket, (connection, request));
+                        ask(Ask::Open { ticket, url });
+                        (None, false)
+                    }
+                    (Up::Close { page, next, reply }, Some(ask)) => {
+                        ask(Ask::Close { page, next });
+                        (reply, false)
+                    }
+                    (Up::Front { page }, Some(ask)) => {
+                        ask(Ask::Front { page });
+                        (None, true)
+                    }
+                };
+                if let Some(reply) = reply {
+                    ws::write(&mut *to_client.lock().unwrap(), &Message::Text(reply), false)?;
+                }
+                if let Some(line) = line.as_ref().filter(|_| pass) {
+                    choosers_for(line, &text)?;
+                }
+                if pass && ws::write(&mut *to_upstream.lock().unwrap(), &Message::Text(text), true).is_err() {
+                    break;
                 }
             }
             Ok(Message::Ping(data)) => ws::write(&mut *to_client.lock().unwrap(), &Message::Pong(data), false)?,
@@ -334,13 +505,56 @@ fn serve(mut client: TcpStream, inner: &Arc<Inner>, connection: u64) -> io::Resu
         }
     }
     inner.browsers.lock().unwrap().remove(&connection);
+    inner.asked.lock().unwrap().retain(|_, (asker, _)| *asker != connection);
     let _ = upstream.shutdown(Shutdown::Both);
     let _ = down.join();
     Ok(())
 }
 
-/// A client's mouse command, noted as it goes by: where its pointer is now.
-fn note_pointer(inner: &Inner, text: &str) {
+/// A message from the browser to one browser-level connection: the client gets what the filter lets through, and the
+/// browser what the filter says to it.
+fn pass_down(line: &Line, inner: &Inner, text: String) -> io::Result<()> {
+    let mut filter = line.filter.lock().unwrap();
+    // (Read with the filter locked: a page hidden while this waited is hidden for this message too.)
+    let heard = filter.from_browser(&inner.shown(), &text);
+    for command in heard.to_browser {
+        line.tell_browser(command)?;
+    }
+    match heard.down {
+        Down::Pass => line.tell_client(text)?,
+        Down::Replace(changed) => line.tell_client(changed)?,
+        Down::Drop => line.heard.notify_all(),
+    }
+    heard.to_client.into_iter().try_for_each(|answer| line.tell_client(answer))
+}
+
+/// Before a client's press or key reaches a page, the page's file choosers are the client's; a moment after, they are the
+/// person's again (see `Filter::before_input`). One thread waits for that moment, and ends with it.
+fn choosers_for(line: &Line, text: &str) -> io::Result<()> {
+    let (commands, until) = line.filter.lock().unwrap().before_input(text, Instant::now());
+    commands.into_iter().try_for_each(|command| line.tell_browser(command))?;
+    if let Some(mut at) = until {
+        // The press waits for the browser to say that the switch is on: a page's own process takes the two from different
+        // sides, and a press sent right behind the switch came first in about half of the runs.
+        drop(line.heard.wait_timeout_while(line.filter.lock().unwrap(), Duration::from_secs(1), |filter| filter.chooser_unanswered()));
+        let line = line.clone();
+        std::thread::Builder::new().name("cdp-choosers".into()).spawn(move || loop {
+            std::thread::sleep(at.saturating_duration_since(Instant::now()));
+            let (commands, next) = line.filter.lock().unwrap().choosers_back(Instant::now());
+            // (The connection may be gone by now, and the browser's switch with it.)
+            let told = commands.into_iter().try_for_each(|command| line.tell_browser(command));
+            match next {
+                Some(next) if told.is_ok() => at = next,
+                _ => break,
+            }
+        })?;
+    }
+    Ok(())
+}
+
+/// A client's mouse command, noted as it goes by: where its pointer is now. `page_of` names the page the message's
+/// session is of.
+fn note_pointer(inner: &Inner, text: &str, page_of: impl Fn(Option<&str>) -> Option<String>) {
     if !text.contains("Input.dispatchMouseEvent") {
         return;
     }
@@ -351,10 +565,11 @@ fn note_pointer(inner: &Inner, text: &str) {
     let Some(params) = message.get("params") else { return };
     let (Some(x), Some(y)) = (params.get("x").and_then(Value::as_f64), params.get("y").and_then(Value::as_f64)) else { return };
     let pressed = params.get("type").and_then(Value::as_str) == Some("mousePressed");
+    let page = page_of(message.get("sessionId").and_then(Value::as_str));
     let pointer = {
         let mut held = inner.pointer.lock().unwrap();
-        let pointer = Pointer { x, y, pressed, count: held.map_or(0, |before| before.count) + 1 };
-        *held = Some(pointer);
+        let pointer = Pointer { page, x, y, pressed, count: held.as_ref().map_or(0, |before| before.count) + 1 };
+        *held = Some(pointer.clone());
         pointer
     };
     if let Some(told) = inner.pointer_watch.lock().unwrap().as_ref() {

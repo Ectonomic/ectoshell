@@ -55,6 +55,8 @@ fn main() {
             "cpp/popup_placement.h",
             "cpp/keyboard_focus.cpp",
             "cpp/keyboard_focus.h",
+            "cpp/window_attention.cpp",
+            "cpp/window_attention.h",
             "cpp/print_service.cpp",
             "cpp/print_service.h",
             "cpp/video_stills.cpp",

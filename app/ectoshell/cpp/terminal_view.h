@@ -142,7 +142,12 @@ public:
     QString tailLine() const { return m_tailLine; }
     bool tailLineKnown() const { return m_tailLineKnown; }
     QString tailRemote() const { return m_tailRemote; }
-    qreal tailListHeight() const { return m_tailListFrom >= 0 ? (m_tailUntil - m_tailListFrom + 1) * qreal(m_lineHeight) : 0; }
+    qreal tailListHeight() const
+    {
+        // (Claude Code's full-screen mode draws the list above the prompt: it ends where the prompt starts.)
+        const int end = m_tailListFrom < m_tailFrom ? m_tailFrom : m_tailUntil + 1;
+        return m_tailListFrom >= 0 ? (end - m_tailListFrom) * qreal(m_lineHeight) : 0;
+    }
     qreal tailListTop() const { return m_tailListTop; }
     QStringList tailList() const { return m_tailList; }
     QVariantList blocks() const;
@@ -157,6 +162,8 @@ public:
     void setTailListTop(qreal top);
     // Read the prompt from the screen as it stands. The view does this itself after output; a caller may ask too.
     Q_INVOKABLE void refreshTail();
+    // Whether the program in front has the whole screen (the alternate screen), with no scrollback of the terminal's to move.
+    Q_INVOKABLE bool fullScreenProgram() const;
     // Put what is on the clipboard into the program, as a paste.
     Q_INVOKABLE void pasteClipboard();
     // The pictures on the clipboard, as files. A copied picture (a screenshot, "Copy image" in a browser) is saved
@@ -169,6 +176,11 @@ public:
     // For checks, which never touch the person's clipboard: the same reading of a picture as if it had been
     // copied, as its pixels (`asFile` false) or as the file itself (true).
     Q_INVOKABLE QStringList picturesAsIfCopied(const QString &file, bool asFile);
+    // The files a drop carries, as paths, in the order given: the addresses of files on this computer, with their
+    // percent escapes read. Addresses of anything else are left out.
+    Q_INVOKABLE QStringList localFiles(const QVariantList &urls) const;
+    // Those of the files that Claude Code takes as pictures, in the order given.
+    Q_INVOKABLE QStringList pictureFiles(const QStringList &files) const;
     Q_INVOKABLE bool hasSelection();
 
     // For the test driver: the same paths real keys and pastes take.

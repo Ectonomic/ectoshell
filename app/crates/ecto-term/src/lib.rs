@@ -1856,10 +1856,12 @@ impl Term {
     }
 
     /// With the lock held: the prompt, read from the screen's text only when the screen has taken in something
-    /// new since the last look. Nothing while the view is scrolled back or a full-screen program has the screen.
+    /// new since the last look. Nothing while the view is scrolled back, or while a full-screen program other than Claude
+    /// Code has the screen (`kind` says which program is in front: a shell's prompt is never on that screen).
     fn tail_locked(&mut self, term: &TermHandle, at_bottom: bool) -> Option<tail::Tail> {
         let kind = self.tail_kind?;
-        if !at_bottom || self.on_alternate_screen(term) {
+        let full = self.on_alternate_screen(term);
+        if !at_bottom || (full && kind == tail::TailKind::Shell) {
             return None;
         }
         let now = (self.shared.bytes_in.load(Ordering::Relaxed), self.cols, self.rows);
@@ -1881,7 +1883,7 @@ impl Term {
                 let commands = self.shared.commands.lock().unwrap_or_else(|e| e.into_inner());
                 commands.prompt.as_ref().and_then(&row_of).map(|from| tail::Marked { from, typed: commands.typed.as_ref().and_then(|(held, column)| row_of(held).map(|row| (row, *column as usize))) })
             };
-            self.tail_found = tail::find_marked(kind, &rows, cursor, marked);
+            self.tail_found = if full { tail::find_full_screen(kind, &rows, cursor) } else { tail::find_marked(kind, &rows, cursor, marked) };
             // Claude Code's mark for Remote Control with no word beside it: its color says how things stand.
             let bare = self.tail_found.as_ref().and_then(|tail| tail.remote.as_ref()).filter(|remote| remote.word.is_empty()).map(|remote| remote.row);
             if let Some(row) = bare {

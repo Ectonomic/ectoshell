@@ -402,6 +402,12 @@ Window {
         }
     }
     readonly property alias desktopNotices: notices
+    // The desktop marks this window when a shell in it wants the person (see SessionView.qml's `wantPerson`).
+    WindowAttention { id: attention; window: win }
+    function wantPerson() {
+        if (!attended)
+            attention.ask()
+    }
     readonly property bool noticesOn: prefs.notices
     readonly property bool blocksOn: prefs.blocks
     readonly property bool ownPromptOn: prefs.ownPrompt
@@ -490,7 +496,7 @@ Window {
     Windows { id: windows }
     TestDriver {
         launch: launch; win: win; target: win; view: win.view; search: search; card: sessionCardLoader.item; machineCard: machineCard; rail: rail; settingsCard: settings; prefs: prefs
-        term: win.view ? win.view.terminal : null; panel: win.view ? win.view.browser : null; writing: win.view ? win.view.box : null
+        term: win.view ? win.view.terminal : null; panel: win.view ? win.view.tabItem(onTab) : null; writing: win.view ? win.view.box : null
         claude: win.view ? win.view.hooks : null; runs: win.view ? win.view.commands : null
         media: win.view ? win.view.mediaView : null; form: win.view ? win.view.formView : null; chartPanel: win.view ? win.view.chartView : null
     }

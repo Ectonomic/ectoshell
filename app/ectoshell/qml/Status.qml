@@ -17,6 +17,11 @@ QtObject {
         default: return { icon: "terminal", word: "Shell", color: Theme.fgSubtle, spin: false }
         }
     }
+    // The model a session's Claude Code is running and its effort, as the writing box's foot and the hover card name the two:
+    // "Opus 5.5 · high effort"; "" while Claude Code has given no name.
+    function model(claude) {
+        return claude.model === "" ? "" : claude.model + (claude.effort !== "" ? " \u00b7 " + claude.effort + " effort" : "")
+    }
     // A length of time as the rail writes it: 9s, 2m, 1h.
     function short(ms) {
         var seconds = Math.max(0, Math.floor(ms / 1000))

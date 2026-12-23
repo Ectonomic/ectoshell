@@ -136,6 +136,8 @@ Item {
     readonly property alias shell: session
     readonly property alias commands: runs
     readonly property alias box: writing
+    readonly property alias dropArea: drops
+    readonly property alias dropMark: dropRing
     readonly property alias typingHelps: helps
     readonly property alias scrollBar: scrollThumb
     readonly property alias helpMenu: helpList
@@ -284,17 +286,19 @@ Item {
                 panel.tell("menu", key)
         }, null, () => panel.tell("menuClosed", asked.serial !== undefined ? asked.serial : null), { "minWidth": asked.minWidth, "start": asked.start, "choosing": asked.choosing, "control": control })
     }
-    // Tabs of the Browser, beside the one Claude drives (the panel "browser"): a link or a script that asks for a new tab,
-    // and a page's source. Each is a panel of its own in the column, keyed "browser:<number>", with a page of its own that
-    // is let go with the tab. The model holds what the pages are made from and never changes under them, so a new tab
-    // does not load the others again; `extraTabs` lists them for the tab bar. They are the person's: Claude's browser
-    // tools see the Browser panel's page and no other, and pointing is for that page.
+    // Tabs of the Browser, beside its first one (the panel "browser", where `browser_open` opens a page): a link or a script
+    // that asks for a new tab, a page's source, and a tab Claude opens. Each is a panel of its own in the column, keyed
+    // "browser:<number>", with a page of its own that is let go with the tab. The model holds what the pages are made from
+    // and never changes under them, so a new tab does not load the others again; `extraTabs` lists them for the tab bar.
+    // Claude's browser tools see every one of them (see `handPages`).
     ListModel { id: extraModel }
     property var extraTabs: []
     property int extraSerial: 0
     // A tab's name: the page's title, or its host while it has none, shortened to what a tab holds.
     function tabName(title, address, source) {
         var text = String(title || "").trim()
+        if (String(address) === "about:blank")
+            text = "New tab"
         if (text === "") {
             var found = /^(?:view-source:)?[a-z][a-z0-9+.-]*:\/\/([^\/?#]*)/i.exec(String(address))
             text = found && found[1] !== "" ? found[1] : String(address)
@@ -303,7 +307,7 @@ Item {
         return source ? "Source: " + text : text
     }
     // Open a tab on `url` after the tab it was asked from (`from`, a panel's key). A tab asked for in the background does
-    // not take the column or the keyboard; any other comes forward.
+    // not take the column or the keyboard; any other comes forward. The new tab's key is the answer.
     function openTab(url, background, source, from, label) {
         extraSerial += 1
         var key = "browser:" + extraSerial
@@ -317,6 +321,7 @@ Item {
         extraTabs = extraTabs.concat([{ "key": key, "icon": "globe", "name": tabName(label || "", url, source === true), "source": source === true, "from": from }])
         if (!background)
             showPanel(key)
+        return key
     }
     // A page asked for a tab: `{url, background, source}`, from the panel `from`.
     function openTabFrom(from, asked) {
@@ -330,6 +335,87 @@ Item {
                 return item
         }
         return null
+    }
+    // Claude's browser tools see this session's Browser tabs, each by its page's DevTools id, and no other page of the
+    // browser (a chart, an inspector, another session's tab). A page has its id a moment after it is made; what is known
+    // is kept here by the tab's key, because a page that goes to a new address has none for a moment, and is forgotten as
+    // the tab goes. The relay tells Claude's tools of a tab that comes or goes while they are connected.
+    property var pageIds: ({})
+    readonly property var browserTabs: panelList.map(p => p.key).filter(k => k === "browser" || k.indexOf("browser:") === 0)
+    function tabItem(key) { return key === "browser" ? browserLoader.item : extraItem(key) }
+    function tabOfPage(id) { return Object.keys(pageIds).find(key => pageIds[key] === id) || "" }
+    // Hand over the ids there are now. True when every open tab has one, and a tab Claude asked for has been answered.
+    function handPages() {
+        var before = JSON.stringify(Object.values(pageIds))
+        var ids = {}
+        var all = true
+        browserTabs.forEach(key => {
+            var item = tabItem(key)
+            var id = pageIds[key] || (item ? String(item.pageProperty("devToolsId") || "") : "")
+            if (id === "") {
+                all = false
+                return
+            }
+            ids[key] = id
+            // A page there to be named is there to be told whether a Claude listens.
+            if (!pageIds[key])
+                item.tell("listener", claudeListens)
+        })
+        pageIds = ids
+        if (JSON.stringify(Object.values(ids)) !== before)
+            claude.showPages(JSON.stringify(Object.values(ids)))
+        tabsAsked = tabsAsked.filter(asked => {
+            if (ids[asked.key])
+                claude.tabOpened(asked.ticket, ids[asked.key], "")
+            else if (browserTabs.indexOf(asked.key) < 0)
+                claude.tabOpened(asked.ticket, "", "The new tab was closed before the new tab's page opened")
+            else if (Date.now() > asked.until)
+                claude.tabOpened(asked.ticket, "", "The new tab's page did not open in time")
+            else
+                return true
+            return false
+        })
+        return all && tabsAsked.length === 0
+    }
+    onBrowserTabsChanged: {
+        handPages()
+        pageTimer.restart()
+    }
+    Timer {
+        id: pageTimer
+        interval: 50
+        repeat: true
+        onTriggered: if (view.handPages()) stop()
+    }
+    // What Claude's browser tools asked of the tabs (see `tab_asked` in claude.rs): the tabs asked for whose page has no id yet,
+    // as {ticket, key, until}.
+    property var tabsAsked: []
+    function tabAsked(asked) {
+        if (asked.ask === "open") {
+            if (!/^(https?|file):\/\/|^about:blank$/i.test(asked.url))
+                return claude.tabOpened(asked.ticket, "", "A tab opens on an address that starts with http://, https:// or file://, or on about:blank")
+            // With no page in the Browser's first tab, the first tab is the new one: `browser_open` opens its page there after.
+            var key = "browser"
+            if (browserUrl === "") {
+                browserUrl = asked.url
+                showPanel("browser")
+            } else {
+                key = openTab(asked.url, false, false, browserTabs.indexOf(panel) >= 0 ? panel : "browser", "")
+            }
+            tabsAsked = tabsAsked.concat([{ "ticket": asked.ticket, "key": key, "until": Date.now() + 10000 }])
+            pageTimer.restart()
+            return
+        }
+        var tab = tabOfPage(asked.page)
+        if (tab === "")
+            return
+        if (asked.ask === "front")
+            return showPanel(tab)
+        // Closed while it is the one in front: the tab Claude's tools go on with comes forward, not whichever panel stands beside.
+        var next = asked.next ? tabOfPage(asked.next) : ""
+        if (panel === tab && next !== "")
+            panel = next
+        closePanel(tab)
     }
     function extraNamed(key, title) {
         var changed = false
@@ -622,7 +708,16 @@ Item {
             if (claude.requestId > 0)
                 view.leaveFull()
             view.noticeNow()
+            view.wantPerson()
         }
+        // Claude waits on the person in the terminal itself, has finished a turn, or has failed one.
+        function onStatusChanged() { view.wantPerson() }
+    }
+    // While the person is elsewhere the desktop marks the window: this shell waits on an answer, or its turn is over.
+    // (Not the popup's business: the settings' Notices tick leaves the mark as it is.)
+    function wantPerson() {
+        if (claude.requestId > 0 || ["waiting", "done", "failed"].indexOf(claude.status) >= 0)
+            win.wantPerson()
     }
     // A shell starts with no Usage panel: the person adds it, or starting Claude Code in the shell does. The window counts the shells that have one, and
     // reads the plan's limits only while one does.
@@ -676,7 +771,7 @@ Item {
     function tellClaude(text) {
         helps.send(text, [])
     }
-    // The Browser panel's page is told whether there is a Claude to point things out to.
+    // The Browser's pages are told whether there is a Claude to point things out to.
     readonly property bool claudeListens: session.program === "claude" && !term.exited
     // Remote Control, as Claude Code's own mark under its prompt box says it stands: "active", "connecting",
     // "reconnecting", "failed", or "" when it is off. The mark is read only while the prompt box is on the screen
@@ -716,8 +811,11 @@ Item {
         function onTailChanged() { Qt.callLater(view.readRemote) }
     }
     function tellPage() {
-        if (browserLoader.item !== null)
-            browserLoader.item.tell("listener", claudeListens)
+        browserTabs.forEach(key => {
+            var item = tabItem(key)
+            if (item !== null)
+                item.tell("listener", claudeListens)
+        })
     }
     onClaudeListensChanged: {
         readRemote()
@@ -728,14 +826,27 @@ Item {
         if (claudeListens && usageOffered)
             usageOpened = true
     }
-    // Claude's own pointer on the Browser panel's page: where its browser tools last moved or pressed the mouse
-    // (from the relay they go through). The page draws it.
+    // Claude's own pointer on a Browser tab: where its browser tools last moved or pressed the mouse, and on which page
+    // (from the relay they go through). That tab's page draws it, and one it left for another draws it no more.
+    property string pointerTab: ""
     Connections {
         target: claude
         function onPagePointerChanged() {
-            if (browserLoader.item !== null && claude.pagePointer !== "")
-                browserLoader.item.tell("claudePointer", JSON.parse(claude.pagePointer))
+            if (claude.pagePointer === "")
+                return
+            var at = JSON.parse(claude.pagePointer)
+            var key = view.tabOfPage(at.page)
+            var item = key !== "" ? view.tabItem(key) : null
+            if (key !== view.pointerTab) {
+                var left = view.pointerTab !== "" ? view.tabItem(view.pointerTab) : null
+                if (left !== null)
+                    left.tell("claudeLeft", null)
+                view.pointerTab = key
+            }
+            if (item !== null)
+                item.tell("claudePointer", at)
         }
+        function onTabAsked(ask) { view.tabAsked(JSON.parse(ask)) }
     }
     function showPanel(key) {
         // A panel asked for by name comes back if the person had closed it.
@@ -774,12 +885,16 @@ Item {
             var done = (text) => claude.finishCall(id, text, false)
             var failed = (text) => claude.finishCall(id, text, true)
             if (tool === "panel_show") {
-                var has = { "processes": true, "changes": view.sessionChanges.length > 0, "browser": view.browserUrl !== "", "media": view.media.length > 0, "chart": view.chart !== null, "usage": view.usageOffered }
+                var has = { "processes": true, "changes": view.sessionChanges.length > 0, "browser": view.browserTabs.length > 0, "media": view.media.length > 0, "chart": view.chart !== null, "usage": view.usageOffered }
                 if (has[args.panel] === undefined)
                     return failed("There is no panel named " + args.panel + ". The panels are: " + Object.keys(has).join(", ") + ".")
                 if (!has[args.panel])
                     return failed("The " + args.panel + " panel has nothing to show yet.")
-                view.showPanel(args.panel)
+                // (With its first tab closed, the Browser is the tab in front, or the first one open.)
+                if (args.panel === "browser" && view.browserUrl === "")
+                    view.showPanel(view.browserTabs.indexOf(view.panel) >= 0 ? view.panel : view.browserTabs[0])
+                else
+                    view.showPanel(args.panel)
                 return done("The " + args.panel + " panel is showing beside the terminal.")
             }
             if (tool === "media_show") {
@@ -811,7 +926,9 @@ Item {
                     return failed("Give a full address that starts with http://, https:// or file://.")
                 view.browserUrl = args.url
                 view.showPanel("browser")
-                return done("Opened " + args.url + " in the Browser panel. The ectoshell-browser tools, when listed, act on this page.")
+                return done("Opened " + args.url + " in the Browser panel's first tab. " + (view.extraTabs.length === 0
+                    ? "The ectoshell-browser tools, when listed, act on this page."
+                    : "Other Browser tabs are open, and the ectoshell-browser tools, when listed, may be acting on one of those tabs: list the tabs with browser_tabs and select this page before acting on this page."))
             }
             failed("Ectoshell's window does not know the tool " + tool + ".")
         }
@@ -1151,10 +1268,11 @@ Item {
             }
             // Claude Code's own list (commands after a slash, files after an at sign) is not drawn here: the
             // window shows it as the writing box's menu (see HelpList.qml).
+            // (While Claude Code has handed the terminal to an editor, what is on the screen is the editor's.)
             // Whose prompt to look for: Claude Code's own question while a card of ours answers it, Claude Code's
             // prompt box, or the shell's prompt line.
             tailKind: exited ? "" : writing.asking ? (writing.toClaude ? "asking" : "")
-                : writing.toClaude ? "claude" : (session.atPrompt ? "shell" : "")
+                : writing.toClaude ? (session.lent ? "" : "claude") : (session.atPrompt ? "shell" : "")
             // The box is the one place to type while it shows: a press on the terminal selects, and takes no keys.
             takesKeys: !writing.live
             onActiveFocusChanged: if (activeFocus && writing.live && view.form === null && !menu.open) writing.takeFocus()
@@ -1459,6 +1577,7 @@ Item {
             box: writing
             menu: helpList
             frontNow: function () { return session.programNow() }
+            claudeFront: writing.toClaude
             kind: !writing.live || writing.asking || term.exited ? ""
                 : writing.toClaude ? (writing.claudePromptNow ? "claude" : "") : (session.atPrompt ? "shell" : "")
         }
@@ -1536,6 +1655,7 @@ Item {
             clip: term
             takesPictures: toClaude
             prefix: toClaude ? "\u276f" : shellPrompt
+            model: toClaude && claude.status !== "none" ? Status.model(claude) : ""
             footer: toClaude && term.tailKind === "claude" ? term.tailText : ""
             onMenuAsked: (x, y) => { writing.menuOpen = true; menu.openAt(writing, x, y, [
                 { "key": "cut", "name": "Cut", "keys": "Ctrl X", "off": !writing.hasSelection },
@@ -1587,6 +1707,7 @@ Item {
             hasTermSelection: function () { return term.hasSelection() }
             onTextChanged: if (!sending) helps.sync()
             onSend: (text, pictures) => { term.chosenBlock = -1; view.panelWhenSent = view.panel; helps.send(text, pictures) }
+            programScrolls: function () { return toClaude && term.fullScreenProgram() }
             onPassKey: (key, modifiers, text) => {
                 term.sendKey(key, modifiers, text)
                 // Escape can empty Claude Code's own line: see what it holds now.
@@ -1603,6 +1724,68 @@ Item {
                 live ? writing.takeFocus() : term.forceActiveFocus()
             }
         }
+        // Files dragged onto the shell (from a file manager, or any program that offers them as addresses), and words
+        // dragged from anywhere. They go where the typing goes: into the writing box while it is live, into the
+        // terminal otherwise. A drop is always taken as a copy, so the program it came from keeps its file.
+        DropArea {
+            id: drops
+            anchors { left: parent.left; right: parent.right; top: sessionBar.bottom; bottom: parent.bottom }
+            // Where a drop would go: "box", "terminal", or "" (a shell that has ended, a question being answered).
+            readonly property string into: term.exited || writing.asking ? "" : writing.live ? "box" : "terminal"
+            // A drag that would be taken is over the shell.
+            property bool over: false
+            onEntered: (drag) => {
+                over = into !== "" && (drag.hasUrls || drag.hasText)
+                if (over)
+                    drag.accept(Qt.CopyAction)
+                else
+                    drag.accepted = false
+            }
+            onExited: over = false
+            onDropped: (drop) => {
+                over = false
+                if (into === "" || !(drop.hasUrls || drop.hasText))
+                    return
+                drop.accept(Qt.CopyAction)
+                view.takeDrop(drop.urls, drop.hasText ? drop.text : "")
+            }
+        }
+        // While a drop would be taken, the place it would go is ringed as the keyboard's place is: the brand's line,
+        // around the writing box, or inside the terminal's edge.
+        Rectangle {
+            id: dropRing
+            readonly property bool onBox: drops.into === "box"
+            visible: drops.over && drops.into !== ""
+            x: onBox ? writing.x - 2 : 4
+            y: onBox ? writing.y - 2 : sessionBar.height + 4
+            width: onBox ? writing.width + 4 : parent.width - 8
+            height: onBox ? writing.height + 4 : (writing.visible ? writing.y - 12 : parent.height - 4) - y
+            radius: onBox ? writing.radius + 2 : Theme.radiusRow
+            color: "transparent"
+            border { width: 2; color: Theme.accent }
+        }
+    }
+
+    // What a drop puts in. Files: into the writing box as the box names them (see WritingBox's `takeFiles`), or into
+    // the terminal as Konsole pastes them, each followed by a space and in single quotes where the shell would read a
+    // character of the name as its own. Words, or addresses of anything but files: as a paste of them.
+    function takeDrop(urls, words) {
+        var files = term.localFiles(urls)
+        if (files.length === 0) {
+            if (words === "")
+                words = urls.map(u => String(u)).join(" ")
+            if (words === "")
+                return
+            if (writing.live)
+                writing.insertWords(words)
+            else
+                term.paste(words)
+            return
+        }
+        if (writing.live)
+            writing.takeFiles(files)
+        else
+            term.paste(files.map(f => /[\x00-\x20!"#$&'()*;<>?\[\\\]`{|}~]/.test(f) ? "'" + f.replace(/'/g, "'\\''") + "'" : f).join(" ") + " ")
     }
 
     // The column's width. The person drags the seam; `columnWanted` is where they left it. The width shown keeps
@@ -1907,7 +2090,7 @@ Item {
             }
         }
         // The Browser's other tabs (see `openTab`): a page each, kept while its tab is open. Each is a panel that does not
-        // go full screen and that Claude's tools do not see.
+        // go full screen.
         Repeater {
             id: extraPages
             model: extraModel
@@ -1950,36 +2133,22 @@ Item {
                         view.pageFiles(this, JSON.parse(text))
                     else if (what === "filesCancel")
                         view.pageFilesCancel()
+                    else if (what === "pointed")
+                        view.tellClaude(text)
                     else if (what === "region")
                         win.regionKey({ "key": Qt.Key_F6, "modifiers": parseInt(text), "isAutoRepeat": false, "accepted": false })
                 }
             }
         }
-        // Claude's browser tools see the Browser panel's page and no other (the Chart panel's pages are in the same
-        // browser). The page's DevTools id is read once the page exists and handed to the session's relay. A page
-        // let go with its tab is no longer shown to the tools, and the next page is handed over in its turn.
-        Timer {
-            id: pageId
-            property bool handed: false
-            interval: 100
-            repeat: true
-            running: browserLoader.item !== null && !handed
-            onTriggered: {
-                var id = browserLoader.item ? String(browserLoader.item.pageProperty("devToolsId") || "") : ""
-                if (id !== "") {
-                    claude.showPage(id)
-                    handed = true
-                    // The page is there to be told whether a Claude listens.
-                    view.tellPage()
-                }
-            }
-        }
+        // The first tab's page is let go with the tab, and the next page there is another one (see `handPages`).
         Connections {
             target: browserLoader
             function onItemChanged() {
-                pageId.handed = false
-                if (browserLoader.item === null)
-                    claude.showPage("")
+                var ids = Object.assign({}, view.pageIds)
+                delete ids["browser"]
+                view.pageIds = ids
+                claude.showPages(JSON.stringify(Object.values(ids)))
+                pageTimer.restart()
             }
         }
 

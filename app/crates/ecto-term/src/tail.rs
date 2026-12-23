@@ -30,7 +30,8 @@ pub struct Tail {
     /// What the prompt says that the window should carry: a shell's prompt words, Claude Code's footer line.
     pub text: String,
     /// Claude Code's own list under its prompt box (commands after a slash, files after an at sign): the first of
-    /// its rows, which run to `until`. The view draws these.
+    /// its rows, which run to `until`. The view draws these. In Claude Code's full-screen mode the list lies over the
+    /// conversation, above the box: it then starts before `from` and runs up to it.
     pub list_from: Option<u16>,
     /// The words of that list's rows, top to bottom, for the window to show as the menu of its writing box.
     pub list: Vec<String>,
@@ -132,10 +133,60 @@ pub struct Marked {
     pub typed: Option<(usize, usize)>,
 }
 
+/// Claude Code's list above its prompt box, as its full-screen mode draws it: the rows right above the box's upper rule
+/// (`rule`), when the words up to the cursor (`line`) are ones it lists for. Gives the first of them.
+///
+/// The list lies over the conversation, so what stands above it can be anything. Its rows are told by how they start: a
+/// name four columns in, or two columns in after the mark of the row chosen, and what is said of a name further in on the
+/// rows under it. For a slash the names are commands; for an at sign they carry a mark of their own ("+ notes.txt").
+fn list_above(rows: &[(String, bool)], rule: usize, line: &str) -> Option<usize> {
+    let commands = line.starts_with('/') && !line.contains(char::is_whitespace);
+    let files = line.rsplit(char::is_whitespace).next().is_some_and(|word| word.starts_with('@'));
+    if !commands && !files {
+        return None;
+    }
+    let names = |row: &str| {
+        let chosen = indent(row) == 2 && row.trim_start().starts_with("❯ ");
+        if !chosen && indent(row) != 4 {
+            return false;
+        }
+        let name = row.trim_start().trim_start_matches("❯ ");
+        // (A row that counts what is not shown: "↓ 39 more".)
+        let counts = name.starts_with(['↑', '↓']);
+        let mut marked = name.chars();
+        counts || if commands { name.starts_with('/') } else { marked.next().is_some_and(|c| !c.is_alphanumeric()) && marked.next() == Some(' ') }
+    };
+    let mut first = None;
+    for y in (0..rule).rev() {
+        let row = &rows[y].0;
+        if names(row) {
+            first = Some(y);
+        } else if row.trim().is_empty() || indent(row) <= 4 {
+            break;
+        }
+    }
+    first
+}
+
 /// Find the prompt in the screen's rows (each row's text, and whether it wraps onto the next row). With the
 /// cursor's place, what the program's own line holds is read too.
 pub fn find(kind: TailKind, rows: &[(String, bool)], cursor: Option<Cursor>) -> Option<Tail> {
     find_marked(kind, rows, cursor, None)
+}
+
+/// The same, for a full-screen program's screen. Claude Code's full-screen mode is the one such program with a prompt to
+/// find: its box is drawn as it is in the classic mode, at the foot of the screen, and its lists open above the box.
+pub fn find_full_screen(kind: TailKind, rows: &[(String, bool)], cursor: Option<Cursor>) -> Option<Tail> {
+    if kind == TailKind::Shell {
+        return None;
+    }
+    let mut tail = find_marked(kind, rows, cursor, None)?;
+    if kind == TailKind::Claude && tail.list_from.is_none() {
+        let from = tail.from as usize;
+        tail.list_from = tail.line.as_deref().and_then(|line| list_above(rows, from, line)).map(|y| y as u16);
+        tail.list = tail.list_from.map_or_else(Vec::new, |y| rows[y as usize..from].iter().map(|(text, _)| text.trim_end().to_string()).collect());
+    }
+    Some(tail)
 }
 
 /// The same, with what a shell's marks say of its prompt. A marked prompt is found whatever it looks like, and
@@ -216,8 +267,21 @@ pub fn find_marked(kind: TailKind, rows: &[(String, bool)], cursor: Option<Curso
             let (prompt, close, (mark_at, mark)) = (1..=last).rev().find_map(|y| {
                 let mark = prompt_mark(&rows[y].0).filter(|_| is_rule(&rows[y - 1].0))?;
                 let close = (y + 1..=last.min(y + 12)).find(|&below| is_rule(&rows[below].0))?;
+                // Inside the box, the words go on two columns in: a row at the edge between the two rules says they are not one
+                // box's (the rule closing one box, a row of the list under it, and a rule drawn lower down).
+                let edge = |row: usize| !rows[row - 1].1 && !rows[row].0.trim().is_empty() && indent(&rows[row].0) < 2;
+                if (y + 1..close).any(edge) {
+                    return None;
+                }
                 Some((y, close, mark))
             })?;
+            // Under the live box Claude Code draws only its footer and its list, all set in from the edge. A row at the edge or
+            // another rule under it says the box is not the end of what the program draws: one left on the screen by a Claude
+            // Code that has ended, with the next one's first screen (its list of sessions to resume) drawn under it.
+            // (A row the terminal wrapped onto the next goes on there wherever it reaches: that next row is not looked at.)
+            if (close + 1..=last).any(|y| !rows[y - 1].1 && (is_rule(&rows[y].0) || (!rows[y].0.trim().is_empty() && indent(&rows[y].0) < 2))) {
+                return None;
+            }
             // Under the box: Claude Code's footer, which the window's box carries, or its list of what the
             // words so far could mean, which is drawn. A list's rows start further in than the footer does,
             // or with the mark of the row chosen.

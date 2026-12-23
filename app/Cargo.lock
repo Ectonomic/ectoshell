@@ -298,14 +298,14 @@ dependencies = [
 
 [[package]]
 name = "ecto-cdp"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "ecto-claude"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -313,11 +313,11 @@ dependencies = [
 
 [[package]]
 name = "ecto-machine"
-version = "0.1.1"
+version = "0.1.2"
 
 [[package]]
 name = "ecto-peers"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -325,14 +325,14 @@ dependencies = [
 
 [[package]]
 name = "ecto-session"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "ecto-term"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bindgen",
  "libc",
@@ -340,7 +340,7 @@ dependencies = [
 
 [[package]]
 name = "ectoshell"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "cxx",
  "cxx-qt",

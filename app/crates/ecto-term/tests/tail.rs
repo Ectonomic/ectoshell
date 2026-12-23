@@ -1,7 +1,7 @@
 //! Finding the program's own prompt in the screen's text, from outside the crate. The screens are written as the
 //! real programs draw them (Claude Code 2.1.325's, read from a window on November 16, 2026).
 
-use ecto_term::tail::{find, Cursor, Tail, TailKind};
+use ecto_term::tail::{find, find_full_screen, Cursor, Tail, TailKind};
 
 fn screen(text: &str) -> Vec<(String, bool)> {
     text.lines().map(|line| (line.to_string(), false)).collect()
@@ -215,4 +215,93 @@ fn claude_codes_mark_for_remote_control_is_told_apart_from_its_footer() {
     let listed = "● Done.\n────────────────\n❯ /r\n────────────────\n  ❯ /remote-control      Carry on from your phone  /rc\n    /resume              Take up an old session\n";
     let found = find(TailKind::Claude, &screen(listed), None).expect("the prompt box");
     assert_eq!(found.remote, None);
+}
+
+/// Claude Code 2.1.353 in its full-screen mode (seen on December 19, 2026), with a slash typed: the list lies above the box.
+const FULL_SCREEN: &str = "● Here is the code:
+
+    /etc/hosts is the file to look at
+
+  ❯ /model                      Switch model (currently Sonnet 5.5)
+    /mobile                     Show QR code to download the Claude
+                                mobile app
+──────────────────────────────────────────────────────────────────────
+❯ /mo
+──────────────────────────────────────────────────────────────────────
+
+  ⏵⏵ auto mode on (shift+tab to cycle)";
+
+#[test]
+fn claude_codes_full_screen_mode_has_the_same_box_with_its_list_above() {
+    let found = find_full_screen(TailKind::Claude, &wide(FULL_SCREEN), at(8, 5)).unwrap();
+    assert_eq!((found.from, found.until, found.list_from), (7, 11, Some(4)), "the list ends where the conversation goes on");
+    assert_eq!(found.list.iter().map(|row| row.trim()).collect::<Vec<_>>().len(), 3);
+    assert_eq!(found.text, "⏵⏵ auto mode on (shift+tab to cycle)", "the footer is under the box as ever, and the box carries it");
+    assert_eq!(found.line.as_deref(), Some("/mo"));
+    // Files carry a mark before their names.
+    let files = FULL_SCREEN.replace("❯ /mo\n", "❯ see @no\n").replace("  ❯ /model  ", "    + notes.txt").replace("    /mobile  ", "    + nodes.md ");
+    assert_eq!(find_full_screen(TailKind::Claude, &wide(&files), at(8, 9)).unwrap().list_from, Some(4));
+}
+
+#[test]
+fn what_claude_said_above_the_box_is_not_taken_for_a_list() {
+    // Words that list nothing: what stands above the box is the conversation, whatever it looks like.
+    let words = FULL_SCREEN.replace("❯ /mo\n", "❯ hello\n");
+    assert_eq!(find_full_screen(TailKind::Claude, &wide(&words), at(8, 7)).unwrap().list_from, None);
+    let done = FULL_SCREEN.replace("❯ /mo\n", "❯ /model opus\n");
+    assert_eq!(find_full_screen(TailKind::Claude, &wide(&done), at(8, 13)).unwrap().list_from, None);
+    // Words that would list, with nothing above but code and Claude Code's hint at the right.
+    let code = "    let path = home;
+    return path
+                                                  ◐ medium · /effort
+──────────────────────────────────────────────────────────────────────
+❯ /zzz
+──────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on";
+    assert_eq!(find_full_screen(TailKind::Claude, &wide(code), at(4, 6)).unwrap().list_from, None);
+    assert_eq!(find_full_screen(TailKind::Claude, &wide(&code.replace("/zzz", "@zzz")), at(4, 6)).unwrap().list_from, None);
+}
+
+#[test]
+fn a_full_screen_program_has_no_shell_prompt() {
+    assert_eq!(find_full_screen(TailKind::Shell, &screen("notes\nguest@host:~$"), None), None);
+}
+
+/// A Claude Code that has ended leaves its box on the screen, and the next one, started with `--resume` in the same shell, may
+/// draw its list of sessions under it without clearing the screen (2.1.353 and 2.1.354, seen on December 21, 2026).
+const LEFT_BEHIND: &str = "✻ Crunched for 0s · done 9:02 PM
+
+──────────────────────────────────────────────────────────────────────
+❯ /exit
+──────────────────────────────────────────────────────────────────────
+  ❯ /exit                       Exit the CLI
+    /context                    Show what fills the context
+
+Resume this session with:
+claude --resume 3c41b73d-7f0c-401d-ab92-8cb5d7a2c2a3
+guest@host:~$ claude --resume
+
+──────────────────────────────────────────────────────────────────────
+  Resume session
+
+  ⌕ type to search
+    proj
+
+  ❯ first session words
+    3 seconds ago · HEAD · 237.1KB
+
+  space to preview · enter to resume · esc to close";
+
+#[test]
+fn a_box_left_by_a_claude_code_that_has_ended_is_not_the_prompt() {
+    let rows = wide(LEFT_BEHIND);
+    assert_eq!(find(TailKind::Claude, &rows, at(17, 17)), None, "the list of sessions under the old box is not the box's list");
+    // Without what was drawn under it, the same box is the prompt, list and all.
+    let box_only: String = LEFT_BEHIND.lines().take(7).collect::<Vec<_>>().join("\n");
+    assert_eq!(find(TailKind::Claude, &wide(&box_only), at(3, 7)).map(|tail| (tail.from, tail.list_from)), Some((2, Some(5))));
+    // A row of the list that the terminal wrapped goes on at the edge of the next row, and is still the list's.
+    let mut wrapped = wide(&box_only);
+    wrapped[5].1 = true;
+    wrapped.insert(6, (" far".to_string(), false));
+    assert_eq!(find(TailKind::Claude, &wrapped, at(3, 7)).map(|tail| tail.list_from), Some(Some(5)));
 }

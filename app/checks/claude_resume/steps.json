@@ -1,0 +1,14 @@
+[
+ { "waitFor": "bash-", "timeout": 20000 }, { "wait": 1000 },
+ { "draft": "STANDIN OUT/first.txt" }, { "send": true },
+ { "waitFor": "manual mode on", "timeout": 20000 }, { "wait": 1200 },
+ { "draft": "/cl" }, { "wait": 900 }, { "boxFacts": "OUT/first.json" },
+ { "draft": "/exit" }, { "wait": 900 }, { "send": true, "wait": 1500 },
+ { "draft": "STANDIN OUT/heard.txt --picker" }, { "send": true },
+ { "waitFor": "Resume session", "timeout": 20000 }, { "wait": 1500 },
+ { "boxFacts": "OUT/picker.json" }, { "dump": "OUT/picker.txt" }, { "grab": "OUT/picker.png" },
+ { "hostKey": [16777220, 0, "\r"] }, { "wait": 1500 },
+ { "boxFacts": "OUT/resumed.json" },
+ { "draft": "MESSAGE" }, { "wait": 600 }, { "send": true, "wait": 1200 },
+ { "quit": true }
+]

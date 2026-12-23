@@ -249,8 +249,8 @@ Rectangle {
     // (a middle press, Ctrl and a press) does not take the column; every other (target="_blank", window.open, Shift and
     // a press, a pop-up) comes forward. A script that opens a window with no address of its own (to write into it) and
     // one nobody asked for (no press or key behind it: a pop-up that opens itself) open nothing.
-    // `tab` is true for a page that is one of those tabs, and not the Browser Claude drives: it is not told of Claude and
-    // does not go full screen (it has no full screen window to go to).
+    // `tab` is true for a page that is one of those tabs, and not the Browser's first one: it does not go full screen (it
+    // has no full screen window to go to). Claude sees and drives it as it does the first.
     property bool tab: false
     // What the last script a check ran in the page answered.
     property string evaluated: ""
@@ -433,6 +433,9 @@ Rectangle {
         }
         if (what === "claudePointer") {
             claudeMoved(value)
+        } else if (what === "claudeLeft") {
+            // (Claude's tools are on another tab now.)
+            claudeShown = false
         } else if (what === "listener") {
             listener = value
             if (!value)

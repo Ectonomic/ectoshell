@@ -20,20 +20,75 @@
 #     2026: "/rc" alone, in its color for success. Sent "rc:failed" or "rc:connecting" the mark takes the color
 #     for an error or a warning, sent "rc:words" it is written out ("/rc reconnecting"), sent "rc:off" it goes,
 #     and sent "rc:active" it is back.
+#   - started with "--full-screen" after the file's name, it draws as Claude Code's full-screen mode does, the mode a new
+#     installation starts in (2.1.353, seen on December 19, 2026): on the alternate screen, with the prompt box at the screen's
+#     foot, its lists above the box and over the conversation, the mouse asked for, and the conversation moved by the
+#     wheel, Page Up and Down, and Ctrl with Home and End. Sent "status {json}" it runs the terminal's status line program, sent
+#     "ask" it asks for a permission and draws the question in place of its box, and sent "editor" it hands the
+#     terminal to an editor (full_screen_program, beside the check's steps) and waits for it.
+#   - started with "--picker", it first draws Claude Code's list of sessions to resume (`claude --resume`) under whatever is
+#     on the screen, without clearing it, as 2.1.353 and 2.1.354 may, and waits for Enter before it draws its prompt box.
 # Each line sent is written into the file named on the command line ("RAN /clear" for a command run from the
 # list), and every byte it is given into that file's name with ".keys" after it. Sent the word "menu" it draws a
 # menu of its own in place of the prompt box, as Claude Code does for some commands, until any key is pressed.
-import os, select, sys, termios, tty
+import json, os, select, subprocess, sys, termios, threading, tty, urllib.request
 
 COMMANDS = [("/clear", "Start a new session with empty context"), ("/claude-api", "Build and debug apps that use the Claude API"),
             ("/compact", "Free up context by summarizing the conversation so far"), ("/model", "Set the AI model for Claude Code"),
-            ("/effort", "Set the model's effort level")]
+            ("/effort", "Set the model's effort level"), ("/exit", "Exit the CLI")]
 FILES = ["src/", "README.md", "release-notes.txt"]
 text, chosen, closed, images = "", 0, False, 0
 # How Remote Control stands ("" for off), and how each standing is drawn: the mark and its color.
 remote = "active" if "--remote-control" in sys.argv[2:] else ""
 REMOTE = {"active": ("/rc", "38;2;78;186;101"), "failed": ("/rc", "38;2;255;107;128"), "connecting": ("/rc", "38;2;255;193;7"),
           "words": ("/rc reconnecting", "38;2;255;193;7")}
+
+FULL = "--full-screen" in sys.argv[2:]
+TALK = ["Line %d of the conversation." % n for n in range(1, 101)]
+# How many rows the last drawing took.
+drawn = 0
+# How many rows the conversation is scrolled up, and whether a permission is being asked.
+up, asking = 0, False
+
+def ask():
+    """Ask the terminal's hook for a permission, as Claude Code does, and leave what came of it in the file of lines sent."""
+    global asking
+    settings = json.load(open(os.environ["ECTOSHELL_SETTINGS"]))
+    event = {"session_id": "check", "hook_event_name": "PermissionRequest", "tool_name": "Bash", "tool_input": {"command": "make test"}}
+    request = urllib.request.Request(settings["hooks"]["PermissionRequest"][0]["hooks"][0]["url"], json.dumps(event).encode(),
+                                     {"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["ECTOSHELL_TOKEN"]})
+    answer = json.load(urllib.request.urlopen(request, timeout=60))
+    with open(sys.argv[1], "a") as heard:
+        heard.write("ANSWER " + answer["hookSpecificOutput"]["decision"]["behavior"] + "\n")
+    asking = False
+    draw()
+
+def draw_full():
+    wide, tall = os.get_terminal_size()
+    rule = "─" * wide
+    mark, words = ("!", text[1:]) if text.startswith("!") else ("❯", text)
+    lines = words.split("\n")
+    if asking:
+        foot = [rule, " Bash command", " make test", "", " Do you want to proceed?", " ❯ 1. Yes", "   2. No", "", " esc to cancel"]
+        at, above = (1, 1), []
+    else:
+        kind, items = listed()
+        foot = [rule, mark + " " + lines[0]] + ["  " + line for line in lines[1:]] + [rule, "", "  ! for shell mode" if mark == "!" else "  ⏸ manual mode on"]
+        at = (tall - len(foot) + 1 + len(lines), 3 + len(lines[-1]))
+        above = [(("  ❯ " if i == chosen else "    ") + ("+ " + item if kind == "files" else item[0].ljust(16) + item[1])) for i, item in enumerate(items)]
+    room = tall - len(foot)
+    last = len(TALK) - up
+    rows = TALK[max(0, last - room):last]
+    rows = [""] * (room - len(rows)) + rows
+    if above:
+        rows[room - len(above):] = above
+    rows += foot
+    sys.stdout.write("\x1b[?2026h\x1b[2J\x1b[H" + "\r\n".join(row[:wide] for row in rows) + "\x1b[%d;%dH\x1b[?2026l" % at)
+    sys.stdout.flush()
+
+def scroll(by):
+    global up
+    up = max(0, min(len(TALK) - 5, up + by))
 
 def listed():
     """The list under the box for the words so far: its kind and its items."""
@@ -49,6 +104,9 @@ def listed():
     return None, []
 
 def draw():
+    if FULL:
+        draw_full()
+        return
     mark, words = ("!", text[1:]) if text.startswith("!") else ("❯", text)
     lines = words.split("\n")
     rows = ["● Ready.", "", "─" * 30 + " Check Session ─"]
@@ -66,6 +124,8 @@ def draw():
         if remote in REMOTE:
             foot = foot.ljust(46 - len(REMOTE[remote][0])) + "\x1b[%sm%s\x1b[39m" % (REMOTE[remote][1], REMOTE[remote][0])
         rows.append(foot)
+    global drawn
+    drawn = len(rows)
     sys.stdout.write("\x1b[2J\x1b[H" + "\r\n".join(rows) + "\x1b[%d;%dH" % at)
     sys.stdout.flush()
 
@@ -82,7 +142,19 @@ try:
             keys.write(repr(byte)[2:-1] + "\n")
             keys.flush()
             return byte
-        sys.stdout.write("\x1b[?2004h")
+        sys.stdout.write("\x1b[?2004h" + ("\x1b[?1049h\x1b[?1002h\x1b[?1006h" if FULL else ""))
+        # (Programs run on the side, in the same group: one that writes but reads from elsewhere, and
+        # one that only inherited the terminal. Neither has the terminal.)
+        side = [subprocess.Popen(["sh", "-c", "printf '\\033[m'; exec sleep 60"], stdin=subprocess.DEVNULL), subprocess.Popen(["sleep", "61"])] if FULL else []
+        if "--picker" in sys.argv[2:]:
+            wide = os.get_terminal_size().columns
+            sys.stdout.write("\r\n".join(["", "─" * wide, "  Resume session", "", "  ⌕ type to search", "    proj", "",
+                                             "  ❯ first session words", "    3 seconds ago · HEAD · 237.1KB", "",
+                                             "  space to preview · enter to resume · esc to close"]))
+            sys.stdout.flush()
+            while (key := read()) not in (b"\r", b""):
+                said("PICKER " + repr(key)[2:-1])
+            said("RESUMED")
         draw()
         while True:
             byte = read()
@@ -94,7 +166,18 @@ try:
                 # An arrow is the rest of an escape sequence, which comes at once; Escape by itself closes the list.
                 if select.select([fd], [], [], 0.03)[0] and read() == b"[":
                     arrow = read()
-                    if arrow == b"2":
+                    if FULL and arrow in (b"5", b"6", b"1", b"<"):
+                        keyed = arrow
+                        while not keyed[-1:].isalpha() and not keyed.endswith(b"~"):
+                            keyed += read()
+                        if keyed[:1] == b"<":
+                            with open(sys.argv[1] + ".mouse", "a") as mouse:
+                                mouse.write(keyed.decode() + "\n")
+                        if keyed.startswith((b"<64", b"<65")):
+                            scroll(3 if keyed.startswith(b"<64") else -3)
+                        else:
+                            scroll({b"5~": 10, b"6~": -10, b"1;5H": 1000, b"1;5F": -1000}.get(keyed, 0))
+                    elif arrow == b"2":
                         # A paste: "200~", what was pasted, and the mark that ends it.
                         pasted = b""
                         for _ in range(3):
@@ -126,12 +209,26 @@ try:
                     text = text[:-1] + "\n"
                 elif kind == "commands" and items:
                     said("RAN " + items[max(chosen, 0)][0])
+                    if items[max(chosen, 0)][0] == "/exit":
+                        # Claude Code ends with its box and its list still on the screen.
+                        break
                     text = ""
                 elif kind == "files" and items and chosen >= 0:
                     text = text[:text.rindex("@") + 1] + items[chosen] + " "
                 elif text.startswith("rc:"):
                     remote = "" if text == "rc:off" else text[3:]
                     text = ""
+                elif text.startswith("status "):
+                    command = json.load(open(os.environ["ECTOSHELL_SETTINGS"]))["statusLine"]["command"]
+                    subprocess.run(["sh", "-c", command], input=json.dumps({"session_id": "check", **json.loads(text[7:])}).encode(), check=True, stdout=subprocess.DEVNULL)
+                    text = ""
+                elif text == "ask":
+                    text, asking = "", True
+                    threading.Thread(target=ask, daemon=True).start()
+                elif text == "editor":
+                    text = ""
+                    # (Through a shell that only waits, as an editor set to a script of the person's own is started.)
+                    subprocess.run(["sh", "-c", '"$0" "$1"; true', os.path.join(os.path.dirname(os.path.abspath(__file__)), "../claude_full_screen/full_screen_program"), sys.argv[1] + ".editor"])
                 elif text == "menu":
                     said(text)
                     text = ""
@@ -156,7 +253,12 @@ try:
                 closed = False
                 chosen = -1 if listed()[0] == "files" else 0
             draw()
+        for program in side:
+            program.kill()
 finally:
-    sys.stdout.write("\x1b[?2004l")
+    if not FULL and drawn:
+        # As Claude Code ends: under its box (which stays on the screen), how to take the session up again.
+        sys.stdout.write("\x1b[%d;1H\r\nResume this session with:\r\nclaude --resume 3c41b73d\r\n" % drawn)
+    sys.stdout.write("\x1b[?2004l" + ("\x1b[?1002l\x1b[?1006l\x1b[?1049l" if FULL else ""))
     sys.stdout.flush()
     termios.tcsetattr(fd, termios.TCSADRAIN, saved)

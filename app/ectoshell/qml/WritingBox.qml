@@ -8,7 +8,8 @@ import QtQuick
 //
 // The box stands in for the program's own prompt, which the terminal does not draw while the box shows. `prefix`
 // is that prompt's mark, shown before the words: the shell's `user@host:~$`, or Claude Code's `❯`. `footer` is
-// the line Claude Code keeps under its own prompt (its mode, its hints), shown small at the box's foot. What was
+// the line Claude Code keeps under its own prompt (its mode, its hints), shown small at the box's foot, and `model` the
+// model Claude Code is running, at the other end of that line. What was
 // sent before is had back with the two carets at the box's foot or Ctrl with an arrow; the plain arrow keys move
 // through the words, or, when the settings say so, go through what was sent before from the first and last lines.
 // Words that start something sent before are finished in gray after the cursor, and Tab, the Right arrow or End
@@ -65,6 +66,12 @@ Rectangle {
     readonly property bool typing: edit.activeFocus
     property string prefix: ""
     property string footer: ""
+    property string model: ""
+    // For a check: the words the foot draws, and whether each is cut short.
+    function footFacts() {
+        return { left: footWords.visible ? footWords.text : "", leftCut: footWords.truncated, leftAt: [footWords.x, footWords.width],
+                 model: modelWords.visible ? modelWords.text : "", modelCut: modelWords.truncated, modelAt: [modelWords.x, modelWords.width], buttonsAt: buttons.x }
+    }
     // The program's own typing helps (see TypingHelps.qml), when the window has them for this box.
     property var helps: null
     // The words are being handed over: the box empties, which is not the person erasing them.
@@ -99,8 +106,7 @@ Rectangle {
     }
     function takePictures(files) {
         if (!takesPictures) {
-            // A command line takes a file by its name, in quotes the shell reads as one word.
-            insertWords(files.map(f => "'" + f.replace(/'/g, "'\\''") + "'").join(" ") + " ")
+            insertNames(shellNames(files))
             return
         }
         var all = pictures.slice()
@@ -110,6 +116,38 @@ Rectangle {
                 all.push({ "path": files[i], "name": /\/pasted-\d{8}-\d{6}-\d+\.png$/.test(files[i]) ? "Pasted picture" : files[i].split("/").pop() })
         pictures = all
         edit.forceActiveFocus()
+    }
+    // Files dropped on the box. With Claude Code in front, a picture is attached to the words as a pasted one is, and
+    // any other file (a PDF, code, a folder) is named in the words with Claude Code's at sign, which has Claude Code
+    // read the file in with them. At a command line each file is named for the shell.
+    function takeFiles(files) {
+        if (!takesPictures) {
+            insertNames(shellNames(files))
+            return
+        }
+        var taken = clip !== null ? clip.pictureFiles(files) : []
+        var named = files.filter(f => taken.indexOf(f) < 0)
+        if (named.length > 0)
+            insertNames(named.map(claudeName).join(" ") + " ")
+        if (taken.length > 0)
+            takePictures(taken)
+    }
+    // Files named for a command line: each in quotes the shell reads as one word, with a space after the last.
+    function shellNames(files) { return files.map(f => "'" + f.replace(/'/g, "'\\''") + "'").join(" ") + " " }
+    // A file named for Claude Code with its at sign: "@/a/b.pdf", or "@\"/a/b c.pdf\"" for a name with a space. A name the
+    // at sign cannot carry (one with a "#", which Claude Code reads as the lines to take, or with both a space and a
+    // double quote) is written as it is: Claude can still open the file by it. (Seen with Claude Code 2.1.354.)
+    function claudeName(file) {
+        if (file.indexOf("#") < 0 && !/\s/.test(file))
+            return "@" + file
+        if (file.indexOf("#") < 0 && file.indexOf("\"") < 0)
+            return "@\"" + file + "\""
+        return file
+    }
+    // Names put in at the cursor, set apart by a space from a word that ends right before it.
+    function insertNames(names) {
+        var before = edit.text.charAt(edit.selectionStart - 1)
+        insertWords((before !== "" && !/\s/.test(before) ? " " : "") + names)
     }
     function dropPicture(path) { pictures = pictures.filter(p => p.path !== path) }
     onTakesPicturesChanged: if (!takesPictures) pictures = []
@@ -219,6 +257,13 @@ Rectangle {
     signal send(string text, var pictures)
     // Keys the box has no use for go to the program in the terminal: Escape, and Shift+Tab.
     signal passKey(int key, int modifiers, string text)
+    // Whether the program scrolls its own screen (Claude Code's full-screen mode), and the keys that do it there.
+    property var programScrolls: function () { return false }
+    function scrollsProgram(event) {
+        var mods = event.modifiers & ~Qt.KeypadModifier
+        return (mods === 0 && (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown))
+            || (mods === Qt.ControlModifier && (event.key === Qt.Key_Home || event.key === Qt.Key_End))
+    }
     // A key that writes or erases words was pressed: the terminal goes back to its newest lines, as it does for any
     // key typed into the program.
     signal typed()
@@ -320,6 +365,9 @@ Rectangle {
                 box.answerWithEnter()
             else
                 box.submit()
+            event.accepted = true
+        } else if (box.scrollsProgram(event) && box.programScrolls()) {
+            box.passKey(event.key, event.modifiers & ~Qt.KeypadModifier, "")
             event.accepted = true
         } else if (event.key === Qt.Key_Escape && box.asking) {
             box.deny("")
@@ -929,6 +977,7 @@ Rectangle {
         FocusRing { control: remember; around: remember; inset: 1 }
         // Which of Claude's questions is showing.
         Text {
+            id: questionAt
             visible: box.asking && box.askKind === "question" && box.askQuestions.length > 1
             x: 16
             y: 6
@@ -941,8 +990,9 @@ Rectangle {
 
         // What Claude Code keeps under its own prompt (its mode, its hints), now that the prompt is not drawn.
         Text {
+            id: footWords
             visible: !box.asking && text !== ""
-            anchors { left: parent.left; leftMargin: 16; right: buttons.left; rightMargin: 12 }
+            anchors { left: parent.left; leftMargin: 16; right: modelWords.visible ? modelWords.left : buttons.left; rightMargin: modelWords.visible ? 16 : 12 }
             y: 6
             height: Theme.controlBox
             verticalAlignment: Text.AlignVCenter
@@ -950,6 +1000,25 @@ Rectangle {
                 : box.searching ? "Looking back for \u201c" + box.searchFor + "\u201d \u00b7 Ctrl R for the one before" : box.footer
             elide: Text.ElideRight
             color: box.guardHint !== "" ? Theme.warning : Theme.fgSubtle
+            font { family: Theme.sans; pixelSize: 12 }
+        }
+
+        // The model, in view as long as Claude Code is in front: its own word of it is in the lines it starts with, which
+        // scroll away. In a narrow box the program's hints give way to it; a line that asks something of the person does not.
+        Text {
+            id: modelWords
+            readonly property real taken: box.asking ? (questionAt.visible ? questionAt.width + 16 : remember.visible ? remember.width + 16 : 0)
+                : box.guardHint !== "" || box.searching ? Math.ceil(footWords.implicitWidth) + 16 : 0
+            readonly property real room: buttons.x - 12 - 16 - taken
+            visible: box.model !== "" && room >= 48
+            anchors { right: buttons.left; rightMargin: 12 }
+            width: Math.min(Math.ceil(implicitWidth), room)
+            y: 6
+            height: Theme.controlBox
+            verticalAlignment: Text.AlignVCenter
+            text: box.model
+            elide: Text.ElideRight
+            color: Theme.fgSubtle
             font { family: Theme.sans; pixelSize: 12 }
         }
 

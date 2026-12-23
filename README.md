@@ -54,6 +54,10 @@ shell that has a question waiting. The shell's row in the Shells list carries Al
 hover card, the card that opens when the pointer rests on the row. When the Ectoshell window is behind another window, a desktop
 notification carries the same two buttons. The first answer given is the answer Claude Code receives.
 
+While another window is in front, the desktop also marks the Ectoshell window when Claude asks a question, finishes a turn or
+fails a turn in any shell of the window. In KDE the mark lights the window's entry in the taskbar. The mark goes out when you go to
+the Ectoshell window, and the Ectoshell window never comes forward by itself.
+
 Two safeguards keep every answer deliberate. A command too long to show in full on a Shells list row or a hover card
 gets a "Review in the shell" button in place of Allow and Deny, and the shell's writing box then shows the full
 command. A desktop notification for a command that long carries no answer buttons. The Enter key answers no question
@@ -73,6 +77,11 @@ buttons and fills in forms, and a pointer drawn on the page shows where each of 
 the same page yourself: type an address, follow links, search the page, zoom, print, download files or open the web
 inspector.
 
+The Browser panel has tabs. A link that asks for a new tab opens one, and so does a page's source. Claude can read and
+control every tab open in the session's Browser, including a tab you opened and a site you are signed in to: Claude
+lists the tabs, picks one, opens new tabs and closes tabs. The tab Claude picks comes to the front, so you see the page
+Claude is working on. Claude cannot reach the tabs of another session, the charts or the web inspector.
+
 ### Pictures and video in the terminal
 
 <p align="center">
@@ -84,6 +93,9 @@ file, the way the Claude app shows a picture in a chat. Click the thumbnail and 
 terminal. In the Media panel you can zoom, fit the picture to the panel, drag, rotate, compare two pictures side by
 side, step through a video one frame at a time, or watch the video full screen. A film strip in the Media panel keeps
 every picture and video the session has shown.
+
+Thumbnails need Claude Code's classic mode (`/tui default`). In full-screen mode, a picture or a video opens in the Media
+panel with no thumbnail in the terminal.
 
 ### Charts from numbers
 
@@ -131,7 +143,20 @@ command.
 Claude Code's own prompt is a line in a terminal: the mouse does nothing in the prompt, one Ctrl+C clears the prompt,
 and a stray arrow key swaps your words for an older prompt. Ectoshell replaces that line with a real text field, the
 writing box. Click to place the cursor, drag to select, and paste text or pictures. An unsent draft stays with the
-shell the draft was written in. Claude Code's slash commands and file suggestions open as a menu on the writing box.
+shell the draft was written in. Drag files from Dolphin or any file manager onto a shell to add the files. With Claude Code in front,
+a picture is attached to your words, the same as a pasted picture, and any other file (a PDF, code, a folder) is added
+with Claude Code's `@`, so Claude reads the file along with your message. At a shell's prompt each file is added by name,
+quoted so the shell reads each name as one word. A program that has the whole screen, such as vim or less, gets the names
+pasted the way Konsole pastes a dropped file. Claude Code's slash commands and file suggestions open as a menu on the writing box.
+The foot of the writing box names the Claude model in use and the model's effort, and follows `/model` and `/effort`.
+For a shell that is not in front, the hover card names the model.
+
+The writing box works in both of Claude Code's display modes: the classic mode, and the full-screen mode, where most new
+installations of Claude Code start. In full-screen mode Claude Code scrolls the conversation, so the mouse wheel,
+Page Up, Page Down, Ctrl+Home and Ctrl+End go from the writing box to Claude Code. A drag with the mouse selects text
+inside Claude Code, and Claude Code needs `wl-copy`, `xclip` or `xsel` installed to copy that text. To select and copy
+without those programs, hold Shift while dragging, then press Ctrl+Shift+C. To change modes, type `/tui default` or
+`/tui fullscreen`.
 
 In a plain shell, the writing box is the command line. The writing box shows your shell prompt, suggests commands
 from your own history in gray text (Tab accepts the suggestion), searches history with Ctrl+R and keeps the shell's
@@ -139,7 +164,8 @@ Tab completion working.
 
 ### Pointing things out to Claude
 
-The pointer button in the Browser, Media and Chart panels lets you click the exact thing you mean and write a note.
+The pointer button in the Browser (in every tab), Media and Chart panels lets you click the exact thing you mean and
+write a note.
 Claude receives your note together with the element on the web page, the spot in the picture, the moment in the video
 or the bar in the chart, in the same session Claude is already working in.
 
@@ -183,7 +209,7 @@ as before.
    terminals that Ectoshell started. A permission request that waits for your answer receives the answer through the
    same hook.
 3. **Status line.** A small helper program, `ectoshell-statusline`, supplies Claude Code's status line and passes the
-   model name and the amount of context used to the Ectoshell window.
+   model name, the effort and the amount of context used to the Ectoshell window.
 4. **An MCP server inside Ectoshell.** The MCP server gives Claude four tools, served on 127.0.0.1:
 
    | Tool | What the tool does |
@@ -191,11 +217,11 @@ as before.
    | `panel_show` | Brings one of the session's panels to the front: processes, changes, browser, media, chart or usage. |
    | `media_show` | Shows a picture or a video file in the terminal and the Media panel. |
    | `chart_show` | Draws a Vega-Lite chart in the Chart panel, with the chart's rows in a table. |
-   | `browser_open` | Opens a web page in the Browser panel. |
+   | `browser_open` | Opens a web page in the first tab of the Browser panel. |
 
 5. **Browser tools.** When `playwright-mcp` is on `PATH`, the MCP configuration file also lists the Playwright MCP
-   server under the name `ectoshell-browser`. A relay connects Playwright to the Browser panel of the same session and
-   to no other page. The relay reaches the Browser panel through the DevTools port of the panel's Chromium engine, on
+   server under the name `ectoshell-browser`. A relay connects Playwright to the Browser tabs of the same session and
+   to no other page. When Claude opens, picks or closes a tab, the relay has the Ectoshell window do so. The relay reaches the Browser panel through the DevTools port of the panel's Chromium engine, on
    127.0.0.1 (see [Known limits](#known-limits)).
 6. **Claude Code's screen and transcripts.** Ectoshell reads Claude Code's slash command list, Claude Code's menus and
    the Remote Control indicator from the terminal screen, and reads each subagent's work from the transcript file
@@ -228,7 +254,8 @@ or Ctrl+Shift+I opens the web inspector.
 The gear button at the top of the Shells list opens Settings:
 
 - **PC resources.** Chooses which hardware readings appear in the Shells list.
-- **Notices.** Turns the desktop notification for a shell that is waiting for your answer on or off.
+- **Notices.** Turns the desktop notification for a shell that is waiting for your answer on or off. The mark on the
+  window stays on either way.
 - **Shortcut protection.** Ctrl+C copies the selected text and never discards a draft. In the writing box, Ctrl+C
   and Ctrl+D reach the running program only when pressed twice.
 - **Up and Down in the writing box.** Chooses whether the Up and Down keys move the cursor between lines or step
@@ -343,8 +370,8 @@ use a separate home folder with separate settings, history and caches. (`maximiz
 shows a window, and that window opens inside a virtual KWin session the check starts.) No check touches your speakers,
 clipboard, shell history or Claude Code account, and no check opens a print dialog. Where a check needs Claude Code, a
 stand-in program posts the same hook events, so the checks run without Claude Code. Some checks need extra tools:
-ffmpeg (the video checks), openssl (`column.sh`), Node 22 (`panel_input.sh`), `playwright-mcp` (`browser_drive.sh`),
-and `kwin_wayland` with `dbus-run-session` (`maximize_real.sh`).
+ffmpeg (the video checks), openssl (`column.sh`), Node 22 (`panel_input.sh`), `playwright-mcp`
+(`browser_drive.sh`, `browser_tabs.sh`, `file_chooser_claude.sh`), and `kwin_wayland` with `dbus-run-session` (`maximize_real.sh`).
 
 The pictures in this README are recorded with the same test driver, running the real Claude Code in a made-up
 project: `tools/readme/all.sh`.
@@ -358,6 +385,8 @@ project: `tools/readme/all.sh`.
   on a port on 127.0.0.1, and Playwright controls the Browser panel through that port. Chromium refuses web pages that
   try to use the port, but any program running on the same computer can connect to the port and control the pages in
   the Browser panel. On a computer that other people use, do not sign in to websites in the Browser panel.
+- **Claude sees what you are signed in to.** With `playwright-mcp` installed, Claude can read and act in every tab of the
+  session's Browser as you, on every site you are signed in to there. Close a tab you do not want Claude to reach.
 - Playwright's MCP server refuses to control a `file://` page unless the server is started with
   `--allow-unrestricted-file-access`. Ectoshell keeps that default. To let Claude use a local page, serve the page
   over http (`python3 -m http.server`).

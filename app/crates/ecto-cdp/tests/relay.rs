@@ -117,6 +117,6 @@ console.log(JSON.stringify(replies.map((reply) => reply.result.echo)));
     assert_eq!(passed[1]["type"], "mousePressed", "the commands still reach the page: {passed}");
     let told = told.lock().unwrap().clone();
     assert_eq!(told.len(), 3, "each mouse command is told once, and nothing else is: {told:?}");
-    assert_eq!(told[1], ecto_cdp::Pointer { x: 120.5, y: 80.0, pressed: true, count: 2 });
-    assert_eq!(relay.pointer(), Some(ecto_cdp::Pointer { x: 120.5, y: 80.0, pressed: false, count: 3 }), "the pointer is where the last command left it");
+    assert_eq!(told[1], ecto_cdp::Pointer { page: None, x: 120.5, y: 80.0, pressed: true, count: 2 });
+    assert_eq!(relay.pointer(), Some(ecto_cdp::Pointer { page: None, x: 120.5, y: 80.0, pressed: false, count: 3 }), "the pointer is where the last command left it");
 }

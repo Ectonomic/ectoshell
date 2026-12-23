@@ -1,0 +1,4 @@
+[
+ { "waitFile": "OUT/go-NAME", "timeout": 150000 },
+ { "quit": true }
+]

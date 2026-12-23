@@ -32,7 +32,7 @@ fn stopping_a_relay_frees_its_port_and_ends_its_threads() {
 
     let relay = Relay::start(browser.port).unwrap();
     let port = relay.port();
-    relay.show_only(Some("PAGE-A"));
+    relay.show_only(&["PAGE-A"]);
     let mut clients = vec![Client::connect(&relay), Client::connect(&relay)];
     for client in &mut clients {
         client.send(serde_json::json!({"id": 1, "method": "Target.getTargets"}));

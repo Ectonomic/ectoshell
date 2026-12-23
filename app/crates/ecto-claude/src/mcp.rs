@@ -54,12 +54,12 @@ pub const TOOLS: &[Tool] = &[
     },
     Tool {
         name: "browser_open",
-        description: "Open a page in the Browser panel beside the terminal, where the person can see and use it. The panel is a real browser that belongs to this session. To act on the page afterwards (read it, click, type, take a screenshot), use the ectoshell-browser tools when they are listed: they drive this same panel.",
+        description: "Open a page in the Browser panel beside the terminal, where the person can see and use it. The panel is a real browser that belongs to this session. To act on the page afterwards (read it, click, type, take a screenshot), use the ectoshell-browser tools when they are listed: they drive this same panel. The page opens in the Browser's first tab. The person's other tabs, and tabs a page opened, stay open: browser_tabs lists every tab of this session's Browser, and selects, opens and closes one. The tabs may hold pages the person is signed in to, so close or change one only when the work asks for it.",
         schema: || json!({"type": "object", "properties": {"url": {"type": "string", "description": "The page's address, such as http://127.0.0.1:8080/ or https://example.com/."}}, "required": ["url"]}),
     },
 ];
 
-const INSTRUCTIONS: &str = "You are running inside Ectoshell, a terminal with a column of panels beside it. The column belongs to this session: what you show there, the person sees next to your work. These tools open and fill its panels. The Browser panel is a real browser: open a page in it with browser_open first, then drive that page with the ectoshell-browser tools if they are listed (they are the Playwright tools, connected to this panel).";
+const INSTRUCTIONS: &str = "You are running inside Ectoshell, a terminal with a column of panels beside it. The column belongs to this session: what you show there, the person sees next to your work. These tools open and fill its panels. The Browser panel is a real browser: open a page in it with browser_open first, then drive that page with the ectoshell-browser tools if they are listed (they are the Playwright tools, connected to this panel). They see every tab open in this session's Browser, the person's own included: browser_tabs lists them, selecting one brings it to the front of the window, and the other tools then act on that tab.";
 
 fn result(id: &Value, result: Value) -> Value {
     json!({"jsonrpc": "2.0", "id": id, "result": result})

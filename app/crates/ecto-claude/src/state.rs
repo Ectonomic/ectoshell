@@ -194,8 +194,11 @@ pub struct SessionState {
     pub name: String,
     /// The messages Claude sent to other sessions lately, oldest first.
     pub sent: Vec<SentMessage>,
-    /// The model's name as Claude Code shows it ("Opus"), from its status line.
+    /// The model's name as Claude Code shows it ("Opus 5.5"), from its status line. Empty until Claude Code has given one
+    /// (the hook that says a session started carries the model's id, which is no name for a person).
     pub model: String,
+    /// How hard the model was told to think ("high"), from the status line. Empty for a model with no such levels.
+    pub effort: String,
     /// How full the context window is, in percent, when Claude Code has said.
     pub context_percent: Option<u8>,
     pub permission_mode: String,
@@ -448,10 +451,6 @@ pub(crate) fn handle(inner: &Inner, slot: &str, event: &Value, written: &str) ->
         }
         match name.as_str() {
             "SessionStart" => {
-                let model = text(event, "model");
-                if !model.is_empty() {
-                    state.model = model;
-                }
                 state.tasks.clear();
                 state.agents.clear();
                 state.request = None;
@@ -575,7 +574,7 @@ pub(crate) fn handle(inner: &Inner, slot: &str, event: &Value, written: &str) ->
     json!({})
 }
 
-/// What Claude Code hands its status line: the model, and how full the context window is. It arrives once when
+/// What Claude Code hands its status line: the model with its effort, and how full the context window is. It arrives once when
 /// a session opens, which is also how a Claude Code that has not been given anything yet is first heard from.
 pub(crate) fn status_line(inner: &Inner, slot: &str, line: &Value) {
     let model = line.pointer("/model/display_name").and_then(Value::as_str).unwrap_or_default();
@@ -594,12 +593,14 @@ pub(crate) fn status_line(inner: &Inner, slot: &str, line: &Value) {
     let changed = {
         let mut sessions = inner.sessions.lock().unwrap();
         let state = sessions.entry(slot.to_string()).or_default();
-        let before = (state.model.clone(), state.context_percent, state.status, state.session_id.clone(), state.name.clone());
+        let before = (state.model.clone(), state.effort.clone(), state.context_percent, state.status, state.session_id.clone(), state.name.clone());
         if !session_name.is_empty() {
             state.name = session_name;
         }
         if !model.is_empty() {
             state.model = model.to_string();
+            // (With a model that has no levels of effort the field is left out: the one before must not stay beside its name.)
+            state.effort = line.pointer("/effort/level").and_then(Value::as_str).unwrap_or_default().to_string();
         }
         // Claude Code gives no percent early in a session and just after compacting; the last one stands.
         if percent.is_some() {
@@ -614,7 +615,7 @@ pub(crate) fn status_line(inner: &Inner, slot: &str, line: &Value) {
         if state.status == Status::None {
             state.set_status(Status::Idle);
         }
-        before != (state.model.clone(), state.context_percent, state.status, state.session_id.clone(), state.name.clone())
+        before != (state.model.clone(), state.effort.clone(), state.context_percent, state.status, state.session_id.clone(), state.name.clone())
     };
     if changed {
         inner.changed(slot);

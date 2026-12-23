@@ -1,0 +1,51 @@
+#!/usr/bin/python3 -I
+# Stands in for Claude Code in model_name.sh. The kernel names a script after its file, so this program is called "claude", as
+# the real one is. It draws a prompt box with a line of hints under it, as long as Claude Code's get, and takes a line at a
+# time. "status {json}" runs the status line command from this terminal's settings the way Claude Code does, in a shell with
+# the session's description on its input; "end" ends the session as Claude Code does when it is left (its SessionEnd hook) and
+# then this program.
+import json, os, select, signal, subprocess, sys, termios, tty, urllib.request
+HINTS = "  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents · ctrl+t to hide tasks · 2 background shells · esc to interrupt"
+settings = json.load(open(os.environ["ECTOSHELL_SETTINGS"]))
+def status(line):
+    line = {"session_id": "check", "workspace": {"project_dir": os.getcwd()}, **line}
+    subprocess.run(["sh", "-c", settings["statusLine"]["command"]], input=json.dumps(line).encode(), check=True)
+def ended():
+    url = settings["hooks"]["SessionEnd"][0]["hooks"][0]["url"]
+    event = json.dumps({"session_id": "check", "hook_event_name": "SessionEnd"}).encode()
+    urllib.request.urlopen(urllib.request.Request(url, event, {"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["ECTOSHELL_TOKEN"]}), timeout=5).read()
+def draw(text):
+    wide = os.get_terminal_size().columns
+    rows = ["● Ready.", "", "─" * wide, "❯ " + text, "─" * wide, HINTS[:wide - 1]]
+    sys.stdout.write("\x1b[2J\x1b[H" + "\r\n".join(rows) + "\x1b[4;%dH" % (3 + len(text)))
+    sys.stdout.flush()
+fd = sys.stdin.fileno()
+saved = termios.tcgetattr(fd)
+tty.setraw(fd)
+text = b""
+# (The real one draws its box again when the terminal changes size. The signal only wakes the loop: a box drawn from inside the
+# signal would land in the middle of another.)
+woken, wake = os.pipe()
+os.set_blocking(wake, False)
+signal.set_wakeup_fd(wake)
+signal.signal(signal.SIGWINCH, lambda *_: None)
+try:
+    while True:
+        draw(text.decode(errors="replace"))
+        if woken in select.select([fd, woken], [], [])[0]:
+            os.read(woken, 64)
+            continue
+        byte = os.read(fd, 1)
+        if byte in (b"\r", b"\n"):
+            line, text = text.decode(), b""
+            if line.startswith("status "): status(json.loads(line[7:]))
+            elif line == "end":
+                ended()
+                break
+        elif not byte: break
+        elif byte == b"\x7f": text = text[:-1]
+        elif byte == b"\x15": text = b""
+        elif byte >= b" ": text += byte
+finally:
+    sys.stdout.write("\x1b[2J\x1b[H"); sys.stdout.flush()
+    termios.tcsetattr(fd, termios.TCSADRAIN, saved)

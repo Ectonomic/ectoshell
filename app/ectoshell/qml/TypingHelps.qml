@@ -28,8 +28,14 @@ Item {
     property var frontNow: function () { return "claude" }
     // Whose helps: "claude", "shell", or "" for none (no box, a question being answered, another program).
     property string kind: ""
+    // Claude Code is the program in front, whether its prompt box is up or not. A redraw can lose the prompt for a moment
+    // (`kind` is then ""), and Claude Code's line still holds what was typed into it.
+    property bool claudeFront: false
     // What Claude Code's own line holds, as far as this knows.
     property string held: ""
+    // The most characters Claude Code's line can hold by what was typed into it, whatever the screen shows: a Claude Code
+    // that is slow to keep up shows a line that is behind.
+    property int typed: 0
     // The words in the box are not typed into Claude Code: they hold what cannot be typed and erased a key at a
     // time (a pasted page, a tab, characters of several parts). They go as a paste when sent, as before.
     property bool unheld: false
@@ -49,16 +55,27 @@ Item {
     // For a check: what has been typed into the program by this, in order.
     property var typedOut: []
 
+    onClaudeFrontChanged: emptied()
     onKindChanged: {
-        held = ""
         if (kind === "claude")
             reconcile()
+        else if (claudeFront)
+            lostAt = Date.now()
+    }
+    // When Claude Code's prompt was last lost.
+    property double lostAt: 0
+    // Claude Code's line is empty: its words were sent, or this is another Claude Code.
+    function emptied() {
+        held = ""
+        typed = 0
     }
 
     function out(bytes) {
         if (bytes === "")
             return
         typedOut = typedOut.concat([bytes])
+        var erased = bytes.split("\u007f").length - 1
+        typed = Math.max(0, typed - erased) + bytes.length - erased
         term.sendText(bytes)
     }
     // Words that can be typed and erased a key at a time.
@@ -89,9 +106,9 @@ Item {
     }
     // Empty Claude Code's own line, whatever it holds. Erasing an empty line does nothing there.
     function clearProgram() {
-        var most = Math.max(held.length, term.tailLineKnown ? term.tailLine.length : 0)
+        var most = Math.max(held.length, typed, term.tailLineKnown ? term.tailLine.length : 0)
         out("\u007f".repeat(most + 16))
-        held = ""
+        emptied()
     }
 
     // Waiting on the program: `pred` says when it has answered (without one: when the screen has been still for
@@ -147,12 +164,14 @@ Item {
     }
 
     // Take what Claude Code's own line holds as the truth, when the two may have parted (it was just found
-    // again, or a key went to it that this does not follow), and type the box's words from there.
+    // again, or a key went to it that this does not follow), and type the box's words from there. A line that holds the
+    // beginning of what was typed is behind, not another: what was typed is still on its way, and is not typed again.
+    function behind(line) { return line !== "" && held.replace(/\s+/g, " ").startsWith(line.replace(/\s+/g, " ")) }
     function reconcile() {
         if (kind !== "claude" || busy)
             return
         wait(null, 90, 500, function () {
-            if (kind === "claude" && term.tailKind === "claude" && frontNow() === "claude" && term.tailLineKnown && !same(term.tailLine, held))
+            if (kind === "claude" && term.tailKind === "claude" && frontNow() === "claude" && term.tailLineKnown && !same(term.tailLine, held) && !behind(term.tailLine))
                 held = term.tailLine
         })
     }
@@ -181,7 +200,7 @@ Item {
     function takeFromList(key) {
         var before = term.tailLine, words = box.text
         function taken() {
-            held = ""
+            emptied()
             adopting = true
             box.keep(words)
             box.text = ""
@@ -322,7 +341,7 @@ Item {
         var done = function () {
             if (words !== "")
                 term.paste(" " + words)
-            wait(null, 120, 1500, function () { term.sendKey(Qt.Key_Return, 0, "\r"); held = "" }, function () { held = "" })
+            wait(null, 120, 1500, function () { term.sendKey(Qt.Key_Return, 0, "\r"); emptied() }, function () { held = "" })
         }
         var next = function () {
             if (left.length === 0) {
@@ -338,7 +357,16 @@ Item {
         // The erasing is seen to before the first picture goes in.
         wait(null, 60, 600, next, function () { held = "" })
     }
-    function send(words, pictures) {
+    // How long words sent to Claude Code wait for a prompt that is being drawn again, or for a line that is behind.
+    readonly property int sendPatience: 3000
+    function send(words, pictures, since) {
+        since = since || Date.now()
+        // The prompt was there a moment ago. Nothing is written until the prompt is back (`lost`: the kind changed), or has
+        // been gone too long for a redraw.
+        if (kind === "" && claudeFront && Date.now() - lostAt < 1000 && Date.now() - since < sendPatience) {
+            wait(function () { return false }, 0, 1000, function () { sendWritten(words, since) }, function () { send(words, pictures, since) })
+            return
+        }
         if (kind === "claude" && pictures && pictures.length > 0) {
             sendWithPictures(words, pictures)
             return
@@ -348,12 +376,12 @@ Item {
         // (seen with Claude Code 2.1.328), and the words then go as written.
         if (kind === "claude" && term.tailListHeight > 0 && menu !== null && menu.items.length === 0 && menu.claudeChosen >= 0) {
             term.sendKey(Qt.Key_Escape, 0, "")
-            wait(null, 120, 600, function () { sendWritten(words) }, function () { held = "" })
+            wait(null, 120, 600, function () { sendWritten(words, since) }, function () { held = "" })
             return
         }
-        sendWritten(words)
+        sendWritten(words, since)
     }
-    function sendWritten(words) {
+    function sendWritten(words, since) {
         if (kind === "claude" && !unheld && held === words && term.tailLineKnown) {
             wait(function () { return term.tailLineKnown && same(term.tailLine, words) }, 0, 400, function () {
                 if (term.tailLineKnown && same(term.tailLine, words)) {
@@ -363,18 +391,22 @@ Item {
                     term.paste(words)
                     term.sendKey(Qt.Key_Return, 0, "\r")
                 }
-                held = ""
+                emptied()
             }, function () {
-                // Claude Code's prompt went while its line was being read. It holds the words: Enter sends them.
-                out("\r")
+                // Claude Code's prompt went while its line was being read. It is looked at again once it is back; a
+                // Claude Code that is gone holds the words, and Enter sends them.
+                if (claudeFront)
+                    send(words, [], since)
+                else
+                    out("\r")
             })
             return
         }
-        if (kind === "claude")
+        if (kind === "claude" || typed > 0)
             clearProgram()
         term.paste(words)
         term.sendKey(Qt.Key_Return, 0, "\r")
-        held = ""
+        emptied()
         unheld = false
     }
 

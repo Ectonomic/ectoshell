@@ -1,0 +1,8 @@
+[
+ { "wait": 1500 },
+ { "draft": "python3 -I STANDIN OUT/events" }, { "send": true },
+ { "waitFor": "STANDIN link", "timeout": 90000 },
+ { "externally": "https://example.invalid/" },
+ { "waitFor": "STANDIN over", "timeout": 90000 },
+ { "quit": true }
+]

@@ -15,7 +15,7 @@ import Ectoshell
 // {"panelCompose": [composing, chosen]} (an input method's words), {"panelDrop": [x, y,
 // text, [urls]]} (dragged in from outside),
 // {"panelMode": "auto" | "window" | "offscreen"}, {"minimize": true}, {"hide": true}, {"show": true} (in the browser
-// panel's pixels), {"wheel": [notches, x, y]}, {"pointer": [kind, x, y]} (0 press, 1 drag, 2 release, in the terminal's pixels), {"hostTerm": [kind, x, y, fromBottom]}
+// panel's pixels), {"wheel": [notches, x, y]}, {"pointer": [kind, x, y]} (0 press, 1 drag, 2 release, in the terminal's pixels), {"hostTerm": [kind, x, y, fromBottom, modifiers]}
 // (the same through the window as real mouse events, so hover and the held drag's scroll timer run: kind 0 moves,
 // 1 presses, 2 lets go; with fromBottom, y counts from the terminal's bottom edge), {"selection": file},
 // {"set": {"name": value}} (sets properties on `target`), {"quit": true}.
@@ -85,6 +85,7 @@ import Ectoshell
 // other tabs (the panel showing, the tab bar, where the keyboard is, each tab's address, title and facts) and {"tabEval":
 // [panel key or "browser", script]} runs script in a tab's page (its answer is `evaluated` in that page's facts); a press
 // with a button and keys held is {"hostPointer": [kind, x, y, button, modifiers]} (button 4 is the middle one).
+// {"onTab": "browser:1"} has the steps that press on the page, tell it things or save what it answers act on that tab ({"onTab": "browser"}: the first again).
 // {"devtoolsFacts": file} saves each web inspector open (by its page's panel key) and {"devtoolsClose": key} presses its close button.
 // The Media panel's pointing: {"media": {"at": n, "zoom": z, "turns": k, "drag": [x, y], "seek": ms, "pointing": bool,
 // "note": text, "escape": true}}, {"mediaPress": [u, v]} (a press where that share of the picture's or video's own
@@ -134,8 +135,9 @@ Item {
     property var view: null
     // An object whose properties {"set": ...} may change, for driving the window's own state in a test.
     property var target: null
-    // The browser panel, for steps that press and drag on its page.
+    // The Browser tab that steps press, drag and read, and its key: the first one unless {"onTab": key} says another.
     property var panel: null
+    property string onTab: "browser"
     // The session's runs, for steps that read the list and stop one.
     property var runs: null
     // The Media panel, for steps that read what it shows.
@@ -463,6 +465,17 @@ Item {
             if (waited >= (s.timeout || 15000))
                 console.warn("step " + stepIndex + ": timed out waiting for " + JSON.stringify(s.waitFor))
             waited = 0
+        } else if (s.waitFile !== undefined) {
+            // Wait until a file is there: a check's program outside the window (one that drags files onto it) says so.
+            if (launch.fileKind(s.waitFile) === "missing" && waited < (s.timeout || 15000)) {
+                waited += 100
+                stepper.interval = 100
+                stepper.start()
+                return
+            }
+            if (waited >= (s.timeout || 15000))
+                console.warn("step " + stepIndex + ": timed out waiting for the file " + s.waitFile)
+            waited = 0
         } else if (s.text !== undefined) {
             term.sendText(s.text)
         } else if (s.type !== undefined) {
@@ -488,7 +501,7 @@ Item {
         } else if (s.pointer !== undefined) {
             term.pointer(s.pointer[0], s.pointer[1], s.pointer[2])
         } else if (s.hostTerm !== undefined) {
-            term.hostPointer(s.hostTerm[0], s.hostTerm[1], s.hostTerm[2], s.hostTerm[3] === true || s.hostTerm[3] === 1)
+            term.hostPointer(s.hostTerm[0], s.hostTerm[1], s.hostTerm[2], s.hostTerm[3] === true || s.hostTerm[3] === 1, s.hostTerm[4] || 0)
         } else if (s.panelClick !== undefined) {
             panel.click(s.panelClick[0], s.panelClick[1])
         } else if (s.panelDrag !== undefined) {
@@ -528,6 +541,9 @@ Item {
             panel.typeText(s.panelType)
         } else if (s.panelWheel !== undefined) {
             panel.wheel(s.panelWheel[0], s.panelWheel[1], s.panelWheel[2])
+        } else if (s.externally !== undefined) {
+            // Open an address as a link does outside a check. The check stands in for the program that opens it.
+            Qt.openUrlExternally(s.externally)
         } else if (s.draft !== undefined) {
             writing.text = s.draft
             writing.cursorToEnd()
@@ -788,11 +804,18 @@ Item {
             launch.writeFile(s.boxFacts, JSON.stringify({
                 painted: term.layoutFacts().painted,
                 pictures: writing.pictures.map(p => p.path), canSend: writing.canSend,
-                shows: writing.live, there: writing.visible, dim: writing.opacity, typing: writing.typing, termKeys: term.activeFocus, boxHeight: writing.height, prefix: writing.prefix, guardHint: writing.guardHint, copied: term.lastCopied(), cursorAt: writing.cursorAt, cursor: writing.cursorPosition, prefixWide: writing.prefixWide, footer: writing.footer, text: writing.text, draftShown: !writing.draftHidden, asking: writing.asking,
+                shows: writing.live, there: writing.visible, dim: writing.opacity, typing: writing.typing, termKeys: term.activeFocus, boxHeight: writing.height, prefix: writing.prefix, guardHint: writing.guardHint, copied: term.lastCopied(), cursorAt: writing.cursorAt, cursor: writing.cursorPosition, prefixWide: writing.prefixWide, footer: writing.footer, foot: writing.footFacts(), text: writing.text, draftShown: !writing.draftHidden, asking: writing.asking,
                 selected: writing.hasSelection, history: writing.history.slice(-6), historyCount: writing.history.length,
                 upDown: writing.upDown, suggestion: writing.suggestion, searching: writing.searching,
                 tailKind: term.tailKind, tailFound: term.tailFound, tailRow: term.tailRow, tailHeight: term.tailHeight, tailText: term.tailText,
                 takesKeys: term.takesKeys, rows: term.rows, termHeight: term.height, boxTop: writing.y }))
+        } else if (s.dropFacts !== undefined) {
+            // Where a drop would go and what shows it, with the places that take one in the window's own pixels.
+            var dropAt = function (item) { var p = item.mapToItem(null, 0, 0); return [p.x, p.y, item.width, item.height] }
+            launch.writeFile(s.dropFacts, JSON.stringify({
+                into: view.dropArea.into, over: view.dropArea.over, ring: view.dropMark.visible ? dropAt(view.dropMark) : null,
+                area: dropAt(view.dropArea), box: dropAt(writing), terminal: dropAt(term), window: [win.width, win.height],
+                live: writing.live, text: writing.text, pictures: writing.pictures.map(p => p.path), termKeys: term.activeFocus }))
         } else if (s.recall !== undefined) {
             writing.recall(s.recall)
         } else if (s.boxKey !== undefined) {
@@ -1027,6 +1050,8 @@ Item {
             win.railOpen = s.foldRail
         } else if (s.foldFacts !== undefined) {
             launch.writeFile(s.foldFacts, JSON.stringify({ now: win.foldFacts(), noted: foldLog }))
+        } else if (s.onTab !== undefined) {
+            onTab = s.onTab
         } else if (s.tell !== undefined) {
             panel.tell(s.tell[0], s.tell[1])
         } else if (s.pageFacts !== undefined) {

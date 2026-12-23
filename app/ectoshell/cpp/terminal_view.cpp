@@ -1033,8 +1033,10 @@ QSGNode *TerminalView::updatePaintNode(QSGNode *oldNode, UpdatePaintNodeData *)
         QMatrix4x4 matrix;
         // A row of the program's own prompt is not drawn: the window's writing box stands in for it.
         // Claude Code's own list under its prompt is drawn after all, moved to where the window wants it.
-        const bool inTail = frame.tail_from >= 0 && k >= frame.tail_from && !frame.tail_drawn;
-        const bool listed = inTail && frame.tail_list_from >= 0 && k >= frame.tail_list_from && m_tailListTop >= 0;
+        // (In Claude Code's full-screen mode the list lies above the prompt, over the conversation: not drawn there either.)
+        const bool listAbove = frame.tail_list_from >= 0 && frame.tail_list_from < frame.tail_from;
+        const bool inTail = frame.tail_from >= 0 && k >= (listAbove ? frame.tail_list_from : frame.tail_from) && !frame.tail_drawn;
+        const bool listed = inTail && !listAbove && frame.tail_list_from >= 0 && k >= frame.tail_list_from && m_tailListTop >= 0;
         const bool hidden = inTail && !listed;
         const qreal top = listed ? m_tailListTop + (k - frame.tail_list_from) * qreal(m_lineHeight) : layout.rowTop[size_t(k)];
         matrix.translate(0, hidden ? 1.0e6f : float(top - (m_paddingY + k * qreal(m_lineHeight))));
@@ -1766,6 +1768,11 @@ void TerminalView::setTailKind(const QString &kind)
     update();
 }
 
+bool TerminalView::fullScreenProgram() const
+{
+    return d->core && (*d->core)->alternate_screen();
+}
+
 void TerminalView::setTailListTop(qreal top)
 {
     if (qAbs(m_tailListTop - top) < 0.01)
@@ -1898,6 +1905,26 @@ QStringList TerminalView::picturesAsIfCopied(const QString &file, bool asFile)
     else
         mime.setImageData(QImage(file));
     return picturesIn(&mime);
+}
+
+QStringList TerminalView::localFiles(const QVariantList &urls) const
+{
+    QStringList files;
+    for (const QVariant &each : urls) {
+        const QUrl url = each.toUrl();
+        if (url.isLocalFile() && !url.toLocalFile().isEmpty())
+            files.append(url.toLocalFile());
+    }
+    return files;
+}
+
+QStringList TerminalView::pictureFiles(const QStringList &files) const
+{
+    QStringList pictures;
+    for (const QString &file : files)
+        if (isPictureFile(file))
+            pictures.append(file);
+    return pictures;
 }
 
 bool TerminalView::hasSelection()

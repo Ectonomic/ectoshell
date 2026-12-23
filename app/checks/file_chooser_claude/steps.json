@@ -1,0 +1,22 @@
+[
+ { "wait": 3500 },
+ { "hostPointer": [0, 150, 80], "wait": 100 }, { "hostPointer": [1, 150, 80], "wait": 60 }, { "hostPointer": [2, 150, 80], "wait": 1500 },
+ { "showPanel": "processes", "wait": 300 },
+ { "draft": "python3 -I DRIVE" }, { "send": true },
+ { "waitFor": "WANT person-pressed", "timeout": 30000 }, { "wait": 400 },
+ { "onTab": "browser:1" },
+ { "hostPointer": [0, 60, 90], "wait": 100 }, { "hostPointer": [1, 60, 90], "wait": 60 }, { "hostPointer": [2, 60, 90], "wait": 1200 },
+ { "chooser": { "facts": "OUT/person.json" } },
+ { "chooser": { "press": ["cancel", 0, 0] }, "wait": 600 },
+ { "chooser": { "facts": "OUT/canceled.json" } },
+ { "signal": "OUT/person-pressed" },
+ { "waitFor": "WANT claude-pressed", "timeout": 30000 }, { "wait": 600 },
+ { "chooser": { "facts": "OUT/claude.json" } },
+ { "signal": "OUT/claude-pressed" },
+ { "waitFor": "WANT person-again", "timeout": 30000 }, { "wait": 300 },
+ { "hostPointer": [0, 60, 90], "wait": 100 }, { "hostPointer": [1, 60, 90], "wait": 60 }, { "hostPointer": [2, 60, 90], "wait": 1200 },
+ { "chooser": { "facts": "OUT/again.json" } },
+ { "signal": "OUT/person-again" },
+ { "waitFor": "DRIVE over", "timeout": 30000 },
+ { "quit": true }
+]
