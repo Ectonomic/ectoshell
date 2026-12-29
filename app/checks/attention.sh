@@ -36,7 +36,7 @@ compositor=\$!
 for _ in \$(seq 100); do [ -S "\$XDG_RUNTIME_DIR/$socket" ] && break; sleep 0.1; done
 sleep 1
 WAYLAND_DISPLAY=$socket timeout 120 python3 -I "$here/attention/drive.py" "$here/attention" "$work" "$app"
-kill \$compositor
+kill \$compositor; wait \$compositor 2>/dev/null || true  # (KWin writes its settings as it ends: the folder goes after.)
 RUN
 dbus-run-session -- bash "$work/run.sh" > "$work/session.log" 2>&1 || true
 [ -n "${KEEP:-}" ] && { mkdir -p "$KEEP"; cp "$work"/*.log "$work"/*.json "$KEEP"/; } || true

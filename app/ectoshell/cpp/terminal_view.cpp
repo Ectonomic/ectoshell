@@ -326,6 +326,18 @@ void ecto::pre_app_init()
     // another reason (a memory limit in the environment) must not open the port to every page.
     if (!browserFlags.contains("--remote-allow-origins"))
         browserFlags += " --remote-allow-origins=http://ectoshell.invalid";
+    // The pages are composited by Chromium's software compositor, whatever the graphics card. Qt WebEngine's GPU
+    // compositor can freeze the window for good where Qt has no GBM (NVIDIA's own driver; Qt then has Chromium draw
+    // with Vulkan): to draw a page's frame, the thread drawing the window holds the lock of Qt's compositor list and
+    // waits for Chromium's GPU thread to make the frame's picture (NativeSkiaOutputDevice::Buffer::skImage), while
+    // the GPU thread, giving a new page (a tab opened) or a closed one its compositor, waits for that same lock to
+    // write to it (Compositor::bind and unbind). A page playing media draws frames all the time, so opening or closing
+    // a tab meanwhile was enough. The software compositor has no such wait, and it is used whatever other flags the
+    // app was started with (app/checks/media_tabs.sh shows the window answering). A looping video played as smoothly
+    // and used about as much processor time with it. Once Qt's own code loses the wait, GPU compositing can come back
+    // where Qt has GBM, after media_tabs.sh has passed on an NVIDIA machine.
+    if (!browserFlags.contains("--disable-gpu-compositing"))
+        browserFlags += " --disable-gpu-compositing";
     qputenv("QTWEBENGINE_CHROMIUM_FLAGS", browserFlags);
     // Qt's video module announces itself and describes every file it opens (the Media panel's videos). Those
     // are notices, not faults; they stay out of the terminal and the journal unless the person asks for them.

@@ -65,7 +65,7 @@ export WAYLAND_DISPLAY=$socket QT_QPA_PLATFORM=wayland DISPLAY= QT_FORCE_STDERR_
 shown=\$!
 timeout $seconds python3 -I "$here/browser_keys/driver.py" "$dir" "$dir/plan.json" > "$dir/driver.log" 2>&1 || true
 wait \$shown || true
-kill \$compositor
+kill \$compositor; wait \$compositor 2>/dev/null || true  # (KWin writes its settings as it ends: the folder goes after.)
 RUN
   dbus-run-session -- bash "$dir/run.sh" > "$dir/session.log" 2>&1 || true
 }

@@ -73,7 +73,7 @@ export WAYLAND_DISPLAY=$socket QT_QPA_PLATFORM=wayland DISPLAY= QT_FORCE_STDERR_
 shown=\$!
 timeout 170 python3 -I "$here/file_drop/drag.py" "$work" "$qml" "$here/file_drop/source.qml" > "$work/drag.log" 2>&1 || true
 wait \$shown || true
-kill \$compositor
+kill \$compositor; wait \$compositor 2>/dev/null || true  # (KWin writes its settings as it ends: the folder goes after.)
 RUN
 dbus-run-session -- bash "$work/run.sh" > "$work/session.log" 2>&1 || true
 python3 -I - "$work" "$d" <<'PYEOF'

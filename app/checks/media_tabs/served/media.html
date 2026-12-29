@@ -1,0 +1,12 @@
+<!doctype html>
+<title>Media</title>
+<style>
+  body { margin: 0; font: 16px sans-serif; }
+  button, a { display: block; width: 300px; height: 60px; margin: 0 0 10px; background: #dde; border: 0; font: 16px sans-serif; }
+  video { width: 640px; height: 360px; display: block; }
+</style>
+<button id="play" onclick="document.querySelectorAll('video, audio').forEach(m => m.play())">Play</button>
+<button id="open" onclick="window.open('media.html?tab=' + Date.now())">window.open from a press</button>
+<a id="blank" href="other.html" target="_blank">A link with target _blank</a>
+<video id="v" src="clip.webm" loop playsinline></video>
+<audio id="a" src="clip.webm" loop></audio>

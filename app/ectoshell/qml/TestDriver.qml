@@ -108,6 +108,8 @@ import Ectoshell
 // {"wordClicks": {"line": text, "at": word, "into": n, "clicks": n}} clicks a word of the screen line that starts with
 // `line` (n letters into `at`) as Qt delivers the clicks of a double or triple click; go on with {"selection": file}.
 // {"signal": file} writes a file a stand-in is waiting for.
+// {"heartbeat": file} writes the time and the step under way into a file every 200 milliseconds from then on, from the
+// window's own thread: a check's watch outside the app reads it to tell a window that stopped answering.
 // The column: {"colPointer": [kind, x, y]} sends a pointer event to the real window at a place in the column (kind 0
 // moves, 1 presses, 2 lets go; x is a number of the column's pixels, or "tab:key", "close:key" or "seam", each with
 // a "+n" or "-n" after it, in the place the tab bar and the seam were when the press was made; y counts from the
@@ -226,6 +228,14 @@ Item {
             if (words !== recordText) { frame.text = words; recordText = words }
             recordFrames.push(frame)
         }
+    }
+
+    property string heartbeatFile: ""
+    Timer {
+        interval: 200
+        repeat: true
+        running: driver.heartbeatFile !== ""
+        onTriggered: launch.writeFile(driver.heartbeatFile, JSON.stringify({ t: Date.now(), step: driver.stepIndex }))
     }
 
     Timer {
@@ -1094,6 +1104,9 @@ Item {
         } else if (s.pageButtons !== undefined) {
             // Where each toolbar button is and whether it can be pressed.
             launch.writeFile(s.pageButtons, JSON.stringify(panel.tell("buttons", null)))
+        } else if (s.heartbeat !== undefined) {
+            heartbeatFile = s.heartbeat
+            launch.writeFile(heartbeatFile, JSON.stringify({ t: Date.now(), step: stepIndex }))
         } else if (s.tabFacts !== undefined) {
             // The Browser's tabs: which panel shows, the tabs in the bar, and each tab's page (its address, title and facts).
             launch.writeFile(s.tabFacts, JSON.stringify(view.tabFacts()))

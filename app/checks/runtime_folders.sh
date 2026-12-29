@@ -54,7 +54,7 @@ touch "$work/go-looked"; wait \$looked
 ls "\$run" > "$work/after.txt"
 touch "$work/go-replaced"; wait \$replaced
 ls "\$run" > "$work/last.txt"
-kill \$other; kill \$compositor
+kill \$other; kill \$compositor; wait \$compositor 2>/dev/null || true  # (KWin writes its settings as it ends.)
 RUN
 dbus-run-session -- timeout 150 bash "$work/run.sh" > "$work/session.log" 2>&1 || true
 python3 -I - "$work" <<'PYEOF'

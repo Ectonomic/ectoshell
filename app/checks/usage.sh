@@ -25,7 +25,8 @@ def clock(at):
     return f"{(t.tm_hour % 12) or 12}{'' if t.tm_min == 0 else ':%02d' % t.tm_min}{'am' if t.tm_hour < 12 else 'pm'}"
 months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 end = time.localtime(week_end)
-(work / "env").write_text(f"USAGE_WEEK_RESETS='{months[end.tm_mon - 1]} {end.tm_mday}, {clock(week_end)}'\nUSAGE_SESSION_RESETS='{clock(session_end)}'\n")
+# Claude Code 2.1.358 gives the year of a reset ("Jan 3, 2027, 10pm"); earlier ones gave none. The check uses the year.
+(work / "env").write_text(f"USAGE_WEEK_RESETS='{months[end.tm_mon - 1]} {end.tm_mday}, {end.tm_year}, {clock(week_end)}'\nUSAGE_SESSION_RESETS='{clock(session_end)}'\n")
 def reply(n, model, at, dollars, per_million):
     stamp = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(at))
     return json.dumps({"parentUuid": "p", "type": "assistant", "uuid": f"u{n}", "requestId": f"req_{n}", "timestamp": stamp,

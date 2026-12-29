@@ -45,7 +45,7 @@ export WAYLAND_DISPLAY=$socket QT_QPA_PLATFORM=wayland DISPLAY= QT_FORCE_STDERR_
 shown=\$!
 timeout 140 python3 -I "$here/page_cursor/pointer.py" "$work" > "$work/pointer.log" 2>&1 || true
 wait \$shown || true
-kill \$compositor
+kill \$compositor; wait \$compositor 2>/dev/null || true  # (KWin writes its settings as it ends: the folder goes after.)
 RUN
 dbus-run-session -- bash "$work/run.sh" > "$work/session.log" 2>&1 || true
 python3 -I - "$work" "$here/page_cursor/cells.json" "${PANEL_MODE:-}" <<'PYEOF'

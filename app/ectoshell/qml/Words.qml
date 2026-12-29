@@ -37,15 +37,16 @@ QtObject {
         return count(minutes, "minute")
     }
     // The moment Claude Code's words for a reset name ("Nov 22, 10pm (America/New_York)", "3pm"), in milliseconds
-    // since 1970, read as this machine's own time; 0 for words that are not a time. The words carry no year, and a
-    // time alone no day: the moment is the one nearest ahead of `nowMs`.
+    // since 1970, read as this machine's own time; 0 for words that are not a time. The words may carry no year
+    // ("Nov 22, 10pm"; Claude Code 2.1.358 gives one, "Jan 3, 2027, 10pm", when the reset falls in another year),
+    // and a time alone no day: with no year the moment is the one nearest ahead of `nowMs`.
     function moment(words, nowMs) {
         var text = String(words || "").replace(/\(.*?\)/g, "").trim()
-        var m = /^(?:([A-Za-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?(?:,| at|, at)? )?(\d{1,2})(?::(\d{2}))? ?([ap])\.?m\.?$/i.exec(text)
+        var m = /^(?:([A-Za-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?(?:,? (\d{4}))?(?:,| at|, at)? )?(\d{1,2})(?::(\d{2}))? ?([ap])\.?m\.?$/i.exec(text)
         if (!m)
             return 0
-        var hour = parseInt(m[3]) % 12 + (m[5].toLowerCase() === "p" ? 12 : 0)
-        var minute = m[4] ? parseInt(m[4]) : 0
+        var hour = parseInt(m[4]) % 12 + (m[6].toLowerCase() === "p" ? 12 : 0)
+        var minute = m[5] ? parseInt(m[5]) : 0
         var now = new Date(nowMs)
         if (!m[1]) {
             var today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, minute).getTime()
@@ -55,6 +56,8 @@ QtObject {
         var month = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(m[1].slice(0, 3).toLowerCase())
         if (month < 0)
             return 0
+        if (m[3])
+            return new Date(parseInt(m[3]), month, parseInt(m[2]), hour, minute).getTime()
         var at = new Date(now.getFullYear(), month, parseInt(m[2]), hour, minute).getTime()
         return at < nowMs - 182 * 86400000 ? new Date(now.getFullYear() + 1, month, parseInt(m[2]), hour, minute).getTime() : at
     }

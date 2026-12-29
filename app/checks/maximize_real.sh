@@ -29,7 +29,7 @@ for _ in range(100):
 time.sleep(1)' $socket
 (cd "$work/folder" && HOME="$work/home" HISTFILE= WAYLAND_DISPLAY=$socket QT_QPA_PLATFORM=wayland DISPLAY= ECTO_PROGRAM="bash --norc --noprofile" \
    ECTO_SETTINGS_FILE="$work/settings.ini" QT_FORCE_STDERR_LOGGING=1 ECTO_SCRIPT="$work/steps.json" timeout 60 "$app" > "$work/app.log" 2>&1) || true
-kill \$compositor
+kill \$compositor; wait \$compositor 2>/dev/null || true  # (KWin writes its settings as it ends: the folder goes after.)
 RUN
 dbus-run-session -- bash "$work/run.sh" > "$work/session.log" 2>&1 || true
 python3 -I - "$work" <<'PYEOF'

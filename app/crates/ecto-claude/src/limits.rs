@@ -1,8 +1,11 @@
 //! The plan's usage limits, read from Claude Code's own `/usage` text.
 //!
 //! Claude Code prints lines such as "Current week (all models): 8% used · resets Nov 22, 10pm". Each line that
-//! reads that way is a limit. The names are taken from the text, never from a list kept here, so a plan with a
-//! limit this code has never seen (another model's) shows up by itself.
+//! reads that way is a limit, when it stands at the left edge in the limits section (the lines before the first
+//! section after them: Claude Code 2.1.358 follows them with "What's contributing to your usage?" and lists of
+//! its own). The names are taken from the text, never from a list kept here, so a plan with a limit this code
+//! has never seen (another model's) shows up by itself. After the percent, the parts are set apart by " · ":
+//! the reset is the one that begins "resets", and any other (2.1.358 adds "day 2 of 7") is passed over.
 //!
 //! The one limit named here is the rolling five-hour limit, which not every account has. Claude Code's text calls
 //! it "Current session"; its status line gives it too, as `rate_limits.five_hour`, with every reply and at no
@@ -78,7 +81,8 @@ fn capitalize(word: &str) -> String {
 
 /// One line of the text, when it states a limit.
 fn parse_line(line: &str) -> Option<Limit> {
-    let rest = line.trim().strip_prefix("Current ")?;
+    // A limit stands at the left edge. An indented line belongs to a list under a heading.
+    let rest = line.trim_end().strip_prefix("Current ")?;
     let (what, after) = rest.split_once(':')?;
     let after = after.trim();
     let (number, tail) = after.split_once('%')?;
@@ -100,13 +104,29 @@ fn parse_line(line: &str) -> Option<Limit> {
         None if what.trim().eq_ignore_ascii_case(SESSION) => (FIVE_HOUR.to_string(), SESSION, ""),
         None => (capitalize(what.trim()), what.trim(), ""),
     };
-    let resets = tail.split_once("resets").map(|(_, when)| when.trim().to_string()).unwrap_or_default();
+    // The parts after "used" are set apart by "·"; the reset is the part that begins "resets", wherever it stands.
+    let resets = tail
+        .split('·')
+        .find_map(|part| part.trim().strip_prefix("resets"))
+        .map(|when| when.trim().to_string())
+        .unwrap_or_default();
     (!name.is_empty()).then_some(Limit { name, percent, resets, period: period.to_lowercase(), models: models.to_string(), resets_at: 0 })
 }
 
-/// Every limit stated in Claude Code's `/usage` text, in the order it gave them.
+/// Every limit stated in Claude Code's `/usage` text, in the order it gave them. The limits are the lines of the
+/// first section that holds any; once a line that is no limit follows them (a heading, such as 2.1.358's "What's
+/// contributing to your usage?"), what comes after is another section, and a line there that looks like a limit
+/// is not one.
 pub fn parse(text: &str) -> Vec<Limit> {
-    text.lines().filter_map(parse_line).collect()
+    let mut limits = Vec::new();
+    for line in text.lines().filter(|line| !line.trim().is_empty()) {
+        match parse_line(line) {
+            Some(limit) => limits.push(limit),
+            None if !limits.is_empty() => break,
+            None => {}
+        }
+    }
+    limits
 }
 
 /// Ask Claude Code for the plan's usage. This starts a short Claude Code run that asks no model anything and

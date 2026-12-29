@@ -1,9 +1,13 @@
 #!/usr/bin/python3 -I
 # Stands in for Claude Code when Ectoshell reads the plan's limits (it is run as Claude Code is: with "-p",
 # "--no-session-persistence" and "/usage"). It prints limits in Claude Code's own words, with the resets the check
-# worked out from the time it runs at: USAGE_WEEK_RESETS such as "Nov 22, 10pm", USAGE_SESSION_RESETS such as "3pm".
+# worked out from the time it runs at: USAGE_WEEK_RESETS such as "Jan 3, 2027, 10pm", USAGE_SESSION_RESETS such as "3pm".
+# The text is the shape of Claude Code 2.1.358's: a "day N of 7" part before the week's reset, and after the limits a
+# section of its own whose lines begin with percents, none of which is a limit.
 import os
 print("You are currently using your subscription to power your Claude Code usage\n")
 print(f"Current session: 41% used · resets {os.environ['USAGE_SESSION_RESETS']} (America/New_York)")
-print(f"Current week (all models): 31% used · resets {os.environ['USAGE_WEEK_RESETS']} (America/New_York)")
+print(f"Current week (all models): 31% used · day 2 of 7 · resets {os.environ['USAGE_WEEK_RESETS']} (America/New_York)")
 print(f"Current week (Fable): 47% used · resets {os.environ['USAGE_WEEK_RESETS']} (America/New_York)")
+print("\nWhat's contributing to your usage?\nApproximate · sessions on this machine only · shares overlap\n")
+print("Last 24h · 1624 requests · 4 sessions\n  83%  Start fresh when you switch tasks · run /clear\n  Top MCP servers: playwright 3%")

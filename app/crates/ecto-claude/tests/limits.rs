@@ -75,3 +75,54 @@ fn each_limit_says_what_it_runs_over_and_which_models_it_counts() {
     let five = merged(&[], 0, Some(Window { percent: 63, resets_at: 5000, seen_at: 950 }), 1000);
     assert_eq!((five[0].period.as_str(), five[0].resets_at), ("session", 5000));
 }
+
+/// What Claude Code 2.1.358 prints for `/usage`, whole (the list under "Last 7d" is cut short, as it was seen).
+const USAGE_2_1_358: &str = "You are currently using your subscription to power your Claude Code usage\n\
+\n\
+Current week (all models): 5% used · day 2 of 7 · resets Jan 3, 2027, 10pm (America/New_York)\n\
+Current week (Fable): 6% used · resets Jan 3, 2027, 10pm (America/New_York)\n\
+\n\
+What's contributing to your usage?\n\
+Approximate · sessions on this machine only · shares overlap\n\
+\n\
+Last 24h · 1624 requests · 4 sessions\n\
+\x20 83%  Start fresh when you switch tasks · run /clear\n\
+\x20 72%  Review sessions active over many hours · whole sessions with requests in 8 or more separate hours\n\
+\x20 49%  Check which model \"general-purpose\" subagents use\n\
+\x20 Top subagents: general-purpose 49%, fork 24%, design-and-copy-rulings 2%\n\
+\x20 Top MCP servers: playwright 3%\n\
+\n\
+Last 7d · 4122 requests · 5 sessions\n\
+\x20 98%  Review sessions active over many hours · whole sessions with requests in 8 or more separate hours\n";
+
+#[test]
+fn claude_code_2_1_358_gives_the_week_and_the_fable_week_and_nothing_else() {
+    let limits = parse(USAGE_2_1_358);
+    let said: Vec<_> = limits.iter().map(|l| (l.name.as_str(), l.percent, l.resets.as_str(), l.period.as_str(), l.models.as_str())).collect();
+    assert_eq!(
+        said,
+        [
+            ("Week", 5, "Jan 3, 2027, 10pm (America/New_York)", "week", ""),
+            ("Fable", 6, "Jan 3, 2027, 10pm (America/New_York)", "week", "Fable"),
+        ]
+    );
+}
+
+#[test]
+fn a_part_between_the_percent_and_the_reset_is_not_the_reset_and_does_not_hide_it() {
+    let line = |parts: &str| parse(&format!("Current week (all models): 5% used{parts}\n"));
+    for parts in [" · day 2 of 7 · resets Jan 3, 10pm", " · day 2 of 7 · a new part · resets Jan 3, 10pm", " · resets Jan 3, 10pm · day 2 of 7", " · resets Jan 3, 10pm"] {
+        let limits = line(parts);
+        assert_eq!((limits.len(), limits[0].percent, limits[0].resets.as_str()), (1, 5, "Jan 3, 10pm"), "{parts}");
+    }
+    assert_eq!(line(" · day 2 of 7")[0].resets, "");
+}
+
+#[test]
+fn only_a_top_level_line_in_the_limits_section_is_a_limit() {
+    // Indented, as the contributing lists are, or in a section after the limits: not limits.
+    assert!(parse("  Current week (all models): 9% used · resets Jan 3, 10pm\n").is_empty());
+    assert_eq!(parse("Current week (Fable): 9% used\n").len(), 1);
+    let later = "Current week (all models): 5% used\n\nWhat's contributing to your usage?\nCurrent week (Fable): 9% used\nCurrent session: 3% used\n";
+    assert_eq!(parse(later).iter().map(|l| (l.name.as_str(), l.percent)).collect::<Vec<_>>(), [("Week", 5)]);
+}
