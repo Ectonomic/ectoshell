@@ -250,11 +250,23 @@ Window {
         id: shellComponent
         SessionView { anchors.fill: parent }
     }
-    // The shortcuts Konsole has for its tabs.
-    Shortcut { sequence: "Ctrl+Shift+T"; onActivated: win.newSession() }
+    // The shortcuts Konsole has for its tabs. While the keyboard is in a Browser tab, Ctrl+Shift+T and Ctrl+PgUp and
+    // Ctrl+PgDown are the Browser's own (below), as they are in every browser.
+    Shortcut { sequence: "Ctrl+Shift+T"; enabled: !win.browserKeys; onActivated: win.newSession() }
     Shortcut { sequence: "Ctrl+Shift+W"; onActivated: if (win.view) win.closeAsked(win.view) }
-    Shortcut { sequence: "Ctrl+PgDown"; onActivated: win.stepSession(1) }
-    Shortcut { sequence: "Ctrl+PgUp"; onActivated: win.stepSession(-1) }
+    Shortcut { sequence: "Ctrl+PgDown"; enabled: !win.browserKeys; onActivated: win.stepSession(1) }
+    Shortcut { sequence: "Ctrl+PgUp"; enabled: !win.browserKeys; onActivated: win.stepSession(-1) }
+    // The keys a browser keeps for its tabs before the page sees them (Chrome's reserved keys, and Firefox's): close the
+    // tab, a new tab, the last closed tab again, and the next and the previous tab. Only while the keyboard is in one of
+    // the Browser's tabs (the page, its address field, its find bar), in this window or its full screen one; anywhere
+    // else these keys go where they always did (Ctrl+W to the shell). The Browser's other keys are the page's first, as
+    // in Chrome, and the Browser takes those the page leaves (BrowserPage.qml's `pageKey`).
+    readonly property bool browserKeys: view !== null && (win.active || fullWin.active) && view.browserTabs.indexOf(view.keyPanel()) >= 0
+    Shortcut { sequences: ["Ctrl+W", "Ctrl+F4"]; context: Qt.ApplicationShortcut; enabled: win.browserKeys; onActivated: win.view.browserKey("close", 0) }
+    Shortcut { sequence: "Ctrl+T"; context: Qt.ApplicationShortcut; enabled: win.browserKeys; onActivated: win.view.browserKey("new", 0) }
+    Shortcut { sequence: "Ctrl+Shift+T"; context: Qt.ApplicationShortcut; enabled: win.browserKeys; onActivated: win.view.browserKey("reopen", 0) }
+    Shortcut { sequences: ["Ctrl+Tab", "Ctrl+PgDown"]; context: Qt.ApplicationShortcut; enabled: win.browserKeys; onActivated: win.view.browserKey("step", 1) }
+    Shortcut { sequences: ["Ctrl+Shift+Tab", "Ctrl+PgUp"]; context: Qt.ApplicationShortcut; enabled: win.browserKeys; onActivated: win.view.browserKey("step", -1) }
 
     // The keyboard's regions. Tab goes through the buttons and controls one after the other, but in the terminal and in the
     // writing box Tab belongs to the shell (completion, a tab character), and in a Browser page to the page, so Tab cannot

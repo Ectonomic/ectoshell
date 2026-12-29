@@ -15,6 +15,9 @@
  { "stateFacts": "OUT/p-state1.json" },
  { "panelProps": ["OUT/p-title.json", ["address", "title"]] },
  { "winKey": [16777269, 0, ""], "wait": 300 },
+ { "focusFacts": { "file": "OUT/p-address.json" } },
+ { "panelProps": ["OUT/p-field.json", ["addressFacts"]] },
+ { "winKey": [16777269, 0, ""], "wait": 300 },
  { "stateFacts": "OUT/p-state2.json" },
  { "focusFacts": { "file": "OUT/p-left.json" } },
  { "quit": true }

@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- page_cursor.sh: sixteen areas, one for each pointer a page can ask for, in a grid that fills the page's first screen;
+     below it the page goes on, for the wheel to scroll, and the title says how far down it is. -->
+<html><head><title>Pointers top:0</title><style>html,body{margin:0}#g{display:grid;grid-template-columns:repeat(4,25vw);grid-template-rows:repeat(4,25vh)}#g>*{box-sizing:border-box;border:1px solid #ccc;user-select:none;overflow:hidden;font:14px sans-serif}a{display:block}#text{user-select:text;line-height:16px}</style></head><body><div id=g>
+<a id=link href="page.html?second" target="_blank" style="background:#def"></a>
+<div id=text>words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read words to read </div>
+<div id="pointer" style="cursor:pointer"></div>
+<div id="grab" style="cursor:grab"></div>
+<div id="none" style="cursor:none"></div>
+<div id="ew-resize" style="cursor:ew-resize"></div>
+<div id="nwse-resize" style="cursor:nwse-resize"></div>
+<div id="col-resize" style="cursor:col-resize"></div>
+<div id="picture" style="cursor:url(picture.png) 4 4, auto"></div>
+<div id="crosshair" style="cursor:crosshair"></div>
+<div id="move" style="cursor:move"></div>
+<div id="not-allowed" style="cursor:not-allowed"></div>
+<div id="wait" style="cursor:wait"></div>
+<div id="help" style="cursor:help"></div>
+<div id="default" style="cursor:default"></div>
+<div id="progress" style="cursor:progress"></div>
+</div><div style="height:3000px"></div>
+<script>const say = () => { document.title = "Pointers top:" + Math.round(scrollY); }; addEventListener("scroll", say); say();</script>
+</body></html>

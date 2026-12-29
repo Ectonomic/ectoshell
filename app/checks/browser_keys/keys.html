@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- browser_keys.sh: a page that notes each key it is given (in its title, with how far down it is scrolled) and keeps the
+     keys its address names after take= for itself, as a page with keys of its own does; a link at its top left. -->
+<title>Keys</title>
+<style>body { margin: 0; font: 16px sans-serif; } a { display: block; width: 240px; height: 60px; background: #dde; } #tall { height: 5000px; }</style>
+<a id="link" href="other.html">The other page</a>
+<div id="tall"></div>
+<script>
+  const take = (new URLSearchParams(location.search).get("take") || "").split(",").filter(Boolean);
+  const seen = [];
+  const say = () => { document.title = "Keys top:" + Math.round(scrollY) + " seen:" + seen.join(" "); };
+  addEventListener("keydown", (e) => {
+    const name = (e.ctrlKey ? "ctrl-" : "") + (e.altKey ? "alt-" : "") + (e.shiftKey ? "shift-" : "") + e.key.toLowerCase();
+    if (["control", "alt", "shift"].includes(e.key.toLowerCase())) return;
+    seen.push(name);
+    if (take.includes(name)) e.preventDefault();
+    say();
+  }, true);
+  addEventListener("scroll", say);
+  say();
+</script>

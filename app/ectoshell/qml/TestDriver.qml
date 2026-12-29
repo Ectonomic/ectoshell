@@ -535,6 +535,34 @@ Item {
             if (panel.pageProperty("title") !== s.waitTitle)
                 console.warn("step " + stepIndex + ": timed out waiting for the title " + JSON.stringify(s.waitTitle))
             waited = 0
+        } else if (s.keyFacts !== undefined) {
+            // What keys did (browser_keys.sh): the Browser's tabs and which panel has the keyboard, the page of the tab
+            // that has it (else the one showing) and its address field, the shells, the search, and places in the window
+            // for the pointer: the page and the terminal, [x, y, width, height].
+            var keyTab = view.keyPanel() || view.panel
+            var keyItem = keyTab.indexOf("browser") === 0 ? view.tabItem(keyTab) : null
+            var spots = {}
+            if (keyItem) {
+                var keyAt = keyItem.mapToItem(null, 0, 0)
+                var keyArea = keyItem.pageProperty("pageArea") || [0, 0, 0, 0]
+                spots.page = [keyAt.x + keyArea[0], keyAt.y + keyArea[1], keyArea[2], keyArea[3]]
+            }
+            var termAt = term.mapToItem(null, 0, 0)
+            spots.term = [termAt.x, termAt.y, term.width, term.height]
+            launch.writeFile(s.keyFacts, JSON.stringify({ tabs: view.tabFacts(), keyTab: keyTab, keysIn: view.keyPanel(), page: keyItem ? keyItem.tell("facts", null) : null,
+                                                           address: keyItem ? keyItem.pageProperty("addressFacts") : null, termKeys: term.activeFocus,
+                                                           focus: String(win.activeFocusItem), shells: win.views.length, shellAt: win.at, search: search.shown,
+                                                           box: writing ? { text: writing.text, live: writing.live } : null,
+                                                           closed: view.closedTabs !== undefined ? view.closedTabs.length : -1, devtools: view.devtoolsFacts(), where: spots }))
+        } else if (s.cursorFacts !== undefined) {
+            // The pointer's shape the window gives the desktop now (Qt's numbers, 24 a picture of the page's own), the
+            // Browser panel's own, and where the page and the panel's pointer button are in the window.
+            var panelAt = panel.mapToItem(null, 0, 0)
+            var area = panel.pageProperty("pageArea") || [0, 0, 0, 0]
+            var button = panel.tell("buttons", null).pointer
+            launch.writeFile(s.cursorFacts, JSON.stringify({ window: term.windowCursor(), panel: panel.stats().pointer, offscreen: panel.drawingOffscreen,
+                                                              page: [panelAt.x + area[0], panelAt.y + area[1], area[2], area[3]], seam: view.columnFacts().seamX,
+                                                              pointerButton: [panelAt.x + button.x, panelAt.y + button.y] }))
         } else if (s.panelStats !== undefined) {
             launch.writeFile(s.panelStats, JSON.stringify(panel.stats(), null, 1))
         } else if (s.panelType !== undefined) {

@@ -740,6 +740,7 @@ Item {
             return
         if (key === "browser" && browserUrl === "") {
             browserUrl = "about:blank"
+            askAddress.tab = "browser"
             askAddress.restart()
         } else if (key === "chart" && chart === null) {
             var spec = { "mark": "bar", "encoding": { "x": { "field": "Name", "type": "nominal", "sort": null }, "y": { "field": "Value", "type": "quantitative" } },
@@ -991,6 +992,72 @@ Item {
     // and empty, with the plus to add a panel; the column folds only from the title bar.
     // Browser lets go of its page, Media empties its list, Chart lets go of its chart, Changes stays hidden until
     // Claude changes another file, and Processes until a command starts or it is asked for.
+    // The Browser's keys for its tabs, as Chrome and Firefox have them: from the window's own shortcuts for the keys a
+    // browser keeps before the page (Main.qml: "close", "new", "reopen", "step"), and from the page for the keys it
+    // leaves (BrowserPage.qml's `pageKey`: "pick", "move"). They act on the Browser tab that has the keyboard, and only
+    // the Browser's tabs count: the column's other panels are passed over, so the keyboard stays in the Browser.
+    // Ctrl+1 to Ctrl+8 pick that tab and Ctrl+9 the last, Ctrl+Tab and Ctrl+PgDown go round to the next and Ctrl+Shift+Tab
+    // and Ctrl+PgUp to the previous, and Ctrl+Shift+PgUp and Ctrl+Shift+PgDown move the tab a place along the bar.
+    function browserKey(action, n) {
+        var tab = keyPanel()
+        var list = browserTabs
+        var at = list.indexOf(tab)
+        if (at < 0)
+            return
+        if (action === "close") {
+            closePanel(tab)
+        } else if (action === "new") {
+            newBrowserTab(tab)
+        } else if (action === "reopen") {
+            reopenTab(tab)
+        } else if (action === "step") {
+            showPanel(list[(at + n + list.length) % list.length])
+        } else if (action === "pick") {
+            if (n >= 9)
+                showPanel(list[list.length - 1])
+            else if (n >= 1 && n <= list.length)
+                showPanel(list[n - 1])
+        } else if (action === "move") {
+            var places = panelList
+            var from = places.findIndex(p => p.key === tab)
+            moveTab(tab, from + n)
+        }
+    }
+    // A new tab with no page, after the tab `from`, and the keyboard in its address field. With no first tab, the first
+    // tab is the new one, as a Browser opened from the plus is.
+    function newBrowserTab(from) {
+        if (browserUrl === "") {
+            browserUrl = "about:blank"
+            showPanel("browser")
+            askAddress.tab = "browser"
+        } else {
+            askAddress.tab = openTab("about:blank", false, false, from, "")
+        }
+        askAddress.restart()
+    }
+    // The Browser tabs closed in this run, the last last: each tab's address, whether it was the first tab, and whether it
+    // showed a page's source. Ctrl+Shift+T opens the last again (`reopenTab`), as browsers do; nothing is kept across runs.
+    property var closedTabs: []
+    function keepClosed(key) {
+        var item = tabItem(key)
+        var address = key === "browser" ? browserUrl : item !== null ? String(item.pageProperty("address") || "") : ""
+        var extra = extraTabs.find(t => t.key === key)
+        if (address === "")
+            return
+        closedTabs = closedTabs.concat([{ "address": address, "first": key === "browser", "source": extra !== undefined && extra.source === true }]).slice(-25)
+    }
+    function reopenTab(from) {
+        if (closedTabs.length === 0)
+            return
+        var last = closedTabs[closedTabs.length - 1]
+        closedTabs = closedTabs.slice(0, -1)
+        if (browserUrl === "" && last.first) {
+            browserUrl = last.address
+            showPanel("browser")
+        } else {
+            openTab(last.address, false, last.source, from, "")
+        }
+    }
     function closePanel(key) {
         var list = panelList
         var at = list.findIndex(p => p.key === key)
@@ -1000,6 +1067,8 @@ Item {
             var neighbor = list[at + 1] || list[at - 1] || null
             panel = neighbor !== null ? neighbor.key : ""
         }
+        if (browserTabs.indexOf(key) >= 0)
+            keepClosed(key)
         if (key === "processes") {
             processesClosed = true
             processesNews = false
@@ -1950,18 +2019,21 @@ Item {
             color: Theme.fgSubtle
             font { family: Theme.sans; pixelSize: Theme.textUi }
         }
-        // A Browser opened from the plus has no page yet: the keyboard goes to its address once the page is there.
+        // A Browser opened from the plus has no page yet, nor has a new tab (Ctrl+T): the keyboard goes to its address once
+        // the page is there. `tab` is the Browser tab's key.
         Timer {
             id: askAddress
             interval: 50
             repeat: true
             property int tries: 0
+            property string tab: "browser"
             onRunningChanged: if (running) tries = 0
             onTriggered: {
                 tries += 1
-                if (browserLoader.item !== null && view.panel === "browser") {
-                    browserLoader.item.forceActiveFocus()
-                    if (browserLoader.item.tell("address", "") === true || tries > 100)
+                var asked = view.tabItem(tab)
+                if (asked !== null && view.panel === tab) {
+                    asked.forceActiveFocus()
+                    if (asked.tell("address", "") === true || tries > 100)
                         stop()
                 } else if (tries > 100) {
                     stop()
@@ -2085,6 +2157,8 @@ Item {
                             view.pageFilesCancel()
                         else if (what === "region")
                             win.regionKey({ "key": Qt.Key_F6, "modifiers": parseInt(text), "isAutoRepeat": false, "accepted": false })
+                        else if (what === "tabKey")
+                            view.browserKey(JSON.parse(text).action, JSON.parse(text).n)
                     }
                 }
             }
@@ -2137,6 +2211,8 @@ Item {
                         view.tellClaude(text)
                     else if (what === "region")
                         win.regionKey({ "key": Qt.Key_F6, "modifiers": parseInt(text), "isAutoRepeat": false, "accepted": false })
+                    else if (what === "tabKey")
+                        view.browserKey(JSON.parse(text).action, JSON.parse(text).n)
                 }
             }
         }

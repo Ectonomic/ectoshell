@@ -29,6 +29,9 @@ FocusScope {
     default property alias content: inner.data
     signal edited()
     signal entered()
+    // The keys held with Enter at the last `entered` (Qt's flags): the Browser's address field opens an address in a new
+    // tab with Alt, and completes a bare name with Ctrl.
+    property int enterModifiers: 0
     // Escape was pressed in the field.
     signal escaped()
     // The secondary button was pressed in the field: its owner opens the window's menu at that place (in the field's
@@ -114,6 +117,11 @@ FocusScope {
         onTextEdited: field.edited()
         onAccepted: field.entered()
         Keys.onEscapePressed: field.escaped()
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                field.enterModifiers = event.modifiers
+            event.accepted = false
+        }
         // A press on the text itself brings the keyboard here too, and a field that takes all its text on a press
         // does so once, not on each press.
         onActiveFocusChanged: {

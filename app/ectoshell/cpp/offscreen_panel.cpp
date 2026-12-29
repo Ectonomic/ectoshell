@@ -247,8 +247,11 @@ void OffscreenPanel::place()
     if (offscreen == m_offscreen && m_root->window() == (offscreen ? static_cast<QQuickWindow *>(m_scene) : window()))
         return;
 
-    const bool hadFocus = hasActiveFocus() || m_root->hasActiveFocus() || (m_root->window() && m_root->window()->activeFocusItem()
-                                                                            && m_root->isAncestorOf(m_root->window()->activeFocusItem()));
+    // Whether the panel has the real window's keyboard: this item (while the page is in its own scene, which always has
+    // a keyboard of its own), or the page while it is in the real window.
+    const bool inWindow = m_root->window() == window();
+    const bool hadFocus = hasActiveFocus() || (inWindow && (m_root->hasActiveFocus() || (window() && window()->activeFocusItem()
+                                                                                         && m_root->isAncestorOf(window()->activeFocusItem()))));
     m_offscreen = offscreen;
     ++m_switches;
     if (offscreen) {
@@ -270,6 +273,11 @@ void OffscreenPanel::place()
         m_clock.stop();
         m_front = -1;
         m_ready = -1;
+        // An item that has the keyboard in the scene it leaves would take the real window's keyboard with it: a page
+        // opened in a background tab took the keyboard from the page it was opened from. It keeps the keyboard only if
+        // the panel had it.
+        if (!hadFocus)
+            m_root->setFocus(false);
         m_root->setParentItem(this);
         m_root->setPosition(QPointF(0, 0));
         m_root->setSize(size());
@@ -440,7 +448,9 @@ void OffscreenPanel::mirrorCursor()
         return;
     // The topmost item under the point that gives the pointer a shape of its own, as the desktop would find it
     // in a window: children before their parent, the ones drawn last first.
-    std::function<Qt::CursorShape(QQuickItem *, const QPointF &)> under = [&under](QQuickItem *item, const QPointF &at) {
+    // The whole pointer is worn, not only its shape: a page's own picture for the pointer (CSS `cursor: url(...)`) is a
+    // picture with its hot spot.
+    std::function<QCursor(QQuickItem *, const QPointF &)> under = [&under](QQuickItem *item, const QPointF &at) {
         QList<QQuickItem *> children = item->childItems();
         std::stable_sort(children.begin(), children.end(), [](QQuickItem *a, QQuickItem *b) { return a->z() < b->z(); });
         for (auto child = children.crbegin(); child != children.crend(); ++child) {
@@ -450,15 +460,18 @@ void OffscreenPanel::mirrorCursor()
             // (An item that does not clip may hold children that reach past it.)
             if (!(*child)->contains(inside) && (*child)->clip())
                 continue;
-            const Qt::CursorShape found = under(*child, inside);
-            if (found != Qt::ArrowCursor)
+            const QCursor found = under(*child, inside);
+            if (found.shape() != Qt::ArrowCursor)
                 return found;
         }
-        return item->contains(at) ? item->cursor().shape() : Qt::ArrowCursor;
+        return item->contains(at) ? item->cursor() : QCursor(Qt::ArrowCursor);
     };
-    const Qt::CursorShape shape = under(m_scene->contentItem(), m_pointerAt);
-    if (cursor().shape() != shape)
-        setCursor(shape);
+    const QCursor found = under(m_scene->contentItem(), m_pointerAt);
+    const QCursor worn = cursor();
+    const bool picture = found.shape() == Qt::BitmapCursor;
+    if (worn.shape() != found.shape()
+        || (picture && (worn.pixmap().cacheKey() != found.pixmap().cacheKey() || worn.hotSpot() != found.hotSpot())))
+        setCursor(found);
 }
 
 void OffscreenPanel::mousePressEvent(QMouseEvent *event)

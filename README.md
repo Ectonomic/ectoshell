@@ -245,9 +245,37 @@ as before.
 | Ctrl+Shift+C / Ctrl+Shift+V | Copy from the terminal / paste into the terminal |
 | Esc | Return keyboard focus to the shell from a control reached with Tab or F6 |
 
-The Browser panel uses the usual browser keys: F5 and Ctrl+R reload, Alt+Left and Alt+Right go back and forward,
-Ctrl+F searches the page, Ctrl+plus, Ctrl+minus and Ctrl+0 zoom, Ctrl+P prints, Ctrl+U shows the page source, and F12
-or Ctrl+Shift+I opens the web inspector.
+While the keyboard is in the Browser panel (the page, the address field or the find bar), the Browser panel uses the
+keys Chrome and Firefox share. In a shell, every one of these keys still goes to the shell.
+
+| Keys | What the keys do in the Browser panel |
+|---|---|
+| Ctrl+T | Open a new tab, with the keyboard in the new tab's address field |
+| Ctrl+W / Ctrl+F4 | Close the tab. Closing the first tab works like the first tab's close button |
+| Ctrl+Shift+T | Reopen the last tab closed since Ectoshell started |
+| Ctrl+Tab / Ctrl+Shift+Tab, Ctrl+PgDown / Ctrl+PgUp | Go to the next or the previous Browser tab |
+| Ctrl+1 to Ctrl+8 / Ctrl+9, or Alt+1 to Alt+8 / Alt+9 | Go to that Browser tab / the last Browser tab |
+| Ctrl+Shift+PgUp / Ctrl+Shift+PgDown | Move the tab one place left or right |
+| Ctrl+L, Alt+D, F6 | Go to the address field with the whole address selected. F6 in the address field moves on to the next part of the window |
+| Enter / Ctrl+Enter / Alt+Enter in the address field | Go to the address / add www. and .com to a bare name / open the address in a new tab |
+| F5, Ctrl+R / Shift+F5, Ctrl+Shift+R | Reload / reload without the cache |
+| Alt+Left / Alt+Right | Go back / go forward |
+| Esc | Stop a page that is loading |
+| Ctrl+F, then F3 or Ctrl+G | Find on the page, then go to the next match (with Shift, the previous match) |
+| Ctrl+plus / Ctrl+minus / Ctrl+0 | Zoom in / zoom out / reset the zoom |
+| Ctrl+P | Print |
+| Ctrl+S | Save the page as one file (MHTML) in the Downloads folder |
+| Ctrl+U | Show the page source in a new tab |
+| F12 / Ctrl+Shift+I | Open the web inspector |
+| F11 | Show the first Browser tab full screen, or leave full screen |
+| Space / Shift+Space, PgDown / PgUp, Home / End | Scroll the page |
+| Ctrl+click or middle-click on a link / Ctrl+Shift+click | Open the link in a tab behind the current tab / in a tab that comes forward |
+| Middle-click on a tab | Close the tab |
+
+A page that handles a key keeps the key, as in Chrome, except Ctrl+T, Ctrl+W, Ctrl+F4, Ctrl+Shift+T and the keys for
+the next and the previous tab: the Browser panel always takes those keys first. While the keyboard is in the Browser
+panel, Ctrl+Shift+T, Ctrl+PgUp and Ctrl+PgDown work on Browser tabs instead of shells. KDE Plasma keeps Ctrl+F4 for
+switching to the fourth desktop unless that shortcut is changed, so on Plasma Ctrl+W closes the tab.
 
 ## Settings
 

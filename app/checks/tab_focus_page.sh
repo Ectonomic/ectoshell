@@ -4,8 +4,9 @@
 # own controls in the order they stand (the tab strip, then reload, the address field, the button that opens the page
 # in the person's browser), each wearing its ring but the address field, which has a cursor of its own, and then into
 # the page, where Tab is the page's own (it goes from one link to the next, and the window's keyboard stays on the page),
-# every press area of the panel is inside a control Tab reaches, and F6 leaves the page for the next region of the window
-# (the title bar), whose first control wears its ring. The page is never fetched from anywhere: it is a file.
+# every press area of the panel is inside a control Tab reaches, and F6 goes from the page to the address field (as in
+# Chrome and Firefox) and from there to the next region of the window (the title bar), whose first control wears its
+# ring. The page is never fetched from anywhere: it is a file.
 # `tab_focus.sh` does the rest of the window. Needs the release build and python3.
 set -euo pipefail
 export PANEL_MODE=window
@@ -39,12 +40,15 @@ check(not unreached, f"every control Tab should reach was reached: {unreached[:5
 check(facts("p-title0").get("title") == "Tab one" and facts("p-title1").get("title") == "Tab two" and facts("p-title").get("title") == "Tab three", f"in the page Tab is the page's own: it goes from one link to the next, got {facts('p-title0').get('title')!r}, {facts('p-title1').get('title')!r}, {facts('p-title').get('title')!r}")
 pt = facts("p-page-tab")
 check("RenderWidget" in pt.get("at", {}).get("type", "") and facts("p-state1").get("region") == "column", f"and the window's keyboard stays on the page, got {pt.get('at', {}).get('type')} in {facts('p-state1').get('region')}")
-check(facts("p-state2").get("region") == "titlebar", f"F6 leaves the page for the next region, got {facts('p-state2').get('region')}")
+field = facts("p-field").get("addressFacts") or {}
+check(facts("p-address").get("at", {}).get("type") == "QQuickTextInput" and field.get("keys") is True and field.get("chosen") == field.get("text") != "",
+      f"F6 in the page goes to the address field with the whole address chosen, as in Chrome and Firefox, got {facts('p-address').get('at', {}).get('type')} {field}")
+check(facts("p-state2").get("region") == "titlebar", f"F6 in the address field leaves the Browser panel for the next region, got {facts('p-state2').get('region')}")
 left = facts("p-left")
 check(left.get("at", {}).get("region") == "titlebar" and left["at"]["ring"] is True, f"and its first control wears its ring, got {left.get('at')}")
 log = [x for x in (work / "app.log").read_text().splitlines() if x.strip() and "GBM is not supported" not in x and not x.startswith("DevTools listening on ") and "mime_util_xdg" not in x]
 check(not log, "the app printed messages: " + " | ".join(log[:4]))
 if failures:
     print("FAILED\n - " + "\n - ".join(failures)); sys.exit(1)
-print("ok: Tab goes through the Browser panel's controls and into the page, where it is the page's own, and F6 leaves the page")
+print("ok: Tab goes through the Browser panel's controls and into the page, where it is the page's own, and F6 goes to the address field and then leaves the panel")
 PYEOF

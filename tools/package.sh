@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Build Ectoshell for other people's machines and stage it in dist/: the two programs with the build machine's
 # paths taken out of them, the menu entry and icon, the licenses of everything inside them, and install.sh, which
-# puts all of that in place from the staged folder alone. Then check the result (tools/check_package.sh) and run it,
+# puts all of that in place from the staged folder alone. It packs the staged folder into the release tarball
+# (dist/ectoshell-<version>-linux-<arch>.tar.gz) with owner and group 0/0, so that the builder's login name is not
+# recorded in it. Then check the result (tools/check_package.sh) and run it,
 # install it and remove it again as a stranger would (tools/stranger_check.sh).
 # usage: tools/package.sh            (JOBS=4 sets how many compilers run at once)
 set -euo pipefail
@@ -97,5 +99,10 @@ rm "$stage/licenses/libghostty-parts/rows.md"
 python3 -I "$repo/tools/crate_licenses.py" "$stage/crates.txt" "$stage/licenses/crates"
 rm "$stage/crates.txt"
 echo "staged: $stage"
-"$repo/tools/check_package.sh" "$stage"
+# The release tarball. Without --owner, --group and --numeric-owner tar records the builder's login name on every entry.
+# --sort=name makes the entry order the same on every machine; gzip -n leaves the file name and time out of the header.
+tarball=$stage.tar.gz
+tar -C "$(dirname "$stage")" --sort=name --owner=0 --group=0 --numeric-owner -cf - "$(basename "$stage")" | gzip -n -9 > "$tarball"
+echo "packed: $tarball"
+"$repo/tools/check_package.sh" "$stage" "$tarball"
 "$repo/tools/stranger_check.sh" "$stage"

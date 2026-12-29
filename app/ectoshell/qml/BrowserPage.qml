@@ -21,6 +21,10 @@ Rectangle {
     // to the page itself.
     onActiveFocusChanged: if (activeFocus) web.forceActiveFocus()
     property alias url: web.url
+    // Where the page itself is drawn in the panel, [x, y, width, height] (for checks).
+    readonly property var pageArea: [web.x, web.y, web.width, web.height]
+    // The address field: whether it has the keyboard, what is chosen in it and its words (for checks).
+    readonly property var addressFacts: ({ keys: field.input.activeFocus, chosen: field.input.selectedText, text: field.text })
     // The page's id for DevTools, empty until the page has started loading: asking for it earlier makes the page
     // come up with no size.
     readonly property string devToolsId: web.loadProgress > 0 ? web.devToolsId : ""
@@ -482,7 +486,8 @@ Rectangle {
                      color: { asking: coloring !== null, who: colorCard.heading.text, text: colorField.text, held: colorHeld, wrong: colorWrong, swatches: swatches.length, keys: colorField.editing, selected: colorField.selected, previewColor: String(colorPreview.color), swatchBox: swatchRow.height },
                      permission: { asking: permissionAsking !== null, who: permissionCard.heading.text, words: permissionCard.message, waiting: permissionWaiting.length, held: PageSites.answers, yes: permissionCard.yes, no: permissionCard.no, keys: permissionCard.card.activeFocus },
                      find: { open: findBar.open, text: findBar.text, selected: findBar.field.selected, matches: findBar.matches, active: findBar.active, count: findBar.count, editing: findBar.field.editing, height: findBar.height, webAt: web.y, pageKeys: web.activeFocus }, selectOpen: selectOpen, selectAsk: selectAsk, pageSize: [page.width, page.height], toolShown: tool.visible, footShown: foot.visible,
-                     fullNoteShown: fullNote.visible, fullNoteSeen: fullNoteSeen, engineFull: engineFull, filing: filing !== null }
+                     fullNoteShown: fullNote.visible, fullNoteSeen: fullNoteSeen, engineFull: engineFull, filing: filing !== null, loading: web.loading, address: address,
+                     back: web.canGoBack, forward: web.canGoForward }
         }
         return null
     }
@@ -587,17 +592,55 @@ Rectangle {
             return "https://" + text
         return ""
     }
-    function go(typed) {
-        var target = normalized(typed)
+    // Enter in the address field goes there. With Ctrl, a bare name is a .com address ("example" goes to
+    // www.example.com), as in Chrome and Firefox; with Alt, the address opens in a new tab that comes forward, and this
+    // page stays.
+    function go(typed, modifiers) {
+        var text = String(typed).trim()
+        if ((modifiers & Qt.ControlModifier) && /^[a-z0-9-]+$/i.test(text))
+            text = "www." + text + ".com"
+        var target = normalized(text)
         refused = target === ""
         if (refused)
             return
+        if (modifiers & Qt.AltModifier) {
+            said("tab", JSON.stringify({ "url": target, "background": false }))
+            web.forceActiveFocus()
+            return
+        }
         went = target
         web.url = target
         web.forceActiveFocus()
     }
     // Back, forward and reload, from the toolbar and from the keys the page's menu names (a field of the panel that has
     // the keyboard gives it back to the page).
+    // The keyboard to the address field with the whole address chosen, so typing replaces it.
+    function focusAddress() {
+        field.takeKeys()
+        field.input.selectAll()
+    }
+    // Save the page into the person's Downloads folder, as one file (MHTML) under the page's title, as a download is
+    // saved (see `downloadAsked`): the foot says where it went.
+    function savePage() {
+        if (blank)
+            return
+        web.triggerWebAction(WebEngineView.SavePage)
+    }
+    // F11: the Browser's first tab goes full screen, or leaves it.
+    function toggleFull() {
+        if (tab)
+            return
+        if (full) {
+            if (engineFull)
+                web.triggerWebAction(WebEngineView.ExitFullScreen)
+            engineFull = false
+            full = false
+            said("full", "off")
+        } else {
+            full = true
+            said("full", "on")
+        }
+    }
     function goBack() {
         web.goBack()
         leave()
@@ -626,9 +669,40 @@ Rectangle {
         var ctrl = (event.modifiers & Qt.ControlModifier) !== 0
         var alt = (event.modifiers & Qt.AltModifier) !== 0
         var shift = (event.modifiers & Qt.ShiftModifier) !== 0
-        // F6 and Shift+F6 leave the page for the next region of the window: Tab is the page's own here.
+        // F6 goes to the address field, as in Chrome and Firefox; from the address field, and with Shift (backward) or Ctrl,
+        // it leaves the Browser for the next region of the window: Tab is the page's own here.
         if (event.key === Qt.Key_F6 && !alt && !event.isAutoRepeat) {
-            said("region", String(event.modifiers))
+            if (!ctrl && !shift && !field.input.activeFocus)
+                focusAddress()
+            else
+                said("region", String(event.modifiers))
+            return true
+        }
+        // The address field: Ctrl+L and Alt+D, the whole address chosen.
+        if ((ctrl && !alt && !shift && event.key === Qt.Key_L) || (alt && !ctrl && !shift && event.key === Qt.Key_D)) {
+            focusAddress()
+            return true
+        }
+        // Save the page: Ctrl+S.
+        if (ctrl && !alt && !shift && event.key === Qt.Key_S) {
+            savePage()
+            return true
+        }
+        // Full screen: F11, in the Browser's first tab (a tab has no full screen window to go to).
+        if (event.key === Qt.Key_F11 && event.modifiers === Qt.NoModifier && !event.isAutoRepeat) {
+            toggleFull()
+            return true
+        }
+        // The tabs the page leaves to the Browser: Ctrl+1 to Ctrl+8 pick a tab and Ctrl+9 the last (Alt+1 to Alt+9 too, as
+        // Chrome and Firefox have them on Linux); Ctrl+Shift+PgUp and Ctrl+Shift+PgDown move this tab along the bar.
+        // (Close, new, reopen and the next and previous tab are kept by the window before the page sees them: see
+        // Main.qml.)
+        if (ctrl !== alt && !shift && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
+            said("tabKey", JSON.stringify({ "action": "pick", "n": event.key - Qt.Key_0 }))
+            return true
+        }
+        if (ctrl && shift && !alt && (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown)) {
+            said("tabKey", JSON.stringify({ "action": "move", "n": event.key === Qt.Key_PageDown ? 1 : -1 }))
             return true
         }
         if (event.key === Qt.Key_F5 && !alt) {
@@ -890,6 +964,9 @@ Rectangle {
         if (download.view !== web)
             return
         download.stateChanged.connect(() => page.downloadChanged(download))
+        // The page itself (Ctrl+S): one file, the page and what it shows together.
+        if (download.isSavePageDownload)
+            download.savePageFormat = WebEngineDownloadRequest.MimeHtmlSaveFormat
         download.accept()
     }
     Connections {
@@ -977,7 +1054,7 @@ Rectangle {
             covered: true
             wrong: page.refused
             onEdited: page.refused = false
-            onEntered: page.go(field.text)
+            onEntered: page.go(field.text, field.enterModifiers)
             onEscaped: page.leave()
             onEditingChanged: if (!editing) page.refused = false
             // The page's address while the field is not being edited. (Not a binding on the text: the person's
@@ -1060,8 +1137,6 @@ Rectangle {
             findBar.matches = result.numberOfMatches
             findBar.active = result.activeMatch
         }
-        // The browser's own keys, taken before the page's engine sees them.
-        Keys.onPressed: (event) => { if (page.pageKey(event)) event.accepted = true }
         settings.scrollAnimatorEnabled: true
         // Qt's browser ships with full screen off: a page's own full screen button (a video's, say) does nothing without this.
         settings.fullScreenSupportEnabled: true
@@ -1128,22 +1203,24 @@ Rectangle {
     }
 
     // Ctrl and the wheel zoom the page a step for each notch (a touchpad's small turns add up to one). It takes the
-    // wheel only with Ctrl held, and no press: the page under it keeps all else.
-    MouseArea {
-        property real carried: 0
+    // wheel only with Ctrl held, and no press: the page under it keeps all else. A handler on a plain item, not a
+    // MouseArea: a MouseArea gives the pointer an arrow of its own wherever it lies (Qt sets one as it is made), and
+    // the window then wore that arrow over the whole page in place of the page's own pointer.
+    Item {
         anchors.fill: web
-        acceptedButtons: Qt.NoButton
-        onWheel: (wheel) => {
-            if (wheel.modifiers !== Qt.ControlModifier) {
-                wheel.accepted = false
-                return
+        WheelHandler {
+            property real carried: 0
+            acceptedModifiers: Qt.ControlModifier
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            target: null
+            onWheel: (wheel) => {
+                carried += wheel.angleDelta.y
+                while (Math.abs(carried) >= 120) {
+                    page.zoomStep(carried > 0 ? 1 : -1)
+                    carried -= carried > 0 ? 120 : -120
+                }
+                wheel.accepted = true
             }
-            carried += wheel.angleDelta.y
-            while (Math.abs(carried) >= 120) {
-                page.zoomStep(carried > 0 ? 1 : -1)
-                carried -= carried > 0 ? 120 : -120
-            }
-            wheel.accepted = true
         }
     }
 
@@ -1431,7 +1508,18 @@ Rectangle {
             onLetGo: page.letGo()
         }
     }
+    // The browser's own keys. A key goes to the page first; one the page leaves comes back here from Qt's browser (it
+    // sends a key the page did not take to the view's parent), and `pageKey` takes the browser's own. A page that takes
+    // Ctrl+F, Ctrl+P or F5 itself keeps it, as in Chrome. The keys a browser keeps before the page are the window's
+    // (Main.qml).
     Keys.onPressed: (event) => { if (page.pageKey(event)) event.accepted = true }
+    // Escape stops a page that is loading. The browser does not give Escape back while a page loads, so it is taken here
+    // before the page, and only then, with the keyboard in the page itself.
+    Shortcut {
+        sequence: "Escape"
+        enabled: web.loading && web.activeFocus && !page.pointing && page.asking === null
+        onActivated: web.stop()
+    }
     Keys.onEscapePressed: (event) => {
         if (page.pointed !== null)
             page.letGo()
